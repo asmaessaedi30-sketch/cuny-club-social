@@ -81,7 +81,7 @@ export function RoleLoginModal({
   };
 
   /**
-   * Dispatches genuine redirection to CUNY Login page (https://ssologin.cuny.edu).
+   * Dispatches genuine redirection to CUNY Login page (https://managelogin.cuny.edu).
    * Opens official CUNY SSO in a new tab so the student is never stranded on CUNY's self-service menu.
    */
   const handleProceedToCunyLogin = (emailToUse: string = cunyEmail, redirectCurrentTab: boolean = false) => {
@@ -236,7 +236,7 @@ export function RoleLoginModal({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 font-extrabold text-emerald-900 text-sm">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                  <span>Official CUNY Sign-On (ssologin.cuny.edu) Opened</span>
+                  <span>Official CUNY Sign-On (managelogin.cuny.edu) Opened</span>
                 </div>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-200/60 text-emerald-900 border border-emerald-300">
                   Ready
@@ -374,7 +374,7 @@ export function RoleLoginModal({
                       className="flex-1 py-3 px-4 rounded-xl bg-[#004B87] hover:bg-[#003865] text-white font-bold text-xs sm:text-sm shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <ExternalLink className="w-4 h-4 text-amber-300" />
-                      <span>Redirect to CUNY Sign-On (ssologin.cuny.edu)</span>
+                      <span>Redirect to CUNY Sign-On (managelogin.cuny.edu)</span>
                     </button>
 
                     <button

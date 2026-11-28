@@ -60,7 +60,7 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel }: CunyLoginPorta
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-300">
-            Authentication is processed on CUNY's official server (<strong>ssologin.cuny.edu</strong>).
+            Authentication is processed on CUNY's official server (<strong>managelogin.cuny.edu</strong>).
           </p>
         </div>
 
