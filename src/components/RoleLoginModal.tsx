@@ -44,6 +44,7 @@ export function RoleLoginModal({
   const [selectedTab, setSelectedTab] = useState<'layer2' | 'layer3' | 'layer1'>('layer2');
   const [cunyEmail, setCunyEmail] = useState('');
   const [errorNotice, setErrorNotice] = useState('');
+  const [launchedExternalUser, setLaunchedExternalUser] = useState<EcosystemUser | null>(null);
 
   // Live detection of matching personas for current email input
   const matchingPersonas = findPersonasByEmail(cunyEmail);
@@ -65,6 +66,7 @@ export function RoleLoginModal({
   useEffect(() => {
     if (isOpen) {
       setErrorNotice('');
+      setLaunchedExternalUser(null);
     }
   }, [isOpen]);
 
@@ -77,8 +79,8 @@ export function RoleLoginModal({
   };
 
   /**
-   * Dispatches genuine redirection to CUNY Login page.
-   * Access is NOT granted until CUNY login authentication succeeds!
+   * Dispatches genuine redirection to CUNY Login page (https://login.cuny.edu).
+   * Directly navigates the browser to the official CUNY identity provider.
    */
   const handleProceedToCunyLogin = (emailToUse: string = cunyEmail, openExternalTab: boolean = false) => {
     setErrorNotice('');
@@ -113,14 +115,10 @@ export function RoleLoginModal({
 
     if (openExternalTab) {
       window.open('https://login.cuny.edu', '_blank', 'noopener,noreferrer');
-    }
-
-    // Redirect application view to the full-page CUNY Login portal
-    if (onRequestCunyLogin) {
-      onRequestCunyLogin(trimmed);
+      setLaunchedExternalUser(targetUser);
     } else {
-      window.location.hash = 'cuny-login';
-      onClose();
+      // Direct browser navigation to official CUNY Login (login.cuny.edu)
+      window.location.href = 'https://login.cuny.edu';
     }
   };
 
@@ -244,6 +242,41 @@ export function RoleLoginModal({
                     </p>
                   </div>
                 </div>
+
+                {/* Return button if external SSO tab was launched */}
+                {launchedExternalUser && (
+                  <div className="p-4 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-indigo-300 text-center space-y-3 animate-in fade-in">
+                    <div className="flex items-center justify-center gap-2 font-bold text-indigo-950 text-sm">
+                      <ExternalLink className="w-4 h-4 text-indigo-600" />
+                      <span>Official CUNY Login (login.cuny.edu) Opened</span>
+                    </div>
+                    <p className="text-xs text-slate-700">
+                      Please enter your credentials on the official CUNY Login page. Once signed in, click below to return to the Social Hub and enter your executive workspace:
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        ecosystemStore.setCurrentUser(launchedExternalUser);
+                        onSelectUser(launchedExternalUser);
+                        onClose();
+                        if (launchedExternalUser.roleLayer === 'ADMIN') {
+                          window.location.hash = 'admin-portal';
+                        } else if (launchedExternalUser.roleLayer === 'LEADER') {
+                          window.location.hash = 'leader-portal';
+                        }
+                      }}
+                      className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-white" />
+                      <span>
+                        Return to Social Hub &amp; Launch{' '}
+                        {launchedExternalUser.roleLayer === 'ADMIN'
+                          ? 'Admin Portal'
+                          : `Leader Workspace (${launchedExternalUser.associatedClubName || 'Executive'})`}
+                      </span>
+                    </button>
+                  </div>
+                )}
 
                 <form
                   onSubmit={(e) => {

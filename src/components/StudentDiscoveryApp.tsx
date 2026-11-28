@@ -623,7 +623,7 @@ export function StudentDiscoveryApp({
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={onOpenCunyLogin || onOpenRoleModal}
+                    onClick={onOpenRoleModal}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer border border-[#003865]"
                     title="Sign in with official CUNY credentials (login.cuny.edu)"
                   >
