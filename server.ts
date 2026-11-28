@@ -794,11 +794,11 @@ async function startServer() {
   }, 15000);
   reminderInterval.unref();
 
-  // Auth middleware resolving verified CUNY identity
+  // The legacy Express API uses explicitly enabled demo identities.
+  const demoAuthEnabled = process.env.ENABLE_DEMO_AUTH === 'true';
   app.use('/api', (req: AuthedRequest, res: Response, next: NextFunction) => {
     if (
-      req.path === '/auth/personas' ||
-      req.path === '/auth/login' ||
+      (demoAuthEnabled && (req.path === '/auth/personas' || req.path === '/auth/login')) ||
       req.path === '/health' ||
       req.path === '/public/campus' ||
       req.path === '/public/campus.ics' ||
@@ -810,7 +810,7 @@ async function startServer() {
       return;
     }
     const userId = req.header('x-cuny-user-id');
-    if (!userId) {
+    if (!demoAuthEnabled || !userId) {
       res.status(401).json({ error: 'Institutional authentication required. Sign in via CUNY SSO.' });
       return;
     }

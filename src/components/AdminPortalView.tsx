@@ -34,11 +34,13 @@ import { CLUBS_DATA } from '../data/clubDiscoveryData';
 interface AdminPortalViewProps {
   currentAdmin: EcosystemUser;
   onExitToStudentView: () => void;
+  onSignOut: () => void;
 }
 
 export function AdminPortalView({
   currentAdmin,
   onExitToStudentView,
+  onSignOut,
 }: AdminPortalViewProps) {
   const [activeTab, setActiveTab] = useState<'requests' | 'rosters' | 'reports'>('requests');
   const [requestFilter, setRequestFilter] = useState<'all' | 'budget' | 'joins'>('all');
@@ -176,6 +178,10 @@ export function AdminPortalView({
                 <span>Local Storage Active (Supabase Ready)</span>
               </div>
             )}
+
+            <button type="button" onClick={onSignOut} className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold">
+              Sign Out
+            </button>
 
             <button
               onClick={onExitToStudentView}

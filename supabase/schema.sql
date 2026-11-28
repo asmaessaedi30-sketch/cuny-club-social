@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS public.clubs (
 -- 2. USERS & PROFILES TABLE
 CREATE TABLE IF NOT EXISTS public.profiles (
     id TEXT PRIMARY KEY,
-    email TEXT UNIQUE NOT NULL,
+    email TEXT NOT NULL,
     name TEXT NOT NULL,
     role_layer TEXT NOT NULL DEFAULT 'MEMBER' CHECK (role_layer IN ('GUEST', 'MEMBER', 'LEADER', 'ADMIN')),
     title TEXT,
@@ -138,7 +138,53 @@ CREATE INDEX IF NOT EXISTS idx_budget_requests_status ON public.budget_requests(
 CREATE INDEX IF NOT EXISTS idx_collab_initiating ON public.collaboration_requests(initiating_club_id);
 CREATE INDEX IF NOT EXISTS idx_collab_target ON public.collaboration_requests(target_club_id);
 
--- 8. ROW LEVEL SECURITY (RLS) POLICIES
+-- 8. CUNY SAML identity and row-level authorization
+-- A verified identity may have assignments in more than one club.
+ALTER TABLE public.profiles DROP CONSTRAINT IF EXISTS profiles_email_key;
+CREATE INDEX IF NOT EXISTS idx_profiles_identity_email ON public.profiles (lower(email));
+
+CREATE SCHEMA IF NOT EXISTS hub_private;
+REVOKE ALL ON SCHEMA hub_private FROM PUBLIC, anon, authenticated;
+CREATE TABLE IF NOT EXISTS hub_private.cuny_sso (
+    singleton BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (singleton),
+    provider_id UUID NOT NULL
+);
+REVOKE ALL ON hub_private.cuny_sso FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.get_cuny_hub_roles()
+RETURNS TABLE (
+    identity_id UUID, role_layer TEXT, name TEXT, title TEXT, department_or_major TEXT,
+    associated_club_id TEXT, associated_club_name TEXT, avatar_initials TEXT
+)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+    SELECT auth.uid(), p.role_layer, p.name, p.title, p.department_or_major,
+           p.associated_club_id, c.name, p.avatar_initials
+    FROM hub_private.cuny_sso AS config
+    LEFT JOIN public.profiles AS p
+        ON lower(p.email) = lower(auth.jwt() ->> 'email')
+        AND p.role_layer IN ('ADMIN', 'LEADER', 'MEMBER')
+        AND (p.role_layer <> 'LEADER' OR p.associated_club_id IS NOT NULL)
+    LEFT JOIN public.clubs AS c ON c.id = p.associated_club_id
+    WHERE auth.uid() IS NOT NULL AND nullif(auth.jwt() ->> 'email', '') IS NOT NULL
+      AND auth.jwt() #>> '{app_metadata,provider}' = 'sso:' || config.provider_id::text
+    ORDER BY p.id;
+$$;
+REVOKE ALL ON FUNCTION public.get_cuny_hub_roles() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_cuny_hub_roles() TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.can_manage_hub_club(club_id TEXT)
+RETURNS BOOLEAN LANGUAGE sql STABLE SET search_path = ''
+AS $$
+    SELECT EXISTS (
+        SELECT 1 FROM public.get_cuny_hub_roles() AS assignment
+        WHERE assignment.role_layer = 'ADMIN'
+           OR (assignment.role_layer = 'LEADER' AND assignment.associated_club_id = $1)
+    );
+$$;
+REVOKE ALL ON FUNCTION public.can_manage_hub_club(TEXT) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.can_manage_hub_club(TEXT) TO authenticated;
+
 ALTER TABLE public.clubs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.club_memberships ENABLE ROW LEVEL SECURITY;
@@ -146,61 +192,83 @@ ALTER TABLE public.join_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.budget_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.collaboration_requests ENABLE ROW LEVEL SECURITY;
 
--- Clubs catalog: Publicly readable by all students & visitors
 DROP POLICY IF EXISTS "Clubs are viewable by everyone" ON public.clubs;
 CREATE POLICY "Clubs are viewable by everyone" ON public.clubs
     FOR SELECT USING (true);
 
--- Profiles: Viewable by authenticated users & public roster display
 DROP POLICY IF EXISTS "Profiles are viewable by everyone" ON public.profiles;
-CREATE POLICY "Profiles are viewable by everyone" ON public.profiles
-    FOR SELECT USING (true);
+REVOKE ALL ON public.profiles FROM PUBLIC, anon, authenticated;
 
--- Club Memberships: Viewable by all users to browse member directories
 DROP POLICY IF EXISTS "Memberships are viewable by everyone" ON public.club_memberships;
 CREATE POLICY "Memberships are viewable by everyone" ON public.club_memberships
     FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Club leaders can add active members" ON public.club_memberships;
+CREATE POLICY "Club leaders can add active members" ON public.club_memberships
+    FOR INSERT TO authenticated
+    WITH CHECK (public.can_manage_hub_club(club_id) AND role = 'Active Member' AND status = 'Active');
 
--- Join Requests:
--- 1. Any student / public visitor can submit a join request
 DROP POLICY IF EXISTS "Anyone can insert a join request" ON public.join_requests;
 CREATE POLICY "Anyone can insert a join request" ON public.join_requests
-    FOR INSERT WITH CHECK (true);
-
--- 2. Join requests are viewable and updatable by club leaders & admins
+    FOR INSERT TO anon, authenticated
+    WITH CHECK (status = 'Pending' AND reviewed_by IS NULL AND reviewed_at IS NULL);
 DROP POLICY IF EXISTS "Join requests viewable by all" ON public.join_requests;
-CREATE POLICY "Join requests viewable by all" ON public.join_requests
-    FOR SELECT USING (true);
-
+DROP POLICY IF EXISTS "Join requests viewable by club leaders" ON public.join_requests;
+CREATE POLICY "Join requests viewable by club leaders" ON public.join_requests
+    FOR SELECT TO authenticated USING (public.can_manage_hub_club(club_id));
 DROP POLICY IF EXISTS "Join requests updatable by leaders and admins" ON public.join_requests;
 CREATE POLICY "Join requests updatable by leaders and admins" ON public.join_requests
-    FOR UPDATE USING (true);
+    FOR UPDATE TO authenticated
+    USING (public.can_manage_hub_club(club_id))
+    WITH CHECK (public.can_manage_hub_club(club_id));
 
--- Budget Requests: Viewable and updatable by leaders & admins
 DROP POLICY IF EXISTS "Budget requests are viewable by everyone" ON public.budget_requests;
-CREATE POLICY "Budget requests are viewable by everyone" ON public.budget_requests
-    FOR SELECT USING (true);
-
+DROP POLICY IF EXISTS "Budget requests are viewable by club leaders" ON public.budget_requests;
+CREATE POLICY "Budget requests are viewable by club leaders" ON public.budget_requests
+    FOR SELECT TO authenticated USING (public.can_manage_hub_club(club_id));
 DROP POLICY IF EXISTS "Anyone can submit a budget request" ON public.budget_requests;
-CREATE POLICY "Anyone can submit a budget request" ON public.budget_requests
-    FOR INSERT WITH CHECK (true);
-
+DROP POLICY IF EXISTS "Club leaders can submit a budget request" ON public.budget_requests;
+CREATE POLICY "Club leaders can submit a budget request" ON public.budget_requests
+    FOR INSERT TO authenticated WITH CHECK (
+        public.can_manage_hub_club(club_id) AND status = 'Submitted'
+        AND lower(submitter_email) = lower(auth.jwt() ->> 'email')
+        AND admin_decision_notes IS NULL AND reviewed_by IS NULL AND reviewed_at IS NULL
+    );
 DROP POLICY IF EXISTS "Budget requests can be updated by admins" ON public.budget_requests;
 CREATE POLICY "Budget requests can be updated by admins" ON public.budget_requests
-    FOR UPDATE USING (true);
+    FOR UPDATE TO authenticated
+    USING (public.can_manage_hub_club(NULL))
+    WITH CHECK (public.can_manage_hub_club(NULL));
 
--- Collaboration Requests: Viewable and manageable by club leads
 DROP POLICY IF EXISTS "Collab requests viewable by everyone" ON public.collaboration_requests;
-CREATE POLICY "Collab requests viewable by everyone" ON public.collaboration_requests
-    FOR SELECT USING (true);
-
+DROP POLICY IF EXISTS "Collab requests viewable by participating club leaders" ON public.collaboration_requests;
+CREATE POLICY "Collab requests viewable by participating club leaders" ON public.collaboration_requests
+    FOR SELECT TO authenticated USING (
+        public.can_manage_hub_club(initiating_club_id) OR public.can_manage_hub_club(target_club_id)
+    );
 DROP POLICY IF EXISTS "Anyone can submit a collab request" ON public.collaboration_requests;
-CREATE POLICY "Anyone can submit a collab request" ON public.collaboration_requests
-    FOR INSERT WITH CHECK (true);
-
+DROP POLICY IF EXISTS "Club leaders can submit a collab request" ON public.collaboration_requests;
+CREATE POLICY "Club leaders can submit a collab request" ON public.collaboration_requests
+    FOR INSERT TO authenticated WITH CHECK (
+        public.can_manage_hub_club(initiating_club_id) AND status = 'Pending'
+        AND lower(submitter_email) = lower(auth.jwt() ->> 'email')
+        AND response_notes IS NULL AND responded_by IS NULL AND responded_at IS NULL
+    );
 DROP POLICY IF EXISTS "Collab requests can be updated" ON public.collaboration_requests;
-CREATE POLICY "Collab requests can be updated" ON public.collaboration_requests
-    FOR UPDATE USING (true);
+DROP POLICY IF EXISTS "Target club leaders can respond to collab requests" ON public.collaboration_requests;
+CREATE POLICY "Target club leaders can respond to collab requests" ON public.collaboration_requests
+    FOR UPDATE TO authenticated
+    USING (public.can_manage_hub_club(target_club_id))
+    WITH CHECK (public.can_manage_hub_club(target_club_id));
+
+-- Explicit grants also support projects with automatic Data API grants disabled.
+GRANT SELECT ON public.clubs, public.club_memberships TO anon, authenticated;
+GRANT INSERT ON public.club_memberships TO authenticated;
+GRANT INSERT ON public.join_requests TO anon, authenticated;
+GRANT SELECT, INSERT ON public.join_requests, public.budget_requests, public.collaboration_requests TO authenticated;
+REVOKE UPDATE ON public.join_requests, public.budget_requests, public.collaboration_requests FROM PUBLIC, anon, authenticated;
+GRANT UPDATE (status, reviewed_by, reviewed_at) ON public.join_requests TO authenticated;
+GRANT UPDATE (status, admin_decision_notes, reviewed_by, reviewed_at) ON public.budget_requests TO authenticated;
+GRANT UPDATE (status, response_notes, responded_by, responded_at) ON public.collaboration_requests TO authenticated;
 
 -- 9. REAL-TIME SUBSCRIPTIONS (Cross-Device Live Sync)
 -- When a student submits on mobile, the officer's desktop immediately updates!
@@ -268,11 +336,7 @@ VALUES
     ('usr-msa-sarosh', 'SAROSH.KARIM45@login.cuny.edu', 'Sarosh Karim', 'LEADER', 'MSA Secretary', 'CUNY SPS', 'club-msa', FALSE, 'SK'),
     ('usr-msa-mehreen', 'MEHREEN.GILLANI42@stu-mail.sps.cuny.edu', 'Mehreen Gillani', 'LEADER', 'MSA Treasurer', 'CUNY SPS', 'club-msa', FALSE, 'MG'),
     ('usr-msa-asma', 'ASMA.ESSAEDI89@stu-mail.sps.cuny.edu', 'Asma Essaedi', 'LEADER', 'Marketing Lead & Social Media Coordinator', 'CUNY SPS', 'club-msa', FALSE, 'AE')
-ON CONFLICT (id) DO UPDATE SET
-    email = EXCLUDED.email,
-    name = EXCLUDED.name,
-    role_layer = EXCLUDED.role_layer,
-    title = EXCLUDED.title;
+ON CONFLICT (id) DO NOTHING;
 
 -- Real Club Memberships: AI Club & MSA Verified Rosters (Zero Fabricated Records)
 INSERT INTO public.club_memberships (id, club_id, club_name, name, email, role, status)

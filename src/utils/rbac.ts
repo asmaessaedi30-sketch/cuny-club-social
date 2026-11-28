@@ -5,7 +5,7 @@
  * dynamic post-SSO dashboard resolution, and strict route guards.
  */
 
-import { UserRoleLayer, EcosystemUser } from '../data/ecosystemStore';
+import type { UserRoleLayer, EcosystemUser } from '../data/ecosystemStore';
 
 export type PermissionKey =
   // Level 3: Platform Governance & Staff Admin
@@ -172,6 +172,10 @@ export function resolveDesignatedDashboard(user: EcosystemUser | null): {
   };
 }
 
+export function normalizeHubHash(hash: string): string {
+  return hash.replace(/^#?\/?/, '').toLowerCase();
+}
+
 /**
  * Route Guard: Verifies whether the user is authorized to access a requested hash/route.
  * If unauthorized, enforces security by rejecting access and providing the safe fallback route.
@@ -185,7 +189,7 @@ export function verifyRouteAccess(
   fallbackRoute: 'admin-portal' | 'leader-portal' | 'student-discovery';
   fallbackHash: string;
 } {
-  const normalized = requestedRouteOrHash.replace('#', '').toLowerCase();
+  const normalized = normalizeHubHash(requestedRouteOrHash);
   const designated = resolveDesignatedDashboard(user);
 
   // Admin Portal Route Guard
