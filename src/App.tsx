@@ -10,36 +10,62 @@ import { ClubLeaderWorkspaceModal } from './components/ClubLeaderWorkspaceModal'
 import { RoleLoginModal } from './components/RoleLoginModal';
 import { CunyLoginPortalView } from './components/CunyLoginPortalView';
 import { ecosystemStore, EcosystemUser } from './data/ecosystemStore';
+import {
+  enrichUserWithRbac,
+  resolveDesignatedDashboard,
+  verifyRouteAccess,
+} from './utils/rbac';
+import { Shield, AlertCircle, CheckCircle2, X } from 'lucide-react';
 
 export default function App() {
-  const [currentUser, setCurrentUser] = useState<EcosystemUser | null>(() =>
-    ecosystemStore.getCurrentUser()
-  );
+  const [currentUser, setCurrentUser] = useState<EcosystemUser | null>(() => {
+    const raw = ecosystemStore.getCurrentUser();
+    return raw ? enrichUserWithRbac(raw) : null;
+  });
   const [appMode, setAppMode] = useState<'student-discovery' | 'admin-portal' | 'leader-portal' | 'cuny-login'>('student-discovery');
   const [cunyLoginEmail, setCunyLoginEmail] = useState('');
   const [showRoleModal, setShowRoleModal] = useState(false);
+  const [rbacNotice, setRbacNotice] = useState<{
+    message: string;
+    type: 'success' | 'warning';
+  } | null>(null);
 
-  // Check on load, page restoration (bfcache back navigation), and tab focus if user completed CUNY SSO
+  // Auto-dismiss RBAC notice after 7 seconds
+  useEffect(() => {
+    if (rbacNotice) {
+      const timer = setTimeout(() => setRbacNotice(null), 7000);
+      return () => clearTimeout(timer);
+    }
+  }, [rbacNotice]);
+
+  /**
+   * RBAC Post-SSO Recovery:
+   * Inspects localStorage for pending CUNY SSO sessions.
+   * Retrieves user roles/permissions and applies RBAC dynamic redirection.
+   */
   const checkPendingSso = () => {
     try {
       const pendingUserStr = localStorage.getItem('cuny_sso_pending_user');
       if (pendingUserStr) {
         const pendingUser: EcosystemUser = JSON.parse(pendingUserStr);
         localStorage.removeItem('cuny_sso_pending_user');
-        ecosystemStore.setCurrentUser(pendingUser);
-        setCurrentUser(pendingUser);
+
+        // 1. Retrieve roles and permissions via RBAC engine
+        const enriched = enrichUserWithRbac(pendingUser);
+        ecosystemStore.setCurrentUser(enriched);
+        setCurrentUser(enriched);
         setShowRoleModal(false);
 
-        if (pendingUser.roleLayer === 'ADMIN') {
-          window.location.hash = 'admin-portal';
-          setAppMode('admin-portal');
-        } else if (pendingUser.roleLayer === 'LEADER') {
-          window.location.hash = 'leader-portal';
-          setAppMode('leader-portal');
-        } else {
-          window.location.hash = '';
-          setAppMode('student-discovery');
-        }
+        // 2. Resolve designated dashboard based on clearance level and privileges
+        const designated = resolveDesignatedDashboard(enriched);
+        window.location.hash = designated.hash;
+        setAppMode(designated.targetRoute);
+
+        // 3. User feedback
+        setRbacNotice({
+          type: 'success',
+          message: `Authenticated via CUNY SSO as ${enriched.name}. RBAC Clearance: Level ${enriched.clearanceLevel} (${enriched.rbacRoleTitle}). Dynamic navigation to ${designated.label} complete.`,
+        });
       }
     } catch (e) {
       console.error('Error recovering pending CUNY SSO user', e);
@@ -77,32 +103,56 @@ export default function App() {
   useEffect(() => {
     const unsub = ecosystemStore.subscribe(() => {
       const user = ecosystemStore.getCurrentUser();
-      setCurrentUser(user);
+      const enriched = user ? enrichUserWithRbac(user) : null;
+      setCurrentUser(enriched);
+
       if (user?.roleLayer !== 'ADMIN' && appMode === 'admin-portal') {
+        window.location.hash = '';
         setAppMode('student-discovery');
       }
       if (user?.roleLayer !== 'LEADER' && user?.roleLayer !== 'ADMIN' && appMode === 'leader-portal') {
+        window.location.hash = '';
         setAppMode('student-discovery');
       }
     });
     return () => unsub();
   }, [appMode]);
 
+  /**
+   * RBAC Route Guard:
+   * Inspects URL hash changes and validates user permissions.
+   * Redirects unauthorized users to their designated fallback dashboard.
+   */
   useEffect(() => {
     const handleHash = () => {
       const hash = window.location.hash.toLowerCase();
       if (hash === '#cuny-login' || hash === '#login.cuny.edu' || hash === '#login') {
         setAppMode('cuny-login');
-      } else if (hash === '#admin-portal' || hash === '#admin') {
-        if (currentUser?.roleLayer === 'ADMIN') {
-          setAppMode('admin-portal');
-        }
+        return;
+      }
+
+      // Enforce Role-Based Access Control (RBAC) Route Guard
+      const accessCheck = verifyRouteAccess(hash, currentUser);
+      if (!accessCheck.allowed) {
+        console.warn(`[RBAC Route Guard] ${accessCheck.reason}`);
+        setRbacNotice({
+          type: 'warning',
+          message: accessCheck.reason || 'RBAC Access Denied: Insufficient credentials for this workspace.',
+        });
+        window.location.hash = accessCheck.fallbackHash;
+        setAppMode(accessCheck.fallbackRoute);
+        return;
+      }
+
+      if (hash === '#admin-portal' || hash === '#admin') {
+        setAppMode('admin-portal');
       } else if (hash === '#leader-portal' || hash === '#leader') {
-        if (currentUser?.roleLayer === 'LEADER' || currentUser?.roleLayer === 'ADMIN') {
-          setAppMode('leader-portal');
-        }
+        setAppMode('leader-portal');
+      } else {
+        setAppMode('student-discovery');
       }
     };
+
     handleHash();
     window.addEventListener('hashchange', handleHash);
     return () => window.removeEventListener('hashchange', handleHash);
@@ -138,30 +188,62 @@ export default function App() {
     setAppMode('cuny-login');
   };
 
+  // Top Global RBAC Security Banner
+  const renderRbacBanner = () => {
+    if (!rbacNotice) return null;
+    const isSuccess = rbacNotice.type === 'success';
+    return (
+      <div
+        className={`fixed top-0 left-0 right-0 z-50 px-4 py-2.5 text-xs font-semibold shadow-lg flex items-center justify-between transition-all duration-300 ${
+          isSuccess
+            ? 'bg-emerald-700 text-white border-b border-emerald-800'
+            : 'bg-amber-600 text-white border-b border-amber-700'
+        }`}
+      >
+        <div className="flex items-center gap-2 max-w-5xl mx-auto flex-1">
+          {isSuccess ? (
+            <CheckCircle2 className="w-4 h-4 text-emerald-200 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 text-amber-200 shrink-0" />
+          )}
+          <span>{rbacNotice.message}</span>
+        </div>
+        <button
+          onClick={() => setRbacNotice(null)}
+          className="p-1 rounded-md hover:bg-black/20 text-white/80 hover:text-white transition-colors cursor-pointer"
+          aria-label="Dismiss notice"
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    );
+  };
+
   // Full-page CUNY Login SSO Gateway Mode
   if (appMode === 'cuny-login') {
     return (
-      <CunyLoginPortalView
-        initialEmail={cunyLoginEmail}
-        onLoginSuccess={(user) => {
-          setCurrentUser(user);
-          // Redirect to leader or admin page depending on privilege
-          if (user.roleLayer === 'ADMIN') {
-            window.location.hash = 'admin-portal';
-            setAppMode('admin-portal');
-          } else if (user.roleLayer === 'LEADER') {
-            window.location.hash = 'leader-portal';
-            setAppMode('leader-portal');
-          } else {
+      <>
+        {renderRbacBanner()}
+        <CunyLoginPortalView
+          initialEmail={cunyLoginEmail}
+          onLoginSuccess={(user) => {
+            const enriched = enrichUserWithRbac(user);
+            ecosystemStore.setCurrentUser(enriched);
+            setCurrentUser(enriched);
+            const designated = resolveDesignatedDashboard(enriched);
+            window.location.hash = designated.hash;
+            setAppMode(designated.targetRoute);
+            setRbacNotice({
+              type: 'success',
+              message: `CUNY SSO Verified: Welcome ${enriched.name}. Dynamic RBAC routing to ${designated.label} activated.`,
+            });
+          }}
+          onCancel={() => {
             window.location.hash = '';
             setAppMode('student-discovery');
-          }
-        }}
-        onCancel={() => {
-          window.location.hash = '';
-          setAppMode('student-discovery');
-        }}
-      />
+          }}
+        />
+      </>
     );
   }
 
@@ -169,6 +251,7 @@ export default function App() {
   if (appMode === 'admin-portal' && currentUser?.roleLayer === 'ADMIN') {
     return (
       <>
+        {renderRbacBanner()}
         <AdminPortalView
           currentAdmin={currentUser}
           onExitToStudentView={handleExitAdminPortal}
@@ -178,12 +261,17 @@ export default function App() {
           onClose={() => setShowRoleModal(false)}
           currentUser={currentUser}
           onSelectUser={(u) => {
-            setCurrentUser(u);
-            if (u?.roleLayer === 'ADMIN') {
-              setAppMode('admin-portal');
-            } else if (u?.roleLayer === 'LEADER') {
-              setAppMode('leader-portal');
+            if (u) {
+              const enriched = enrichUserWithRbac(u);
+              ecosystemStore.setCurrentUser(enriched);
+              setCurrentUser(enriched);
+              const designated = resolveDesignatedDashboard(enriched);
+              window.location.hash = designated.hash;
+              setAppMode(designated.targetRoute);
             } else {
+              ecosystemStore.setCurrentUser(null);
+              setCurrentUser(null);
+              window.location.hash = '';
               setAppMode('student-discovery');
             }
           }}
@@ -197,6 +285,7 @@ export default function App() {
   if (appMode === 'leader-portal' && (currentUser?.roleLayer === 'LEADER' || currentUser?.roleLayer === 'ADMIN')) {
     return (
       <>
+        {renderRbacBanner()}
         <ClubLeaderWorkspaceModal
           isOpen={true}
           isPageMode={true}
@@ -211,12 +300,17 @@ export default function App() {
           onClose={() => setShowRoleModal(false)}
           currentUser={currentUser}
           onSelectUser={(u) => {
-            setCurrentUser(u);
-            if (u?.roleLayer === 'ADMIN') {
-              setAppMode('admin-portal');
-            } else if (u?.roleLayer === 'LEADER') {
-              setAppMode('leader-portal');
+            if (u) {
+              const enriched = enrichUserWithRbac(u);
+              ecosystemStore.setCurrentUser(enriched);
+              setCurrentUser(enriched);
+              const designated = resolveDesignatedDashboard(enriched);
+              window.location.hash = designated.hash;
+              setAppMode(designated.targetRoute);
             } else {
+              ecosystemStore.setCurrentUser(null);
+              setCurrentUser(null);
+              window.location.hash = '';
               setAppMode('student-discovery');
             }
           }}
@@ -229,6 +323,7 @@ export default function App() {
   // Student Discovery App Mode (Public Student Catalog & Community Directory)
   return (
     <>
+      {renderRbacBanner()}
       <StudentDiscoveryApp
         currentUser={currentUser}
         onOpenRoleModal={() => setShowRoleModal(true)}
@@ -241,12 +336,17 @@ export default function App() {
         onClose={() => setShowRoleModal(false)}
         currentUser={currentUser}
         onSelectUser={(u) => {
-          setCurrentUser(u);
-          if (u?.roleLayer === 'ADMIN') {
-            setAppMode('admin-portal');
-          } else if (u?.roleLayer === 'LEADER') {
-            setAppMode('leader-portal');
+          if (u) {
+            const enriched = enrichUserWithRbac(u);
+            ecosystemStore.setCurrentUser(enriched);
+            setCurrentUser(enriched);
+            const designated = resolveDesignatedDashboard(enriched);
+            window.location.hash = designated.hash;
+            setAppMode(designated.targetRoute);
           } else {
+            ecosystemStore.setCurrentUser(null);
+            setCurrentUser(null);
+            window.location.hash = '';
             setAppMode('student-discovery');
           }
         }}

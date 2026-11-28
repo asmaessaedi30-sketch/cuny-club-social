@@ -143,7 +143,7 @@ export function AdminPortalView({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                  Layer 3: Dedicated Admin Portal
+                  Layer 3: Admin Portal • RBAC Level 3 Clearance
                 </span>
                 <span className="text-xs text-slate-400">Authenticated: {currentAdmin.name}</span>
               </div>

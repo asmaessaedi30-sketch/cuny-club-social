@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ExternalLink, Shield, CheckCircle2, ArrowRight, ArrowLeft } from 'lucide-react';
 import { ecosystemStore, EcosystemUser, CUNY_SSO_LOGIN_URL } from '../data/ecosystemStore';
+import { enrichUserWithRbac } from '../utils/rbac';
 
 interface CunyLoginPortalViewProps {
   initialEmail?: string;
@@ -12,7 +13,11 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel }: CunyLoginPorta
   const [pendingUser, setPendingUser] = useState<EcosystemUser | null>(() => {
     try {
       const stored = localStorage.getItem('cuny_sso_pending_user');
-      return stored ? JSON.parse(stored) : null;
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        return enrichUserWithRbac(parsed);
+      }
+      return null;
     } catch {
       return null;
     }
@@ -28,8 +33,9 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel }: CunyLoginPorta
 
   const handleReturnToHub = () => {
     if (pendingUser && onLoginSuccess) {
-      ecosystemStore.setCurrentUser(pendingUser);
-      onLoginSuccess(pendingUser);
+      const enriched = enrichUserWithRbac(pendingUser);
+      ecosystemStore.setCurrentUser(enriched);
+      onLoginSuccess(enriched);
     } else if (onCancel) {
       onCancel();
     }
@@ -60,11 +66,23 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel }: CunyLoginPorta
 
         {/* Selected Executive Info if available */}
         {pendingUser && (
-          <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-left text-xs space-y-1">
-            <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Authenticating Officer:</div>
-            <div className="font-bold text-white text-sm">{pendingUser.name}</div>
-            <div className="text-indigo-300 font-medium">{pendingUser.title}</div>
-            <div className="text-slate-400 font-mono text-[11px] truncate">{pendingUser.email}</div>
+          <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-left text-xs space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                Authenticating Officer:
+              </span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                Level {pendingUser.clearanceLevel || (pendingUser.roleLayer === 'ADMIN' ? 3 : 2)} Clearance
+              </span>
+            </div>
+            <div>
+              <div className="font-bold text-white text-sm">{pendingUser.name}</div>
+              <div className="text-indigo-300 font-medium">{pendingUser.title}</div>
+              <div className="text-slate-400 font-mono text-[11px] truncate">{pendingUser.email}</div>
+            </div>
+            <div className="pt-1 border-t border-slate-800/80 text-[11px] text-slate-400">
+              Role permissions will be automatically loaded via RBAC upon authentication.
+            </div>
           </div>
         )}
 

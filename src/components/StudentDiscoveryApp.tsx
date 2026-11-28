@@ -655,6 +655,10 @@ export function StudentDiscoveryApp({
                       </span>
                     )}
                   </button>
+                  <span className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                    <Shield className="w-3 h-3 text-amber-600" />
+                    <span>Level 3 Admin</span>
+                  </span>
                   <button
                     type="button"
                     onClick={onOpenRoleModal}
@@ -678,6 +682,12 @@ export function StudentDiscoveryApp({
                       <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
                     )}
                   </button>
+                  {currentUser.roleLayer === 'LEADER' && (
+                    <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-900 border border-indigo-200">
+                      <Shield className="w-3 h-3 text-indigo-600" />
+                      <span>Level 2 Leader</span>
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={onOpenRoleModal}

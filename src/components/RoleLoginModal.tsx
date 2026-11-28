@@ -26,6 +26,7 @@ import {
   isCunyEmailAddress,
   CUNY_SSO_LOGIN_URL
 } from '../data/ecosystemStore';
+import { enrichUserWithRbac } from '../utils/rbac';
 
 interface RoleLoginModalProps {
   isOpen: boolean;
@@ -108,8 +109,10 @@ export function RoleLoginModal({
       avatarInitials: trimmed.slice(0, 2).toUpperCase(),
     };
 
+    const enriched = enrichUserWithRbac(targetUser);
+
     try {
-      localStorage.setItem('cuny_sso_pending_user', JSON.stringify(targetUser));
+      localStorage.setItem('cuny_sso_pending_user', JSON.stringify(enriched));
     } catch (e) {
       console.error('Failed to store pending SSO user', e);
     }
@@ -119,7 +122,7 @@ export function RoleLoginModal({
     } else {
       // Open in a new tab so the student is never stranded on CUNY's self-service menu
       window.open(CUNY_SSO_LOGIN_URL, '_blank', 'noopener,noreferrer');
-      setLaunchedExternalUser(targetUser);
+      setLaunchedExternalUser(enriched);
     }
   };
 
@@ -240,28 +243,32 @@ export function RoleLoginModal({
                 </span>
               </div>
 
-              <div className="text-xs text-slate-700 space-y-1">
+              <div className="text-xs text-slate-700 space-y-2">
                 <p>
                   Authenticating as <strong className="text-slate-900">{launchedExternalUser.name}</strong> •{' '}
                   <span className="text-emerald-800 font-semibold">{launchedExternalUser.title}</span>
                   {launchedExternalUser.associatedClubName && ` (${launchedExternalUser.associatedClubName})`}.
                 </p>
+                <div className="flex flex-wrap items-center gap-1.5 py-1">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-900 border border-indigo-200">
+                    RBAC Clearance: Level {launchedExternalUser.clearanceLevel || (launchedExternalUser.roleLayer === 'ADMIN' ? 3 : 2)}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    {launchedExternalUser.roleLayer === 'ADMIN' ? 'Level 3 Governance Authority' : 'Level 2 Club Executive'}
+                  </span>
+                </div>
                 <p className="text-[11px] text-slate-600">
-                  CUNY Login is open in a separate window. Once you've logged in with your CUNYfirst account, click below to return to the Social Hub and enter your executive workspace:
+                  CUNY Login is open in a separate window. Once you've logged in with your CUNYfirst account, click below to return to the Social Hub and dynamically enter your designated workspace:
                 </p>
               </div>
 
               <button
                 type="button"
                 onClick={() => {
-                  ecosystemStore.setCurrentUser(launchedExternalUser);
-                  onSelectUser(launchedExternalUser);
+                  const enriched = enrichUserWithRbac(launchedExternalUser);
+                  ecosystemStore.setCurrentUser(enriched);
+                  onSelectUser(enriched);
                   onClose();
-                  if (launchedExternalUser.roleLayer === 'ADMIN') {
-                    window.location.hash = 'admin-portal';
-                  } else if (launchedExternalUser.roleLayer === 'LEADER') {
-                    window.location.hash = 'leader-portal';
-                  }
                 }}
                 className="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.01]"
               >

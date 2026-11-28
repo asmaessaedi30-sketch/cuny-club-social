@@ -36,6 +36,9 @@ export interface EcosystemUser {
   associatedClubName?: string;
   isPlatformAdmin?: boolean;
   avatarInitials: string;
+  permissions?: string[];
+  clearanceLevel?: number;
+  rbacRoleTitle?: string;
 }
 
 export interface ClubMemberRecord {
