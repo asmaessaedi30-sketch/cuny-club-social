@@ -301,12 +301,28 @@ const INITIAL_COLLAB_REQUESTS: CollaborationRequest[] = [];
 
 /**
  * Find all matching personas for an email (case-insensitive & trimmed).
+ * Matches exact email addresses or matching CUNY login usernames across CUNY domains.
  * If a leader has multiple roles (e.g. Abdul Rahman in AI Club and MSA), returns all matching personas.
  */
 export function findPersonasByEmail(email: string): EcosystemUser[] {
   if (!email) return [];
   const normalized = email.trim().toLowerCase();
-  return DEFAULT_PERSONAS.filter((p) => p.email.trim().toLowerCase() === normalized);
+
+  // 1. Direct exact match
+  const exact = DEFAULT_PERSONAS.filter((p) => p.email.trim().toLowerCase() === normalized);
+  if (exact.length > 0) return exact;
+
+  // 2. CUNY username matching (e.g. asma.essaedi89@login.cuny.edu vs asma.essaedi89@stu-mail.sps.cuny.edu)
+  if (normalized.includes('@')) {
+    const userPart = normalized.split('@')[0];
+    const userMatches = DEFAULT_PERSONAS.filter((p) => {
+      const pUser = p.email.trim().toLowerCase().split('@')[0];
+      return pUser === userPart;
+    });
+    if (userMatches.length > 0) return userMatches;
+  }
+
+  return [];
 }
 
 /**
@@ -325,11 +341,11 @@ export function isCunyEmailAddress(email: string): boolean {
 }
 
 const STORAGE_KEYS = {
-  CURRENT_USER: 'cuny_hub_current_user_v6',
-  MEMBERS: 'cuny_hub_members_v6',
-  JOIN_REQUESTS: 'cuny_hub_join_requests_v6',
-  BUDGET_REQUESTS: 'cuny_hub_budget_requests_v6',
-  COLLAB_REQUESTS: 'cuny_hub_collab_requests_v6',
+  CURRENT_USER: 'cuny_hub_current_user_v7',
+  MEMBERS: 'cuny_hub_members_v7',
+  JOIN_REQUESTS: 'cuny_hub_join_requests_v7',
+  BUDGET_REQUESTS: 'cuny_hub_budget_requests_v7',
+  COLLAB_REQUESTS: 'cuny_hub_collab_requests_v7',
 };
 
 class EcosystemStore {
