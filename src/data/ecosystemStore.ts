@@ -316,7 +316,7 @@ export function findPersonasByEmail(email: string): EcosystemUser[] {
   const exact = DEFAULT_PERSONAS.filter((p) => p.email.trim().toLowerCase() === normalized);
   if (exact.length > 0) return exact;
 
-  // 2. CUNY username matching (e.g. asma.essaedi89@login.cuny.edu vs asma.essaedi89@stu-mail.sps.cuny.edu)
+  // 2. CUNY username matching (e.g. firstname.lastname##@login.cuny.edu vs firstname.lastname##@stu-mail.sps.cuny.edu)
   if (normalized.includes('@')) {
     const userPart = normalized.split('@')[0];
     const userMatches = DEFAULT_PERSONAS.filter((p) => {

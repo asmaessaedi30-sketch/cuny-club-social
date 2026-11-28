@@ -309,7 +309,7 @@ export function RoleLoginModal({
                       <input
                         type="email"
                         required
-                        placeholder="e.g. ASMA.ESSAEDI89@stu-mail.sps.cuny.edu"
+                        placeholder="e.g. firstname.lastname##@login.cuny.edu"
                         value={cunyEmail}
                         onChange={(e) => {
                           setCunyEmail(e.target.value);
