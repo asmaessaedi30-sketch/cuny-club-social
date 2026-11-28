@@ -341,11 +341,11 @@ export function isCunyEmailAddress(email: string): boolean {
 }
 
 const STORAGE_KEYS = {
-  CURRENT_USER: 'cuny_hub_current_user_v8',
-  MEMBERS: 'cuny_hub_members_v8',
-  JOIN_REQUESTS: 'cuny_hub_join_requests_v8',
-  BUDGET_REQUESTS: 'cuny_hub_budget_requests_v8',
-  COLLAB_REQUESTS: 'cuny_hub_collab_requests_v8',
+  CURRENT_USER: 'cuny_hub_current_user_v9',
+  MEMBERS: 'cuny_hub_members_v9',
+  JOIN_REQUESTS: 'cuny_hub_join_requests_v9',
+  BUDGET_REQUESTS: 'cuny_hub_budget_requests_v9',
+  COLLAB_REQUESTS: 'cuny_hub_collab_requests_v9',
 };
 
 class EcosystemStore {

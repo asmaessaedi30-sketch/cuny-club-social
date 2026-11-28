@@ -31,7 +31,8 @@ import {
   RefreshCw,
   Plus,
   CalendarCheck,
-  CalendarPlus
+  CalendarPlus,
+  KeyRound
 } from 'lucide-react';
 import {
   CLUBS_DATA,
@@ -104,6 +105,7 @@ export interface StudentDiscoveryAppProps {
   currentUser?: EcosystemUser | null;
   onOpenRoleModal?: () => void;
   onOpenAdminPortal?: () => void;
+  onOpenLeaderPortal?: () => void;
   onOpenCunyLogin?: () => void;
 }
 
@@ -111,6 +113,7 @@ export function StudentDiscoveryApp({
   currentUser = null,
   onOpenRoleModal,
   onOpenAdminPortal,
+  onOpenLeaderPortal,
   onOpenCunyLogin,
 }: StudentDiscoveryAppProps) {
   // Navigation: 'home' | 'clubs' | 'events' | 'club-profile' | 'resources'
@@ -617,16 +620,25 @@ export function StudentDiscoveryApp({
             {/* Institutional Access & Role Indicator */}
             <div className="flex items-center gap-1.5 pl-1">
               {!currentUser ? (
-                <button
-                  type="button"
-                  onClick={onOpenRoleModal}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold border border-blue-200 transition-colors cursor-pointer shadow-2xs"
-                  title="Sign in with CUNY identity or switch roles"
-                >
-                  <Shield className="w-3.5 h-3.5 text-blue-600" />
-                  <span className="hidden xs:inline">Sign In / Roles</span>
-                  <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-blue-200 text-blue-900">Layer 1</span>
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={onOpenCunyLogin || onOpenRoleModal}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer border border-[#003865]"
+                    title="Sign in with official CUNY credentials (login.cuny.edu)"
+                  >
+                    <KeyRound className="w-3.5 h-3.5 text-amber-300" />
+                    <span>CUNY Sign In</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenRoleModal}
+                    className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition-colors cursor-pointer"
+                    title="Explore role permissions or guest access"
+                  >
+                    <span>Roles</span>
+                  </button>
+                </div>
               ) : currentUser.roleLayer === 'ADMIN' ? (
                 <div className="flex items-center gap-1.5">
                   <button
@@ -656,12 +668,12 @@ export function StudentDiscoveryApp({
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setShowLeaderWorkspace(true)}
+                    onClick={onOpenLeaderPortal || (() => setShowLeaderWorkspace(true))}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition-colors cursor-pointer shadow-2xs"
                     title={currentUser.roleLayer === 'LEADER' ? 'Open Club Leader Workspace' : 'Open Member Directory'}
                   >
                     <Users className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>{currentUser.roleLayer === 'LEADER' ? 'Leader Tools' : 'Member Directory'}</span>
+                    <span>{currentUser.roleLayer === 'LEADER' ? 'Leader Workspace' : 'Member Directory'}</span>
                     {pendingRequestsCount > 0 && (
                       <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
                     )}

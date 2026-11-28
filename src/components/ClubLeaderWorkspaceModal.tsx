@@ -37,6 +37,7 @@ interface ClubLeaderWorkspaceModalProps {
   onClose: () => void;
   currentUser: EcosystemUser;
   onAddEventClick?: () => void;
+  isPageMode?: boolean;
 }
 
 export function ClubLeaderWorkspaceModal({
@@ -44,6 +45,7 @@ export function ClubLeaderWorkspaceModal({
   onClose,
   currentUser,
   onAddEventClick,
+  isPageMode = false,
 }: ClubLeaderWorkspaceModalProps) {
   const isLeader = currentUser.roleLayer === 'LEADER' || currentUser.roleLayer === 'ADMIN';
   const defaultClubId = currentUser.associatedClubId || 'club-ai';
@@ -178,11 +180,21 @@ export function ClubLeaderWorkspaceModal({
   return (
     <div
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (!isPageMode && e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200"
+      className={
+        isPageMode
+          ? 'min-h-screen bg-slate-100 p-2 sm:p-6 flex flex-col'
+          : 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200'
+      }
     >
-      <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div
+        className={
+          isPageMode
+            ? 'w-full max-w-6xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden flex flex-col flex-1'
+            : 'relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]'
+        }
+      >
         {/* Top Header */}
         <div className="p-6 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex-shrink-0 relative">
           <button
