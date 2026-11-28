@@ -31,6 +31,7 @@ interface RoleLoginModalProps {
   onClose: () => void;
   currentUser: EcosystemUser | null;
   onSelectUser: (user: EcosystemUser | null) => void;
+  onRequestCunyLogin?: (email: string) => void;
 }
 
 export function RoleLoginModal({
@@ -38,27 +39,16 @@ export function RoleLoginModal({
   onClose,
   currentUser,
   onSelectUser,
+  onRequestCunyLogin,
 }: RoleLoginModalProps) {
-  const [selectedTab, setSelectedTab] = useState<'layer1' | 'layer2' | 'layer3'>('layer2');
+  const [selectedTab, setSelectedTab] = useState<'layer2' | 'layer3' | 'layer1'>('layer2');
   const [cunyEmail, setCunyEmail] = useState('');
-  const [cunyName, setCunyName] = useState('');
   const [errorNotice, setErrorNotice] = useState('');
-  const [selectedClubPersonaId, setSelectedClubPersonaId] = useState<string>('');
-  const [isRedirecting, setIsRedirecting] = useState(false);
 
   // Live detection of matching personas for current email input
   const matchingPersonas = findPersonasByEmail(cunyEmail);
   const isRecognizedEmail = matchingPersonas.length > 0;
   const isRecognizedCunyDomain = isCunyEmailAddress(cunyEmail);
-
-  // Sync selected club persona if multiple match (e.g. Abdul Rahman / Mehreen Gillani)
-  useEffect(() => {
-    if (matchingPersonas.length > 0) {
-      setSelectedClubPersonaId(matchingPersonas[0].userId);
-    } else {
-      setSelectedClubPersonaId('');
-    }
-  }, [cunyEmail]);
 
   // Handle Escape key
   useEffect(() => {
@@ -75,7 +65,6 @@ export function RoleLoginModal({
   useEffect(() => {
     if (isOpen) {
       setErrorNotice('');
-      setIsRedirecting(false);
     }
   }, [isOpen]);
 
@@ -88,72 +77,34 @@ export function RoleLoginModal({
   };
 
   /**
-   * Executes genuine browser redirect to CUNY Single Sign-On (login.cuny.edu)
-   * while synchronously saving the authenticated persona in localStorage.
+   * Dispatches genuine redirection to CUNY Login page.
+   * Access is NOT granted until CUNY login authentication succeeds!
    */
-  const executeCunyRedirect = (persona: EcosystemUser, mode: 'direct' | 'new_tab' = 'direct') => {
-    setIsRedirecting(true);
-
-    // 1. Synchronously persist the matching credentials and grant permissions
-    ecosystemStore.setCurrentUser(persona);
-    onSelectUser(persona);
-
-    const cunySsoUrl = 'https://login.cuny.edu';
-
-    if (mode === 'direct') {
-      // Direct full-window redirect to CUNY Login
-      window.location.href = cunySsoUrl;
-    } else {
-      // Open CUNY in a new tab and close modal so user can test the app simultaneously
-      window.open(cunySsoUrl, '_blank', 'noopener,noreferrer');
-      setIsRedirecting(false);
-      onClose();
-    }
-  };
-
-  /**
-   * Handle email form submission
-   */
-  const handleEmailSubmit = (e: React.FormEvent, mode: 'direct' | 'new_tab' = 'direct') => {
-    e.preventDefault();
+  const handleProceedToCunyLogin = (emailToUse: string = cunyEmail, openExternalTab: boolean = false) => {
     setErrorNotice('');
+    const trimmed = emailToUse.trim();
 
-    const trimmed = cunyEmail.trim();
     if (!trimmed || !trimmed.includes('@')) {
-      setErrorNotice('Please provide a valid CUNY email address (e.g. name@login.cuny.edu, name@stu-mail.sps.cuny.edu).');
+      setErrorNotice('Please provide your CUNY email address (e.g. name@login.cuny.edu or name@stu-mail.sps.cuny.edu).');
       return;
     }
 
     if (!isCunyEmailAddress(trimmed)) {
-      setErrorNotice('Please use your official CUNY email address ending in @login.cuny.edu, @stu-mail.sps.cuny.edu, @spsmail.cuny.edu, or @cuny.edu.');
+      setErrorNotice('Please enter an official CUNY email address ending in @login.cuny.edu, @stu-mail.sps.cuny.edu, @spsmail.cuny.edu, or @cuny.edu.');
       return;
     }
 
-    // 1. Matching Executive Board Leader or Platform Admin
-    if (matchingPersonas.length > 0) {
-      const chosen = matchingPersonas.find((p) => p.userId === selectedClubPersonaId) || matchingPersonas[0];
-      executeCunyRedirect(chosen, mode);
-      return;
+    if (openExternalTab) {
+      window.open('https://login.cuny.edu', '_blank', 'noopener,noreferrer');
     }
 
-    // 2. Generic CUNY student member
-    const derivedName = cunyName.trim() || trimmed.split('@')[0].replace('.', ' ');
-    const formattedName = derivedName
-      .split(' ')
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
-      .join(' ');
-
-    const studentUser: EcosystemUser = {
-      userId: `cuny-student-${Date.now()}`,
-      name: formattedName,
-      email: trimmed.toLowerCase(),
-      roleLayer: 'MEMBER',
-      title: 'Authenticated CUNY Student Member',
-      departmentOrMajor: 'CUNY SPS Degree Program',
-      avatarInitials: formattedName.slice(0, 2).toUpperCase(),
-    };
-
-    executeCunyRedirect(studentUser, mode);
+    // Redirect application view to the full-page CUNY Login portal
+    if (onRequestCunyLogin) {
+      onRequestCunyLogin(trimmed);
+    } else {
+      window.location.hash = 'cuny-login';
+      onClose();
+    }
   };
 
   const adminPersonas = DEFAULT_PERSONAS.filter((p) => p.roleLayer === 'ADMIN');
@@ -166,7 +117,7 @@ export function RoleLoginModal({
         <div className="p-5 sm:p-6 bg-gradient-to-r from-slate-900 via-[#004B87] to-slate-950 text-white relative flex-shrink-0">
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 p-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+            className="absolute top-4 right-4 p-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -180,10 +131,12 @@ export function RoleLoginModal({
               <div className="flex items-center gap-2">
                 <h2 className="text-lg sm:text-xl font-bold tracking-tight">CUNY Single Sign-On (SSO)</h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-300/30">
-                  https://login.cuny.edu
+                  login.cuny.edu
                 </span>
               </div>
-              <p className="text-xs text-slate-200">Official authentication gateway redirect for CUNY SPS Student Clubs</p>
+              <p className="text-xs text-slate-200">
+                Official institutional login required for Club Leaders, Executives &amp; Admins
+              </p>
             </div>
           </div>
 
@@ -203,7 +156,7 @@ export function RoleLoginModal({
                   ecosystemStore.logout();
                   onSelectUser(null);
                 }}
-                className="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 font-medium transition-colors flex items-center gap-1 shrink-0"
+                className="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 font-medium transition-colors flex items-center gap-1 shrink-0 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Sign Out
@@ -212,36 +165,28 @@ export function RoleLoginModal({
           ) : (
             <div className="mt-2 text-xs text-amber-200/90 flex items-center gap-1.5 font-medium">
               <span className="w-2 h-2 rounded-full bg-amber-400"></span>
-              Currently browsing in Layer 1: Public Visitor / Student Mode
+              Currently browsing in Layer 1: Public Visitor / Student Mode (No Login)
             </div>
           )}
         </div>
-
-        {/* Redirect Notice Banner when navigating away */}
-        {isRedirecting && (
-          <div className="p-3 bg-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 animate-pulse">
-            <ExternalLink className="w-4 h-4" />
-            <span>Redirecting your browser to https://login.cuny.edu now...</span>
-          </div>
-        )}
 
         {/* Layer Selection Tabs */}
         <div className="flex border-b border-slate-200 bg-slate-50 flex-shrink-0 text-xs font-semibold">
           <button
             onClick={() => setSelectedTab('layer2')}
-            className={`flex-1 py-3 px-3 text-center border-b-2 transition-all flex items-center justify-center gap-2 ${
+            className={`flex-1 py-3 px-3 text-center border-b-2 transition-all flex items-center justify-center gap-2 cursor-pointer ${
               selectedTab === 'layer2'
                 ? 'border-indigo-600 text-indigo-700 bg-white shadow-sm'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
             <Users className="w-4 h-4 text-indigo-600" />
-            <span>Layer 2: Club Leader / Member</span>
+            <span>Layer 2: Club Leader / Executive</span>
           </button>
 
           <button
             onClick={() => setSelectedTab('layer3')}
-            className={`flex-1 py-3 px-3 text-center border-b-2 transition-all flex items-center justify-center gap-2 ${
+            className={`flex-1 py-3 px-3 text-center border-b-2 transition-all flex items-center justify-center gap-2 cursor-pointer ${
               selectedTab === 'layer3'
                 ? 'border-amber-600 text-amber-700 bg-white shadow-sm'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -253,7 +198,7 @@ export function RoleLoginModal({
 
           <button
             onClick={() => setSelectedTab('layer1')}
-            className={`flex-1 py-3 px-3 text-center border-b-2 transition-all flex items-center justify-center gap-2 ${
+            className={`flex-1 py-3 px-3 text-center border-b-2 transition-all flex items-center justify-center gap-2 cursor-pointer ${
               selectedTab === 'layer1'
                 ? 'border-blue-600 text-blue-700 bg-white shadow-sm'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -266,7 +211,7 @@ export function RoleLoginModal({
 
         {/* Tab Contents */}
         <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
-          {/* TAB 2: Club Member & Leader / Executive */}
+          {/* TAB 2: Club Leader / Executive */}
           {selectedTab === 'layer2' && (
             <div className="space-y-5">
               {/* CUNY Email Direct SSO Section */}
@@ -276,14 +221,20 @@ export function RoleLoginModal({
                     <Mail className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-slate-900 text-sm">CUNY Single Sign-On Redirect (login.cuny.edu)</h4>
+                    <h4 className="font-bold text-slate-900 text-sm">CUNY Single Sign-On (login.cuny.edu)</h4>
                     <p className="text-[11px] text-slate-600">
-                      Enter your matching CUNY email address to redirect directly to <strong>https://login.cuny.edu</strong> and grant your executive leadership permissions.
+                      Provide your CUNY email to be redirected to the official CUNY Login page. Access is granted after CUNY authentication.
                     </p>
                   </div>
                 </div>
 
-                <form onSubmit={(e) => handleEmailSubmit(e, 'direct')} className="space-y-3 pt-1">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleProceedToCunyLogin(cunyEmail);
+                  }}
+                  className="space-y-3 pt-1"
+                >
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
                       Enter CUNY Email Address:
@@ -292,7 +243,7 @@ export function RoleLoginModal({
                       <input
                         type="email"
                         required
-                        placeholder="e.g. ABDUL.RAHMAN45@stu-mail.sps.cuny.edu"
+                        placeholder="e.g. ASMA.ESSAEDI89@stu-mail.sps.cuny.edu"
                         value={cunyEmail}
                         onChange={(e) => {
                           setCunyEmail(e.target.value);
@@ -313,54 +264,24 @@ export function RoleLoginModal({
                     </div>
                   )}
 
-                  {/* Matching Officer Recognition Pill */}
+                  {/* Matching Officer Recognition Pill (Visual Preview Only - Access Not Yet Granted) */}
                   {isRecognizedEmail && (
                     <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 space-y-2 animate-in fade-in duration-200">
                       <div className="flex items-center gap-2 font-bold text-emerald-800">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                        <span>Matching CUNY Leadership Credentials Verified:</span>
+                        <span>Matching Executive Board Profile Detected:</span>
                       </div>
 
-                      {matchingPersonas.length === 1 ? (
-                        <div className="pl-6 text-xs">
-                          <span className="font-bold text-slate-900">{matchingPersonas[0].name}</span> —{' '}
-                          <span className="text-indigo-800 font-semibold">{matchingPersonas[0].title}</span>{' '}
-                          {matchingPersonas[0].associatedClubName && (
-                            <span className="text-slate-600">({matchingPersonas[0].associatedClubName})</span>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="pl-6 space-y-1.5">
-                          <span className="text-[11px] font-semibold text-slate-700 block">
-                            Multiple Executive Roles Detected. Select Primary Club Workspace:
-                          </span>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {matchingPersonas.map((persona) => (
-                              <label
-                                key={persona.userId}
-                                className={`flex items-center gap-2 p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
-                                  selectedClubPersonaId === persona.userId
-                                    ? 'border-emerald-600 bg-white font-bold text-emerald-900 shadow-2xs'
-                                    : 'border-emerald-200 bg-emerald-100/40 text-slate-700 hover:bg-white'
-                                }`}
-                              >
-                                <input
-                                  type="radio"
-                                  name="matchedClubChoice"
-                                  checked={selectedClubPersonaId === persona.userId}
-                                  onChange={() => setSelectedClubPersonaId(persona.userId)}
-                                  className="text-emerald-600 focus:ring-emerald-500"
-                                />
-                                <span className="truncate">{persona.title}</span>
-                              </label>
-                            ))}
-                          </div>
-                        </div>
-                      )}
+                      <div className="pl-6 text-xs">
+                        <span className="font-bold text-slate-900">{matchingPersonas[0].name}</span> —{' '}
+                        <span className="text-indigo-800 font-semibold">{matchingPersonas[0].title}</span>{' '}
+                        {matchingPersonas[0].associatedClubName && (
+                          <span className="text-slate-600">({matchingPersonas[0].associatedClubName})</span>
+                        )}
+                      </div>
 
-                      <div className="pl-6 text-[11px] text-emerald-700 font-medium">
-                        ✓ Clicking Redirect will grant full{' '}
-                        <strong>{matchingPersonas[0].roleLayer === 'LEADER' ? 'Club Leader / Executive' : 'Administrator'}</strong> permissions and take you to <strong>login.cuny.edu</strong>.
+                      <div className="pl-6 text-[11px] text-slate-600 font-medium">
+                        Clicking the button below will redirect you to the <strong>CUNY Login page (login.cuny.edu)</strong> to enter your password and activate your executive session.
                       </div>
                     </div>
                   )}
@@ -369,7 +290,7 @@ export function RoleLoginModal({
                   {!isRecognizedEmail && isRecognizedCunyDomain && (
                     <div className="p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-xs text-sky-900 flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-sky-600 shrink-0" />
-                      <span>Valid CUNY SPS Student Address. Redirecting will grant Authenticated Member access.</span>
+                      <span>Valid CUNY SPS Student Address. Redirecting to CUNY Login will allow verified Member sign-in.</span>
                     </div>
                   )}
 
@@ -377,33 +298,31 @@ export function RoleLoginModal({
                   <div className="flex flex-col sm:flex-row gap-2 pt-1">
                     <button
                       type="submit"
-                      disabled={isRedirecting}
                       className="flex-1 py-3 px-4 rounded-xl bg-[#004B87] hover:bg-[#003865] text-white font-bold text-xs sm:text-sm shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <KeyRound className="w-4 h-4 text-amber-300" />
-                      <span>Redirect to CUNY (login.cuny.edu)</span>
+                      <span>Redirect to CUNY Login Page (login.cuny.edu)</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
 
                     <button
                       type="button"
-                      disabled={isRedirecting}
-                      onClick={(e) => handleEmailSubmit(e, 'new_tab')}
+                      onClick={() => handleProceedToCunyLogin(cunyEmail, true)}
                       className="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                      title="Open CUNY Login in a new browser tab and remain in workspace"
+                      title="Open external login.cuny.edu in a new browser tab"
                     >
                       <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
-                      <span>Open in New Tab</span>
+                      <span>Open External Tab</span>
                     </button>
                   </div>
                 </form>
               </div>
 
-              {/* 1-Click Fast Verified Officers Registry */}
+              {/* Verified Executive Officers List */}
               <div className="space-y-3 pt-1">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
-                    Verified Executive Officers (Click to Redirect):
+                    Verified Executive Officers (Redirects to CUNY Login):
                   </span>
                   <span className="text-[10px] text-slate-500">Redirects to login.cuny.edu</span>
                 </div>
@@ -425,7 +344,7 @@ export function RoleLoginModal({
                         .map((persona) => (
                           <button
                             key={persona.userId}
-                            onClick={() => executeCunyRedirect(persona, 'direct')}
+                            onClick={() => handleProceedToCunyLogin(persona.email)}
                             className="text-left p-2.5 rounded-xl border border-indigo-100 hover:border-indigo-400 bg-white hover:bg-indigo-50/50 transition-all flex items-center justify-between group shadow-xs cursor-pointer"
                           >
                             <div className="min-w-0 pr-1">
@@ -459,7 +378,7 @@ export function RoleLoginModal({
                         .map((persona) => (
                           <button
                             key={persona.userId}
-                            onClick={() => executeCunyRedirect(persona, 'direct')}
+                            onClick={() => handleProceedToCunyLogin(persona.email)}
                             className="text-left p-2.5 rounded-xl border border-emerald-100 hover:border-emerald-400 bg-white hover:bg-emerald-50/50 transition-all flex items-center justify-between group shadow-xs cursor-pointer"
                           >
                             <div className="min-w-0 pr-1">
@@ -492,7 +411,7 @@ export function RoleLoginModal({
                   <div className="text-xs text-slate-700 space-y-1">
                     <h4 className="font-bold text-slate-900 text-sm">Layer 3: Student Association &amp; Platform Admin Portal</h4>
                     <p>
-                      Dedicated administrative governance portal for <strong>Parsh and Anthony</strong>. Selecting an administrator redirects directly to <strong>https://login.cuny.edu</strong> and opens the central governance portal.
+                      Dedicated administrative governance portal for <strong>Parsh and Anthony</strong>. Selecting an administrator redirects directly to the CUNY Login page to enter institutional credentials.
                     </p>
                   </div>
                 </div>
@@ -500,14 +419,14 @@ export function RoleLoginModal({
 
               <div className="space-y-2">
                 <span className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
-                  Select Administrative Officer (Redirects to CUNY):
+                  Select Administrative Officer (Redirects to CUNY Login):
                 </span>
 
                 <div className="grid grid-cols-1 gap-2.5">
                   {adminPersonas.map((admin) => (
                     <button
                       key={admin.userId}
-                      onClick={() => executeCunyRedirect(admin, 'direct')}
+                      onClick={() => handleProceedToCunyLogin(admin.email)}
                       className="text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-amber-500 bg-white hover:bg-amber-50/60 transition-all flex items-center justify-between group shadow-sm cursor-pointer"
                     >
                       <div className="flex items-center gap-3">
@@ -533,7 +452,7 @@ export function RoleLoginModal({
 
               <div className="p-3 bg-slate-100 rounded-xl text-[11px] text-slate-600 flex items-center gap-2">
                 <Lock className="w-4 h-4 text-slate-500 flex-shrink-0" />
-                <span>Provides full access to the Dedicated Admin Portal with in-app approvals, member CSV exports, and analytical reporting.</span>
+                <span>Requires authenticated CUNY credentials via Microsoft Entra ID.</span>
               </div>
             </div>
           )}

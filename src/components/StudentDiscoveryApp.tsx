@@ -104,12 +104,14 @@ export interface StudentDiscoveryAppProps {
   currentUser?: EcosystemUser | null;
   onOpenRoleModal?: () => void;
   onOpenAdminPortal?: () => void;
+  onOpenCunyLogin?: () => void;
 }
 
 export function StudentDiscoveryApp({
   currentUser = null,
   onOpenRoleModal,
   onOpenAdminPortal,
+  onOpenCunyLogin,
 }: StudentDiscoveryAppProps) {
   // Navigation: 'home' | 'clubs' | 'events' | 'club-profile' | 'resources'
   const [currentTab, setCurrentTab] = useState<'home' | 'clubs' | 'events' | 'club-profile' | 'resources'>('home');
