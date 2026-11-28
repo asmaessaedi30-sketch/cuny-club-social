@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { isCunyLoginConfigured, startCunyLogin } from '../lib/cunyAuth';
 
-export function CunyLoginPortalView({ onCancel }: { onCancel: () => void }) {
+export function CunyLoginPortalView({ onCancel, onOpenDemo }: { onCancel: () => void; onOpenDemo: () => void }) {
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState('');
 
@@ -35,6 +35,11 @@ export function CunyLoginPortalView({ onCancel }: { onCancel: () => void }) {
           {starting ? 'Connecting to CUNY Login…' : 'Continue to CUNY Login'}
           <ArrowRight className="h-4 w-4" />
         </button>
+        {!isCunyLoginConfigured && (
+          <button type="button" onClick={onOpenDemo} className="w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold hover:bg-indigo-500">
+            Try the presentation demo
+          </button>
+        )}
         <button type="button" onClick={onCancel} className="text-sm font-semibold text-slate-300 hover:text-white">
           Back to Club Social Hub
         </button>

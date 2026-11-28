@@ -8,6 +8,7 @@ import type { Session } from '@supabase/supabase-js';
 import { StudentDiscoveryApp } from './components/StudentDiscoveryApp';
 import { AdminPortalView } from './components/AdminPortalView';
 import { ClubLeaderWorkspaceModal } from './components/ClubLeaderWorkspaceModal';
+import { PresentationDemo } from './components/PresentationDemo';
 import { CunyLoginPortalView } from './components/CunyLoginPortalView';
 import { ecosystemStore, type EcosystemUser } from './data/ecosystemStore';
 import { isCunyLoginConfigured, loadCunyUser, startCunyLogin } from './lib/cunyAuth';
@@ -163,8 +164,10 @@ export default function App() {
   let page;
   if (checkingSession) {
     page = <p role="status" className="p-6 text-slate-700">Checking your CUNY session…</p>;
+  } else if (hash === 'demo') {
+    page = <PresentationDemo onExit={showHub} />;
   } else if ((!currentUser && !access.allowed) || ['cuny-login', 'login.cuny.edu', 'login'].includes(hash)) {
-    page = <CunyLoginPortalView onCancel={showHub} />;
+    page = <CunyLoginPortalView onCancel={showHub} onOpenDemo={() => updateHash('demo')} />;
   } else if (access.allowed && currentUser?.roleLayer === 'ADMIN' && ['admin-portal', 'admin'].includes(hash)) {
     page = <AdminPortalView currentAdmin={currentUser} onExitToStudentView={showHub} onSignOut={signOut} />;
   } else if (access.allowed && currentUser && ['leader-portal', 'leader'].includes(hash)) {
