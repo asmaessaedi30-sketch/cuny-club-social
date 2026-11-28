@@ -79,10 +79,10 @@ export function RoleLoginModal({
   };
 
   /**
-   * Dispatches genuine redirection to CUNY Login page (https://login.cuny.edu).
-   * Directly navigates the browser to the official CUNY identity provider.
+   * Dispatches genuine redirection to CUNY Login page (https://managelogin.cuny.edu).
+   * Opens official CUNY identity provider in a new tab to prevent browser hangs.
    */
-  const handleProceedToCunyLogin = (emailToUse: string = cunyEmail, openExternalTab: boolean = false) => {
+  const handleProceedToCunyLogin = (emailToUse: string = cunyEmail, redirectCurrentTab: boolean = false) => {
     setErrorNotice('');
     const trimmed = emailToUse.trim();
 
@@ -113,12 +113,12 @@ export function RoleLoginModal({
       console.error('Failed to store pending SSO user', e);
     }
 
-    if (openExternalTab) {
-      window.open('https://login.cuny.edu', '_blank', 'noopener,noreferrer');
-      setLaunchedExternalUser(targetUser);
+    if (redirectCurrentTab) {
+      window.location.href = 'https://managelogin.cuny.edu';
     } else {
-      // Direct browser navigation to official CUNY Login (login.cuny.edu)
-      window.location.href = 'https://login.cuny.edu';
+      // Open in new tab so user never gets stuck waiting on a blank redirect screen
+      window.open('https://managelogin.cuny.edu', '_blank', 'noopener,noreferrer');
+      setLaunchedExternalUser(targetUser);
     }
   };
 
@@ -350,19 +350,17 @@ export function RoleLoginModal({
                       type="submit"
                       className="flex-1 py-3 px-4 rounded-xl bg-[#004B87] hover:bg-[#003865] text-white font-bold text-xs sm:text-sm shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <KeyRound className="w-4 h-4 text-amber-300" />
-                      <span>Redirect to CUNY Login Page (login.cuny.edu)</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <ExternalLink className="w-4 h-4 text-amber-300" />
+                      <span>Open Official CUNY Login (managelogin.cuny.edu)</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleProceedToCunyLogin(cunyEmail, true)}
                       className="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                      title="Open external login.cuny.edu in a new browser tab"
+                      title="Redirect the current tab directly to CUNY Login"
                     >
-                      <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
-                      <span>Open External Tab</span>
+                      <span>Redirect This Tab</span>
                     </button>
                   </div>
                 </form>

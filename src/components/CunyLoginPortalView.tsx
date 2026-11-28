@@ -1,65 +1,101 @@
-import React, { useEffect } from 'react';
-import { Loader2, ExternalLink, Shield } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ExternalLink, Shield, CheckCircle2, ArrowRight, ArrowLeft } from 'lucide-react';
+import { ecosystemStore, EcosystemUser } from '../data/ecosystemStore';
 
 interface CunyLoginPortalViewProps {
   initialEmail?: string;
-  onLoginSuccess?: (user: any) => void;
+  onLoginSuccess?: (user: EcosystemUser) => void;
   onCancel?: () => void;
 }
 
-export function CunyLoginPortalView({ onCancel }: CunyLoginPortalViewProps) {
-  useEffect(() => {
-    // Immediately redirect the browser directly to the official CUNY Login portal (login.cuny.edu)
-    const timer = setTimeout(() => {
-      window.location.href = 'https://login.cuny.edu';
-    }, 150);
-    return () => clearTimeout(timer);
-  }, []);
+export function CunyLoginPortalView({ onLoginSuccess, onCancel }: CunyLoginPortalViewProps) {
+  const [pendingUser, setPendingUser] = useState<EcosystemUser | null>(() => {
+    try {
+      const stored = localStorage.getItem('cuny_sso_pending_user');
+      return stored ? JSON.parse(stored) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const handleOpenCunyLogin = () => {
+    window.open('https://managelogin.cuny.edu', '_blank', 'noopener,noreferrer');
+  };
+
+  const handleReturnToHub = () => {
+    if (pendingUser && onLoginSuccess) {
+      ecosystemStore.setCurrentUser(pendingUser);
+      onLoginSuccess(pendingUser);
+    } else if (onCancel) {
+      onCancel();
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-[#004B87] text-white flex flex-col items-center justify-center p-6 text-center font-sans">
-      <div className="w-20 h-20 rounded-2xl bg-white/10 border-2 border-white/20 flex items-center justify-center font-black text-3xl text-white mb-6 shadow-xl">
-        CU
-      </div>
-
-      <div className="max-w-md space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-amber-300">
-          <Shield className="w-3.5 h-3.5" />
-          <span>Official Institutional SSO</span>
+    <div className="min-h-screen bg-slate-900 text-white flex flex-col items-center justify-center p-4 sm:p-6 text-center font-sans">
+      <div className="w-full max-w-md bg-slate-950 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+        {/* CUNY Crest Badge */}
+        <div className="mx-auto w-16 h-16 rounded-2xl bg-[#004B87] border-2 border-blue-400/30 flex items-center justify-center font-black text-2xl text-white shadow-lg">
+          CU
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-          Redirecting to CUNY Login
-        </h1>
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-xs font-semibold text-amber-300">
+            <Shield className="w-3.5 h-3.5 text-amber-400" />
+            <span>Official Institutional Single Sign-On</span>
+          </div>
 
-        <p className="text-sm text-blue-100 font-medium">
-          Taking you to the official authentication portal at <strong className="text-white">login.cuny.edu</strong>...
-        </p>
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            Official CUNY Login
+          </h1>
 
-        <div className="py-4">
-          <Loader2 className="w-10 h-10 animate-spin mx-auto text-[#F5A800]" />
+          <p className="text-xs sm:text-sm text-slate-300">
+            Authentication is processed on CUNY's official server (<strong>managelogin.cuny.edu</strong>).
+          </p>
         </div>
 
-        <p className="text-xs text-blue-200">
-          For your security, credentials must only be entered directly on CUNY's official server.
-        </p>
+        {/* Selected Executive Info if available */}
+        {pendingUser && (
+          <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-left text-xs space-y-1">
+            <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Authenticating Officer:</div>
+            <div className="font-bold text-white text-sm">{pendingUser.name}</div>
+            <div className="text-indigo-300 font-medium">{pendingUser.title}</div>
+            <div className="text-slate-400 font-mono text-[11px] truncate">{pendingUser.email}</div>
+          </div>
+        )}
 
-        <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <a
-            href="https://login.cuny.edu"
-            className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white text-[#004B87] font-bold text-xs shadow-md hover:bg-blue-50 transition-colors inline-flex items-center justify-center gap-1.5"
+        {/* Action Buttons */}
+        <div className="space-y-3 pt-2">
+          {/* Open Real CUNY Page in New Tab */}
+          <button
+            type="button"
+            onClick={handleOpenCunyLogin}
+            className="w-full py-3.5 px-4 rounded-xl bg-[#004B87] hover:bg-[#003865] text-white font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer border border-blue-500/30 hover:scale-[1.01]"
           >
-            <span>Proceed to login.cuny.edu</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+            <span>Open Real CUNY Sign-On Page</span>
+            <ExternalLink className="w-4 h-4 text-amber-300" />
+          </button>
+
+          {/* Return & Launch Workspace */}
+          <button
+            type="button"
+            onClick={handleReturnToHub}
+            className="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.01]"
+          >
+            <CheckCircle2 className="w-4 h-4 text-white" />
+            <span>
+              I Have Signed In → Launch{' '}
+              {pendingUser?.roleLayer === 'ADMIN' ? 'Admin Portal' : 'Leader Workspace'}
+            </span>
+          </button>
 
           {onCancel && (
             <button
               type="button"
               onClick={onCancel}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition-colors cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white font-semibold text-xs border border-slate-800 transition-colors cursor-pointer"
             >
-              Cancel &amp; Return to Hub
+              Cancel &amp; Return to Public Hub
             </button>
           )}
         </div>
