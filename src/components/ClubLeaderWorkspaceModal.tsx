@@ -35,7 +35,6 @@ import { CLUBS_DATA } from '../data/clubDiscoveryData';
 interface ClubLeaderWorkspaceModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSignOut?: () => void;
   currentUser: EcosystemUser;
   onAddEventClick?: () => void;
   isPageMode?: boolean;
@@ -44,19 +43,14 @@ interface ClubLeaderWorkspaceModalProps {
 export function ClubLeaderWorkspaceModal({
   isOpen,
   onClose,
-  onSignOut,
   currentUser,
   onAddEventClick,
   isPageMode = false,
 }: ClubLeaderWorkspaceModalProps) {
   const isLeader = currentUser.roleLayer === 'LEADER' || currentUser.roleLayer === 'ADMIN';
-  const availableClubs = currentUser.roleLayer === 'ADMIN'
-    ? CLUBS_DATA
-    : CLUBS_DATA.filter((club) => currentUser.leaderClubIds?.includes(club.clubId));
-  const defaultClubId = currentUser.associatedClubId || availableClubs[0]?.clubId || 'club-ai';
+  const defaultClubId = currentUser.associatedClubId || 'club-ai';
 
-  const [selectedClubId, setActiveClubId] = useState(defaultClubId);
-  const activeClubId = availableClubs.some((club) => club.clubId === selectedClubId) ? selectedClubId : defaultClubId;
+  const [activeClubId, setActiveClubId] = useState<string>(defaultClubId);
   const [activeTab, setActiveTab] = useState<'roster' | 'join-requests' | 'budget' | 'collaborations'>('roster');
 
   // Local state subscribed to ecosystemStore
@@ -252,7 +246,10 @@ export function ClubLeaderWorkspaceModal({
 
               <button
                 type="button"
-                onClick={onSignOut}
+                onClick={() => {
+                  ecosystemStore.logout();
+                  onClose();
+                }}
                 className="px-2.5 py-1.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                 title="Sign out of leader session"
               >
@@ -267,7 +264,7 @@ export function ClubLeaderWorkspaceModal({
                   onChange={(e) => setActiveClubId(e.target.value)}
                   className="px-2.5 py-1.5 rounded-xl bg-white/10 text-white border border-white/20 text-xs font-medium focus:ring-2 focus:ring-indigo-400 focus:outline-none"
                 >
-                  {availableClubs.map((c) => (
+                  {CLUBS_DATA.map((c) => (
                     <option key={c.clubId} value={c.clubId} className="text-slate-900 bg-white">
                       {c.name}
                     </option>
@@ -785,7 +782,10 @@ export function ClubLeaderWorkspaceModal({
             <span>Active Role: <strong className="text-slate-800">{currentUser.title}</strong></span>
             <button
               type="button"
-              onClick={onSignOut}
+              onClick={() => {
+                ecosystemStore.logout();
+                onClose();
+              }}
               className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-medium transition-colors cursor-pointer flex items-center gap-1"
             >
               <LogOut className="w-3 h-3" />

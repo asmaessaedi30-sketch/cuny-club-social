@@ -3,204 +3,355 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useRef, useState } from 'react';
-import type { Session } from '@supabase/supabase-js';
+import React, { useState, useEffect } from 'react';
 import { StudentDiscoveryApp } from './components/StudentDiscoveryApp';
 import { AdminPortalView } from './components/AdminPortalView';
 import { ClubLeaderWorkspaceModal } from './components/ClubLeaderWorkspaceModal';
-import { PresentationDemo } from './components/PresentationDemo';
+import { RoleLoginModal } from './components/RoleLoginModal';
 import { CunyLoginPortalView } from './components/CunyLoginPortalView';
-import { ecosystemStore, type EcosystemUser } from './data/ecosystemStore';
-import { isCunyLoginConfigured, loadCunyUser, startCunyLogin } from './lib/cunyAuth';
-import { supabaseClient } from './lib/supabaseClient';
-import { normalizeHubHash, resolveDesignatedDashboard, verifyRouteAccess } from './utils/rbac';
-
-function replaceHash(hash: string) {
-  const url = new URL(window.location.href);
-  url.hash = hash;
-  window.history.replaceState(window.history.state, '', url);
-}
+import { ecosystemStore, EcosystemUser } from './data/ecosystemStore';
+import {
+  enrichUserWithRbac,
+  resolveDesignatedDashboard,
+  verifyRouteAccess,
+} from './utils/rbac';
+import { Shield, AlertCircle, CheckCircle2, X } from 'lucide-react';
 
 export default function App() {
-  const [currentUser, setCurrentUser] = useState<EcosystemUser | null>(null);
-  const [hash, setHash] = useState(() => normalizeHubHash(window.location.hash));
-  const [checkingSession, setCheckingSession] = useState(isCunyLoginConfigured);
-  const [notice, setNotice] = useState('');
-  const authRevision = useRef(0);
-  const signingOut = useRef(false);
-  const startingLogin = useRef(false);
+  const [currentUser, setCurrentUser] = useState<EcosystemUser | null>(() => {
+    const raw = ecosystemStore.getCurrentUser();
+    return raw ? enrichUserWithRbac(raw) : null;
+  });
+  const [appMode, setAppMode] = useState<'student-discovery' | 'admin-portal' | 'leader-portal' | 'cuny-login'>('student-discovery');
+  const [cunyLoginEmail, setCunyLoginEmail] = useState('');
+  const [showRoleModal, setShowRoleModal] = useState(false);
+  const [rbacNotice, setRbacNotice] = useState<{
+    message: string;
+    type: 'success' | 'warning';
+  } | null>(null);
 
-  const updateHash = (target: string, replace = false) => {
-    if (replace) replaceHash(target);
-    else window.location.hash = target;
-    setHash(normalizeHubHash(window.location.hash));
+  // Auto-dismiss RBAC notice after 7 seconds
+  useEffect(() => {
+    if (rbacNotice) {
+      const timer = setTimeout(() => setRbacNotice(null), 7000);
+      return () => clearTimeout(timer);
+    }
+  }, [rbacNotice]);
+
+  /**
+   * RBAC Post-SSO Recovery:
+   * Inspects localStorage for pending CUNY SSO sessions.
+   * Retrieves user roles/permissions and applies RBAC dynamic redirection.
+   */
+  const checkPendingSso = () => {
+    try {
+      const pendingUserStr = localStorage.getItem('cuny_sso_pending_user');
+      if (pendingUserStr) {
+        const pendingUser: EcosystemUser = JSON.parse(pendingUserStr);
+        localStorage.removeItem('cuny_sso_pending_user');
+
+        // 1. Retrieve roles and permissions via RBAC engine
+        const enriched = enrichUserWithRbac(pendingUser);
+        ecosystemStore.setCurrentUser(enriched);
+        setCurrentUser(enriched);
+        setShowRoleModal(false);
+
+        // 2. Resolve designated dashboard based on clearance level and privileges
+        const designated = resolveDesignatedDashboard(enriched);
+        window.location.hash = designated.hash;
+        setAppMode(designated.targetRoute);
+
+        // 3. User feedback
+        setRbacNotice({
+          type: 'success',
+          message: `Authenticated via CUNY SSO as ${enriched.name}. RBAC Clearance: Level ${enriched.clearanceLevel} (${enriched.rbacRoleTitle}). Dynamic navigation to ${designated.label} complete.`,
+        });
+      }
+    } catch (e) {
+      console.error('Error recovering pending CUNY SSO user', e);
+    }
   };
 
   useEffect(() => {
-    const onHashChange = () => setHash(normalizeHubHash(window.location.hash));
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+    checkPendingSso();
 
-  useEffect(() => {
-    const client = supabaseClient;
-    if (!client || !isCunyLoginConfigured) return;
+    const handlePageShow = () => {
+      checkPendingSso();
+    };
 
-    let disposed = false;
-    let pending: ReturnType<typeof setTimeout> | undefined;
-    let subscription: { unsubscribe: () => void } | undefined;
-    let lastToken: string | undefined;
-
-    const checkSession = async (session: Session | null, returning = false) => {
-      const revision = ++authRevision.current;
-      const token = session?.access_token;
-      try {
-        const user = token ? await loadCunyUser(token) : null;
-        if (disposed || revision !== authRevision.current || signingOut.current) return;
-        lastToken = token;
-        ecosystemStore.setCurrentUser(user);
-        setCurrentUser(user);
-        if (returning && user) updateHash(resolveDesignatedDashboard(user).hash, true);
-      } catch {
-        if (disposed || revision !== authRevision.current || signingOut.current) return;
-        ecosystemStore.setCurrentUser(null);
-        setCurrentUser(null);
-        setNotice('Club Social Hub could not verify your CUNY session. Please sign in again.');
-      } finally {
-        if (!disposed && revision === authRevision.current) setCheckingSession(false);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        checkPendingSso();
       }
     };
 
-    const restore = async () => {
-      const url = new URL(window.location.href);
-      const code = url.searchParams.get('code');
-      const callbackError = url.searchParams.has('error') || url.searchParams.has('error_code');
-
-      if (code || callbackError) {
-        for (const key of ['code', 'error', 'error_code', 'error_description']) url.searchParams.delete(key);
-        window.history.replaceState(window.history.state, '', url);
-        try {
-          if (callbackError || !code) throw new Error('CUNY Login was unsuccessful.');
-          const { data, error } = await client.auth.exchangeCodeForSession(code);
-          if (error || !data.session) throw new Error('CUNY Login was unsuccessful.');
-          await checkSession(data.session, true);
-        } catch {
-          if (disposed) return;
-          await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
-          updateHash('cuny-login', true);
-          setNotice('CUNY sign-in could not be completed. Please try again.');
-          setCheckingSession(false);
-        }
-      }
-
-      if (disposed) return;
-      subscription = client.auth.onAuthStateChange((event, session) => {
-        if (signingOut.current || (session?.access_token && session.access_token === lastToken)) return;
-        ++authRevision.current;
-        if (event === 'SIGNED_OUT') {
-          clearTimeout(pending);
-          lastToken = undefined;
-          void checkSession(null);
-          return;
-        }
-        // Supabase holds an auth lock while notifying listeners.
-        clearTimeout(pending);
-        pending = setTimeout(() => void checkSession(session), 0);
-      }).data.subscription;
+    const handleWindowFocus = () => {
+      checkPendingSso();
     };
 
-    void restore();
+    window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('focus', handleWindowFocus);
+
     return () => {
-      disposed = true;
-      clearTimeout(pending);
-      subscription?.unsubscribe();
+      window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('focus', handleWindowFocus);
     };
   }, []);
 
-  const access = verifyRouteAccess(hash, currentUser);
   useEffect(() => {
-    if (!checkingSession && currentUser && !access.allowed) {
-      updateHash(access.fallbackHash, true);
-      setNotice(access.reason || 'You do not have access to this workspace.');
-    }
-  }, [checkingSession, currentUser, access.allowed, access.fallbackHash, access.reason]);
+    const unsub = ecosystemStore.subscribe(() => {
+      const user = ecosystemStore.getCurrentUser();
+      const enriched = user ? enrichUserWithRbac(user) : null;
+      setCurrentUser(enriched);
 
-  const openLogin = async () => {
-    if (startingLogin.current) return;
-    setNotice('');
-    if (!isCunyLoginConfigured) {
-      updateHash('cuny-login');
-      return;
-    }
+      if (user?.roleLayer !== 'ADMIN' && appMode === 'admin-portal') {
+        window.location.hash = '';
+        setAppMode('student-discovery');
+      }
+      if (user?.roleLayer !== 'LEADER' && user?.roleLayer !== 'ADMIN' && appMode === 'leader-portal') {
+        window.location.hash = '';
+        setAppMode('student-discovery');
+      }
+    });
+    return () => unsub();
+  }, [appMode]);
 
-    startingLogin.current = true;
-    try {
-      await startCunyLogin();
-    } catch {
-      startingLogin.current = false;
-      updateHash('cuny-login');
-      setNotice('Could not connect to CUNY Login. Please try again.');
+  /**
+   * RBAC Route Guard:
+   * Inspects URL hash changes and validates user permissions.
+   * Redirects unauthorized users to their designated fallback dashboard.
+   */
+  useEffect(() => {
+    const handleHash = () => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash === '#cuny-login' || hash === '#login.cuny.edu' || hash === '#login') {
+        setAppMode('cuny-login');
+        return;
+      }
+
+      // Enforce Role-Based Access Control (RBAC) Route Guard
+      const accessCheck = verifyRouteAccess(hash, currentUser);
+      if (!accessCheck.allowed) {
+        console.warn(`[RBAC Route Guard] ${accessCheck.reason}`);
+        setRbacNotice({
+          type: 'warning',
+          message: accessCheck.reason || 'RBAC Access Denied: Insufficient credentials for this workspace.',
+        });
+        window.location.hash = accessCheck.fallbackHash;
+        setAppMode(accessCheck.fallbackRoute);
+        return;
+      }
+
+      if (hash === '#admin-portal' || hash === '#admin') {
+        setAppMode('admin-portal');
+      } else if (hash === '#leader-portal' || hash === '#leader') {
+        setAppMode('leader-portal');
+      } else {
+        setAppMode('student-discovery');
+      }
+    };
+
+    handleHash();
+    window.addEventListener('hashchange', handleHash);
+    return () => window.removeEventListener('hashchange', handleHash);
+  }, [currentUser]);
+
+  const handleOpenAdminPortal = () => {
+    if (currentUser?.roleLayer === 'ADMIN') {
+      window.location.hash = 'admin-portal';
+      setAppMode('admin-portal');
+    } else {
+      setShowRoleModal(true);
     }
   };
-  const showHub = () => updateHash('');
-  const signOut = async () => {
-    if (signingOut.current) return;
-    signingOut.current = true;
-    ++authRevision.current;
-    ecosystemStore.setCurrentUser(null);
-    setCurrentUser(null);
-    updateHash('', true);
-    setNotice('');
-    try {
-      const result = await supabaseClient?.auth.signOut({ scope: 'local' });
-      if (result?.error) throw result.error;
-    } catch {
-      setNotice('Club Social Hub could not end the saved session.');
-    } finally {
-      signingOut.current = false;
+
+  const handleOpenLeaderPortal = () => {
+    if (currentUser?.roleLayer === 'LEADER' || currentUser?.roleLayer === 'ADMIN') {
+      window.location.hash = 'leader-portal';
+      setAppMode('leader-portal');
+    } else {
+      handleRedirectToCunyLogin('');
     }
   };
 
-  let page;
-  if (checkingSession) {
-    page = <p role="status" className="p-6 text-slate-700">Checking your CUNY session…</p>;
-  } else if (hash === 'demo') {
-    page = <PresentationDemo onExit={showHub} />;
-  } else if ((!currentUser && !access.allowed) || ['cuny-login', 'login.cuny.edu', 'login'].includes(hash)) {
-    page = <CunyLoginPortalView onCancel={showHub} onOpenDemo={() => updateHash('demo')} />;
-  } else if (access.allowed && currentUser?.roleLayer === 'ADMIN' && ['admin-portal', 'admin'].includes(hash)) {
-    page = <AdminPortalView currentAdmin={currentUser} onExitToStudentView={showHub} onSignOut={signOut} />;
-  } else if (access.allowed && currentUser && ['leader-portal', 'leader'].includes(hash)) {
-    page = (
-      <ClubLeaderWorkspaceModal
-        isOpen
-        isPageMode
-        currentUser={currentUser}
-        onClose={showHub}
-        onSignOut={signOut}
-      />
+  const handleExitAdminPortal = () => {
+    window.location.hash = '';
+    setAppMode('student-discovery');
+  };
+
+  const handleRedirectToCunyLogin = (email: string) => {
+    setCunyLoginEmail(email);
+    setShowRoleModal(false);
+    window.location.hash = 'cuny-login';
+    setAppMode('cuny-login');
+  };
+
+  // Top Global RBAC Security Banner
+  const renderRbacBanner = () => {
+    if (!rbacNotice) return null;
+    const isSuccess = rbacNotice.type === 'success';
+    return (
+      <div
+        className={`fixed top-0 left-0 right-0 z-50 px-4 py-2.5 text-xs font-semibold shadow-lg flex items-center justify-between transition-all duration-300 ${
+          isSuccess
+            ? 'bg-emerald-700 text-white border-b border-emerald-800'
+            : 'bg-amber-600 text-white border-b border-amber-700'
+        }`}
+      >
+        <div className="flex items-center gap-2 max-w-5xl mx-auto flex-1">
+          {isSuccess ? (
+            <CheckCircle2 className="w-4 h-4 text-emerald-200 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 text-amber-200 shrink-0" />
+          )}
+          <span>{rbacNotice.message}</span>
+        </div>
+        <button
+          onClick={() => setRbacNotice(null)}
+          className="p-1 rounded-md hover:bg-black/20 text-white/80 hover:text-white transition-colors cursor-pointer"
+          aria-label="Dismiss notice"
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
+      </div>
     );
-  } else {
-    page = (
-      <StudentDiscoveryApp
-        currentUser={currentUser}
-        onOpenAdminPortal={() => updateHash('admin-portal')}
-        onOpenLeaderPortal={() => updateHash('leader-portal')}
-        onOpenCunyLogin={openLogin}
-        onSignOut={signOut}
-      />
+  };
+
+  // Full-page CUNY Login SSO Gateway Mode
+  if (appMode === 'cuny-login') {
+    return (
+      <>
+        {renderRbacBanner()}
+        <CunyLoginPortalView
+          initialEmail={cunyLoginEmail}
+          onLoginSuccess={(user) => {
+            const enriched = enrichUserWithRbac(user);
+            ecosystemStore.setCurrentUser(enriched);
+            setCurrentUser(enriched);
+            const designated = resolveDesignatedDashboard(enriched);
+            window.location.hash = designated.hash;
+            setAppMode(designated.targetRoute);
+            setRbacNotice({
+              type: 'success',
+              message: `CUNY SSO Verified: Welcome ${enriched.name}. Dynamic RBAC routing to ${designated.label} activated.`,
+            });
+          }}
+          onCancel={() => {
+            window.location.hash = '';
+            setAppMode('student-discovery');
+          }}
+        />
+      </>
     );
   }
 
+  // Admin Portal Mode (Dedicated Governance Portal for Parsh and Anthony)
+  if (appMode === 'admin-portal' && currentUser?.roleLayer === 'ADMIN') {
+    return (
+      <>
+        {renderRbacBanner()}
+        <AdminPortalView
+          currentAdmin={currentUser}
+          onExitToStudentView={handleExitAdminPortal}
+        />
+        <RoleLoginModal
+          isOpen={showRoleModal}
+          onClose={() => setShowRoleModal(false)}
+          currentUser={currentUser}
+          onSelectUser={(u) => {
+            if (u) {
+              const enriched = enrichUserWithRbac(u);
+              ecosystemStore.setCurrentUser(enriched);
+              setCurrentUser(enriched);
+              const designated = resolveDesignatedDashboard(enriched);
+              window.location.hash = designated.hash;
+              setAppMode(designated.targetRoute);
+            } else {
+              ecosystemStore.setCurrentUser(null);
+              setCurrentUser(null);
+              window.location.hash = '';
+              setAppMode('student-discovery');
+            }
+          }}
+          onRequestCunyLogin={handleRedirectToCunyLogin}
+        />
+      </>
+    );
+  }
+
+  // Leader Portal Mode (Dedicated Executive Workspace for Club Officers)
+  if (appMode === 'leader-portal' && (currentUser?.roleLayer === 'LEADER' || currentUser?.roleLayer === 'ADMIN')) {
+    return (
+      <>
+        {renderRbacBanner()}
+        <ClubLeaderWorkspaceModal
+          isOpen={true}
+          isPageMode={true}
+          onClose={() => {
+            window.location.hash = '';
+            setAppMode('student-discovery');
+          }}
+          currentUser={currentUser}
+        />
+        <RoleLoginModal
+          isOpen={showRoleModal}
+          onClose={() => setShowRoleModal(false)}
+          currentUser={currentUser}
+          onSelectUser={(u) => {
+            if (u) {
+              const enriched = enrichUserWithRbac(u);
+              ecosystemStore.setCurrentUser(enriched);
+              setCurrentUser(enriched);
+              const designated = resolveDesignatedDashboard(enriched);
+              window.location.hash = designated.hash;
+              setAppMode(designated.targetRoute);
+            } else {
+              ecosystemStore.setCurrentUser(null);
+              setCurrentUser(null);
+              window.location.hash = '';
+              setAppMode('student-discovery');
+            }
+          }}
+          onRequestCunyLogin={handleRedirectToCunyLogin}
+        />
+      </>
+    );
+  }
+
+  // Student Discovery App Mode (Public Student Catalog & Community Directory)
   return (
     <>
-      {notice && (
-        <div role="alert" className="flex items-center justify-between gap-4 bg-amber-100 px-4 py-3 text-sm text-amber-950">
-          <span>{notice}</span>
-          <button type="button" onClick={() => setNotice('')} className="font-semibold">Dismiss</button>
-        </div>
-      )}
-      {page}
+      {renderRbacBanner()}
+      <StudentDiscoveryApp
+        currentUser={currentUser}
+        onOpenRoleModal={() => setShowRoleModal(true)}
+        onOpenAdminPortal={handleOpenAdminPortal}
+        onOpenLeaderPortal={handleOpenLeaderPortal}
+        onOpenCunyLogin={() => handleRedirectToCunyLogin('')}
+      />
+      <RoleLoginModal
+        isOpen={showRoleModal}
+        onClose={() => setShowRoleModal(false)}
+        currentUser={currentUser}
+        onSelectUser={(u) => {
+          if (u) {
+            const enriched = enrichUserWithRbac(u);
+            ecosystemStore.setCurrentUser(enriched);
+            setCurrentUser(enriched);
+            const designated = resolveDesignatedDashboard(enriched);
+            window.location.hash = designated.hash;
+            setAppMode(designated.targetRoute);
+          } else {
+            ecosystemStore.setCurrentUser(null);
+            setCurrentUser(null);
+            window.location.hash = '';
+            setAppMode('student-discovery');
+          }
+        }}
+        onRequestCunyLogin={handleRedirectToCunyLogin}
+      />
     </>
   );
 }

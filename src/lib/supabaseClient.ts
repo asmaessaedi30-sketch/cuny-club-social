@@ -6,8 +6,8 @@ import type {
   CollaborationRequest,
 } from '../data/ecosystemStore';
 
-const supabaseUrl = import.meta.env?.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = import.meta.env?.VITE_SUPABASE_ANON_KEY || '';
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
 export const isSupabaseConfigured = Boolean(
   supabaseUrl &&
@@ -19,8 +19,6 @@ export const isSupabaseConfigured = Boolean(
 export const supabaseClient: SupabaseClient | null = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
-        flowType: 'pkce',
-        detectSessionInUrl: false,
         persistSession: true,
         autoRefreshToken: true,
       },
@@ -63,10 +61,10 @@ export async function fetchJoinRequestsFromSupabase(): Promise<JoinClubRequest[]
   }
 }
 
-export async function saveJoinRequestToSupabase(req: JoinClubRequest, update = false): Promise<boolean> {
+export async function upsertJoinRequestToSupabase(req: JoinClubRequest): Promise<boolean> {
   if (!supabaseClient) return false;
   try {
-    const row = {
+    const { error } = await supabaseClient.from('join_requests').upsert({
       id: req.id,
       club_id: req.clubId,
       club_name: req.clubName,
@@ -78,11 +76,7 @@ export async function saveJoinRequestToSupabase(req: JoinClubRequest, update = f
       status: req.status,
       reviewed_by: req.reviewedBy || null,
       reviewed_at: req.reviewedAt || null,
-    };
-    const requests = supabaseClient.from('join_requests');
-    const { error } = update
-      ? await requests.update({ status: row.status, reviewed_by: row.reviewed_by, reviewed_at: row.reviewed_at }).eq('id', req.id)
-      : await requests.insert(row);
+    });
 
     if (error) {
       console.warn('[Supabase] Error upserting join request:', error.message);
@@ -135,10 +129,10 @@ export async function fetchBudgetRequestsFromSupabase(): Promise<BudgetRequest[]
   }
 }
 
-export async function saveBudgetRequestToSupabase(req: BudgetRequest, update = false): Promise<boolean> {
+export async function upsertBudgetRequestToSupabase(req: BudgetRequest): Promise<boolean> {
   if (!supabaseClient) return false;
   try {
-    const row = {
+    const { error } = await supabaseClient.from('budget_requests').upsert({
       id: req.id,
       club_id: req.clubId,
       club_name: req.clubName,
@@ -154,11 +148,7 @@ export async function saveBudgetRequestToSupabase(req: BudgetRequest, update = f
       admin_decision_notes: req.adminDecisionNotes || null,
       reviewed_by: req.reviewedBy || null,
       reviewed_at: req.reviewedAt || null,
-    };
-    const requests = supabaseClient.from('budget_requests');
-    const { error } = update
-      ? await requests.update({ status: row.status, admin_decision_notes: row.admin_decision_notes, reviewed_by: row.reviewed_by, reviewed_at: row.reviewed_at }).eq('id', req.id)
-      : await requests.insert(row);
+    });
 
     if (error) {
       console.warn('[Supabase] Error upserting budget request:', error.message);
@@ -213,10 +203,10 @@ export async function fetchCollabRequestsFromSupabase(): Promise<CollaborationRe
   }
 }
 
-export async function saveCollabRequestToSupabase(req: CollaborationRequest, update = false): Promise<boolean> {
+export async function upsertCollabRequestToSupabase(req: CollaborationRequest): Promise<boolean> {
   if (!supabaseClient) return false;
   try {
-    const row = {
+    const { error } = await supabaseClient.from('collaboration_requests').upsert({
       id: req.id,
       initiating_club_id: req.initiatingClubId,
       initiating_club_name: req.initiatingClubName,
@@ -234,11 +224,7 @@ export async function saveCollabRequestToSupabase(req: CollaborationRequest, upd
       response_notes: req.responseNotes || null,
       responded_by: req.respondedBy || null,
       responded_at: req.respondedAt || null,
-    };
-    const requests = supabaseClient.from('collaboration_requests');
-    const { error } = update
-      ? await requests.update({ status: row.status, response_notes: row.response_notes, responded_by: row.responded_by, responded_at: row.responded_at }).eq('id', req.id)
-      : await requests.insert(row);
+    });
 
     if (error) {
       console.warn('[Supabase] Error upserting collab request:', error.message);
@@ -285,10 +271,10 @@ export async function fetchMembersFromSupabase(): Promise<ClubMemberRecord[] | n
   }
 }
 
-export async function insertMemberToSupabase(member: ClubMemberRecord): Promise<boolean> {
+export async function upsertMemberToSupabase(member: ClubMemberRecord): Promise<boolean> {
   if (!supabaseClient) return false;
   try {
-    const { error } = await supabaseClient.from('club_memberships').insert({
+    const { error } = await supabaseClient.from('club_memberships').upsert({
       id: member.memberId,
       club_id: member.clubId,
       club_name: member.clubName,
@@ -301,7 +287,7 @@ export async function insertMemberToSupabase(member: ClubMemberRecord): Promise<
     });
 
     if (error) {
-      console.warn('[Supabase] Error adding membership:', error.message);
+      console.warn('[Supabase] Error upserting membership:', error.message);
       return false;
     }
     return true;

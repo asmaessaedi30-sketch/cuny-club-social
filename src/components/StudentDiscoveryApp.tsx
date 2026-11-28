@@ -103,7 +103,7 @@ function LinkedInIcon({ className = 'w-5 h-5' }: { className?: string }) {
 
 export interface StudentDiscoveryAppProps {
   currentUser?: EcosystemUser | null;
-  onSignOut?: () => void;
+  onOpenRoleModal?: () => void;
   onOpenAdminPortal?: () => void;
   onOpenLeaderPortal?: () => void;
   onOpenCunyLogin?: () => void;
@@ -111,7 +111,7 @@ export interface StudentDiscoveryAppProps {
 
 export function StudentDiscoveryApp({
   currentUser = null,
-  onSignOut,
+  onOpenRoleModal,
   onOpenAdminPortal,
   onOpenLeaderPortal,
   onOpenCunyLogin,
@@ -131,7 +131,7 @@ export function StudentDiscoveryApp({
 
   useEffect(() => {
     const updateCount = () => {
-      const user = currentUser;
+      const user = ecosystemStore.getCurrentUser();
       if (user?.roleLayer === 'ADMIN') {
         const budgets = ecosystemStore.getBudgetRequests().filter((b) => b.status === 'Submitted').length;
         const joins = ecosystemStore.getJoinRequests().filter((j) => j.status === 'Pending').length;
@@ -623,12 +623,20 @@ export function StudentDiscoveryApp({
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={onOpenCunyLogin}
+                    onClick={onOpenRoleModal}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer border border-[#003865]"
                     title="Sign in with official CUNY credentials (login.cuny.edu)"
                   >
                     <KeyRound className="w-3.5 h-3.5 text-amber-300" />
-                    <span>Sign in with CUNY</span>
+                    <span>CUNY Sign In</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenRoleModal}
+                    className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition-colors cursor-pointer"
+                    title="Explore role permissions or guest access"
+                  >
+                    <span>Roles</span>
                   </button>
                 </div>
               ) : currentUser.roleLayer === 'ADMIN' ? (
@@ -653,27 +661,27 @@ export function StudentDiscoveryApp({
                   </span>
                   <button
                     type="button"
-                    onClick={onSignOut}
+                    onClick={onOpenRoleModal}
                     className="hidden xl:inline-block text-[11px] font-bold text-slate-600 hover:text-slate-900 px-1 py-1"
-                    title="Sign out"
+                    title="Switch role"
                   >
-                    Sign Out
+                    {currentUser.name}
                   </button>
                 </div>
               ) : (
                 <div className="flex items-center gap-1.5">
-                  {currentUser.roleLayer === 'LEADER' && <button
+                  <button
                     type="button"
                     onClick={onOpenLeaderPortal || (() => setShowLeaderWorkspace(true))}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition-colors cursor-pointer shadow-2xs"
-                    title="Open Club Leader Workspace"
+                    title={currentUser.roleLayer === 'LEADER' ? 'Open Club Leader Workspace' : 'Open Member Directory'}
                   >
                     <Users className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>Leader Workspace</span>
+                    <span>{currentUser.roleLayer === 'LEADER' ? 'Leader Workspace' : 'Member Directory'}</span>
                     {pendingRequestsCount > 0 && (
                       <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
                     )}
-                  </button>}
+                  </button>
                   {currentUser.roleLayer === 'LEADER' && (
                     <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-900 border border-indigo-200">
                       <Shield className="w-3 h-3 text-indigo-600" />
@@ -682,12 +690,12 @@ export function StudentDiscoveryApp({
                   )}
                   <button
                     type="button"
-                    onClick={onSignOut}
+                    onClick={onOpenRoleModal}
                     className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-slate-950 px-2 py-1 rounded-md hover:bg-slate-100 transition-colors cursor-pointer"
-                    title="Sign out"
+                    title="Switch role or return to public student mode"
                   >
                     <span className="truncate max-w-[120px]">{currentUser.name}</span>
-                    <span>Sign Out</span>
+                    <span className="text-[10px] text-indigo-600 font-semibold hidden sm:inline">(Switch Role)</span>
                   </button>
                 </div>
               )}
@@ -1824,19 +1832,19 @@ export function StudentDiscoveryApp({
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      {(currentUser?.roleLayer === 'ADMIN' || (currentUser?.roleLayer === 'LEADER' && currentUser.leaderClubIds?.includes(selectedClub.clubId))) ? (
+                      {currentUser ? (
                         <button
                           type="button"
                           onClick={() => setShowLeaderWorkspace(true)}
                           className="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border border-indigo-200 shadow-2xs"
                         >
                           <Users className="w-3.5 h-3.5 text-indigo-600" />
-                          <span>Manage Roster &amp; Requests</span>
+                          <span>{currentUser.roleLayer === 'LEADER' ? 'Manage Roster & Requests' : 'Member Directory'}</span>
                         </button>
-                      ) : !currentUser && (
+                      ) : (
                         <button
                           type="button"
-                          onClick={onOpenCunyLogin}
+                          onClick={onOpenRoleModal}
                           className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <Lock className="w-3.5 h-3.5 text-slate-500" />
@@ -2711,7 +2719,7 @@ export function StudentDiscoveryApp({
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Access Layer</span>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-800">
-                    {currentUser ? `Layer ${currentUser.clearanceLevel ?? 1}` : 'Public Access'}
+                    {currentUser ? `Layer ${currentUser.roleLayer === 'ADMIN' ? '3' : '2'}` : 'Layer 1: Public'}
                   </span>
                 </div>
                 <div className="text-xs font-bold text-slate-900">
@@ -2730,7 +2738,7 @@ export function StudentDiscoveryApp({
                     <span>Open Admin Portal</span>
                   </button>
                 )}
-                {currentUser?.roleLayer === 'LEADER' && (
+                {currentUser && currentUser.roleLayer !== 'ADMIN' && (
                   <button
                     type="button"
                     onClick={() => {
@@ -2740,19 +2748,18 @@ export function StudentDiscoveryApp({
                     className="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-lg flex items-center justify-center gap-1.5 shadow-2xs"
                   >
                     <Users className="w-3.5 h-3.5" />
-                    <span>Leader Workspace</span>
+                    <span>{currentUser.roleLayer === 'LEADER' ? 'Leader Workspace' : 'Member Directory'}</span>
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    if (currentUser) onSignOut?.();
-                    else onOpenCunyLogin?.();
+                    onOpenRoleModal?.();
                   }}
                   className="w-full py-1.5 px-3 border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg text-center"
                 >
-                  {currentUser ? 'Sign Out' : 'Sign in with CUNY'}
+                  {currentUser ? 'Switch Role' : 'Sign In with CUNY SPS Identity'}
                 </button>
               </div>
 
@@ -3241,13 +3248,12 @@ export function StudentDiscoveryApp({
       />
 
       {/* Layer 2: Authenticated Club Leader / Member Workspace Modal */}
-      {(currentUser?.roleLayer === 'LEADER' || currentUser?.roleLayer === 'ADMIN') && (
+      {currentUser && (
         <ClubLeaderWorkspaceModal
           isOpen={showLeaderWorkspace}
           onClose={() => setShowLeaderWorkspace(false)}
           currentUser={currentUser}
           onAddEventClick={() => setShowAddEventModal(true)}
-          onSignOut={onSignOut}
         />
       )}
     </div>

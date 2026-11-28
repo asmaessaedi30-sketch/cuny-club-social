@@ -9,15 +9,19 @@
 import {
   isSupabaseConfigured,
   fetchJoinRequestsFromSupabase,
-  saveJoinRequestToSupabase,
+  upsertJoinRequestToSupabase,
   fetchBudgetRequestsFromSupabase,
-  saveBudgetRequestToSupabase,
+  upsertBudgetRequestToSupabase,
   fetchCollabRequestsFromSupabase,
-  saveCollabRequestToSupabase,
+  upsertCollabRequestToSupabase,
   fetchMembersFromSupabase,
-  insertMemberToSupabase,
+  upsertMemberToSupabase,
   subscribeToRealtimeEcosystem,
 } from '../lib/supabaseClient';
+
+// Official CUNY Single Sign-On (OAM SSO) Portal Endpoint
+export const CUNY_SSO_LOGIN_URL =
+  'https://ssologin.cuny.edu/oam/server/obrareq.cgi?encquery%3D0vP1zzq7o%2BuaM4RL0NCGumJX8dXrOVnXNTgg4vlSE%2Ffw8HqiidXaHmjpN0KGPWwX1nOIFo3ZAo%2F%2BRrk%2BepHT1chMCuo0prDXG%2BcfgsAdrwfbHK6ZSv3AYciOV3aJRRltFMzlCHXIcRfNLFI6Oz85duU93bPVJYvitPntIsyIgisdAc6Jnju2omb%2Fxc6sgu6na83SUyaElIBC6tR%2BTpbDVSf7KaV5cKxAZMWVL2oyJLDXmYKJX6GW6qdFQBBvl%2BPGZI0AbeCXzRHl2UTtKEk%2BHmi49mVXKhfnaQBl5KKGS1Pc01ahnZWTDku9tNa%2Bt96NOAppYYiOLPJrKqq1091PsIn0qm9LnoeL10V%2Bi9iaropBjZCcwR8A%2F4U%2BtPREJ8O4%20agentid%3DProxy-DC1%20ver%3D1%20crmethod%3D0%26cksum%3D6e1ee17c14636c8acbe9ba97d67d0839f7bf8fa3';
 
 export type UserRoleLayer = 'GUEST' | 'MEMBER' | 'LEADER' | 'ADMIN';
 
@@ -30,7 +34,6 @@ export interface EcosystemUser {
   departmentOrMajor: string;
   associatedClubId?: string;
   associatedClubName?: string;
-  leaderClubIds?: string[];
   isPlatformAdmin?: boolean;
   avatarInitials: string;
   permissions?: string[];
@@ -103,6 +106,123 @@ export interface CollaborationRequest {
 }
 
 // Preloaded Institutional Personas for 3 Access Layers
+export const DEFAULT_PERSONAS: EcosystemUser[] = [
+  // Layer 3: Student Association & Platform Admins
+  {
+    userId: 'admin-parsh',
+    name: 'Parshotam Lal (Parsh)',
+    email: 'Parshotam.Lal@cuny.edu',
+    roleLayer: 'ADMIN',
+    title: 'Student Association Co-Chair / Platform Admin',
+    departmentOrMajor: 'Student Association Executive Board',
+    isPlatformAdmin: true,
+    avatarInitials: 'PL',
+  },
+  {
+    userId: 'admin-anthony',
+    name: 'Anthony Sweeney',
+    email: 'anthony.sweeney@cuny.edu',
+    roleLayer: 'ADMIN',
+    title: 'Student Life Systems Admin',
+    departmentOrMajor: 'Office of Student Life',
+    isPlatformAdmin: true,
+    avatarInitials: 'AS',
+  },
+
+  // Layer 2: Club Leaders / Executives - AI Club
+  {
+    userId: 'lead-ai-abdul',
+    name: 'Abdul Rahman',
+    email: 'ABDUL.RAHMAN45@stu-mail.sps.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'AI Club President',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-ai',
+    associatedClubName: 'AI Club',
+    avatarInitials: 'AR',
+  },
+  {
+    userId: 'lead-ai-mehreen',
+    name: 'Mehreen Gillani',
+    email: 'MEHREEN.GILLANI42@stu-mail.sps.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'AI Club Secretary',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-ai',
+    associatedClubName: 'AI Club',
+    avatarInitials: 'MG',
+  },
+  {
+    userId: 'lead-ai-alina',
+    name: 'Alina Repin',
+    email: 'alina.repin79@login.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'AI Club Treasurer',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-ai',
+    associatedClubName: 'AI Club',
+    avatarInitials: 'AR',
+  },
+
+  // Layer 2: Club Leaders / Executives - MSA
+  {
+    userId: 'lead-msa-abdul',
+    name: 'Abdul Rahman',
+    email: 'ABDUL.RAHMAN45@stu-mail.sps.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'MSA President',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-msa',
+    associatedClubName: 'Muslim Students Association (MSA)',
+    avatarInitials: 'AR',
+  },
+  {
+    userId: 'lead-msa-vasilah',
+    name: 'Vasilah Siddiqui',
+    email: 'Vasilah.Siddiqui42@login.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'MSA Vice President',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-msa',
+    associatedClubName: 'Muslim Students Association (MSA)',
+    avatarInitials: 'VS',
+  },
+  {
+    userId: 'lead-msa-sarosh',
+    name: 'Sarosh Karim',
+    email: 'SAROSH.KARIM45@login.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'MSA Secretary',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-msa',
+    associatedClubName: 'Muslim Students Association (MSA)',
+    avatarInitials: 'SK',
+  },
+  {
+    userId: 'lead-msa-mehreen',
+    name: 'Mehreen Gillani',
+    email: 'MEHREEN.GILLANI42@stu-mail.sps.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'MSA Treasurer',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-msa',
+    associatedClubName: 'Muslim Students Association (MSA)',
+    avatarInitials: 'MG',
+  },
+  {
+    userId: 'lead-msa-asma',
+    name: 'Asma Essaedi',
+    email: 'ASMA.ESSAEDI89@stu-mail.sps.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'Marketing Lead & Social Media Coordinator',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-msa',
+    associatedClubName: 'Muslim Students Association (MSA)',
+    avatarInitials: 'AE',
+  },
+];
+
+// Official Verified Member Directory Rosters (Zero Dummy Records)
 const INITIAL_MEMBERS: ClubMemberRecord[] = [
   // AI Club Verified Executive Board
   {
@@ -182,20 +302,68 @@ const INITIAL_MEMBERS: ClubMemberRecord[] = [
 ];
 
 // Clean queues: Start fresh without fabricated dummy requests
+const INITIAL_JOIN_REQUESTS: JoinClubRequest[] = [];
+const INITIAL_BUDGET_REQUESTS: BudgetRequest[] = [];
+const INITIAL_COLLAB_REQUESTS: CollaborationRequest[] = [];
+
+/**
+ * Find all matching personas for an email (case-insensitive & trimmed).
+ * Matches exact email addresses or matching CUNY login usernames across CUNY domains.
+ * If a leader has multiple roles (e.g. Abdul Rahman in AI Club and MSA), returns all matching personas.
+ */
+export function findPersonasByEmail(email: string): EcosystemUser[] {
+  if (!email) return [];
+  const normalized = email.trim().toLowerCase();
+
+  // 1. Direct exact match
+  const exact = DEFAULT_PERSONAS.filter((p) => p.email.trim().toLowerCase() === normalized);
+  if (exact.length > 0) return exact;
+
+  // 2. CUNY username matching (e.g. firstname.lastname##@login.cuny.edu vs firstname.lastname##@stu-mail.sps.cuny.edu)
+  if (normalized.includes('@')) {
+    const userPart = normalized.split('@')[0];
+    const userMatches = DEFAULT_PERSONAS.filter((p) => {
+      const pUser = p.email.trim().toLowerCase().split('@')[0];
+      return pUser === userPart;
+    });
+    if (userMatches.length > 0) return userMatches;
+  }
+
+  return [];
+}
+
+/**
+ * Validates whether an email belongs to CUNY SPS / CUNY identity system
+ */
+export function isCunyEmailAddress(email: string): boolean {
+  if (!email || !email.includes('@')) return false;
+  const domain = email.trim().toLowerCase().split('@')[1];
+  return (
+    domain === 'login.cuny.edu' ||
+    domain === 'stu-mail.sps.cuny.edu' ||
+    domain === 'spsmail.cuny.edu' ||
+    domain === 'cuny.edu' ||
+    domain.endsWith('.cuny.edu')
+  );
+}
+
 const STORAGE_KEYS = {
+  CURRENT_USER: 'cuny_hub_current_user_v9',
   MEMBERS: 'cuny_hub_members_v9',
+  JOIN_REQUESTS: 'cuny_hub_join_requests_v9',
+  BUDGET_REQUESTS: 'cuny_hub_budget_requests_v9',
+  COLLAB_REQUESTS: 'cuny_hub_collab_requests_v9',
 };
 
 class EcosystemStore {
   private currentUser: EcosystemUser | null = null;
   private members: ClubMemberRecord[] = INITIAL_MEMBERS;
-  private joinRequests: JoinClubRequest[] = [];
-  private budgetRequests: BudgetRequest[] = [];
-  private collabRequests: CollaborationRequest[] = [];
+  private joinRequests: JoinClubRequest[] = INITIAL_JOIN_REQUESTS;
+  private budgetRequests: BudgetRequest[] = INITIAL_BUDGET_REQUESTS;
+  private collabRequests: CollaborationRequest[] = INITIAL_COLLAB_REQUESTS;
   private listeners: Set<() => void> = new Set();
   private realtimeUnsubscribe: (() => void) | null = null;
   private isSyncingWithCloud = false;
-  private syncRevision = 0;
 
   constructor() {
     this.loadFromStorage();
@@ -227,28 +395,24 @@ class EcosystemStore {
 
   public async syncFromSupabase() {
     if (!isSupabaseConfigured) return;
-    const revision = ++this.syncRevision;
-    const canReview = this.currentUser?.roleLayer === 'LEADER' || this.currentUser?.roleLayer === 'ADMIN';
     this.isSyncingWithCloud = true;
     this.notify();
 
     try {
       const [remoteJoins, remoteBudgets, remoteCollabs, remoteMembers] = await Promise.all([
-        canReview ? fetchJoinRequestsFromSupabase() : [],
-        canReview ? fetchBudgetRequestsFromSupabase() : [],
-        canReview ? fetchCollabRequestsFromSupabase() : [],
+        fetchJoinRequestsFromSupabase(),
+        fetchBudgetRequestsFromSupabase(),
+        fetchCollabRequestsFromSupabase(),
         fetchMembersFromSupabase(),
       ]);
 
-      if (revision !== this.syncRevision) return;
-
-      if (remoteJoins) {
+      if (remoteJoins && remoteJoins.length > 0) {
         this.joinRequests = remoteJoins;
       }
-      if (remoteBudgets) {
+      if (remoteBudgets && remoteBudgets.length > 0) {
         this.budgetRequests = remoteBudgets;
       }
-      if (remoteCollabs) {
+      if (remoteCollabs && remoteCollabs.length > 0) {
         this.collabRequests = remoteCollabs;
       }
       if (remoteMembers && remoteMembers.length > 0) {
@@ -259,26 +423,28 @@ class EcosystemStore {
     } catch (err) {
       console.warn('[Supabase Sync] Error during background synchronization:', err);
     } finally {
-      if (revision === this.syncRevision) {
-        this.isSyncingWithCloud = false;
-        this.notify();
-      }
+      this.isSyncingWithCloud = false;
+      this.notify();
     }
   }
 
   private loadFromStorage() {
     if (typeof window === 'undefined') return;
     try {
-      for (const key of [
-        'cuny_sso_pending_user',
-        'cuny_hub_current_user_v9',
-        'cuny_hub_join_requests_v9',
-        'cuny_hub_budget_requests_v9',
-        'cuny_hub_collab_requests_v9',
-      ]) localStorage.removeItem(key);
+      const savedUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+      if (savedUser) this.currentUser = JSON.parse(savedUser);
 
       const savedMembers = localStorage.getItem(STORAGE_KEYS.MEMBERS);
       if (savedMembers) this.members = JSON.parse(savedMembers);
+
+      const savedJoins = localStorage.getItem(STORAGE_KEYS.JOIN_REQUESTS);
+      if (savedJoins) this.joinRequests = JSON.parse(savedJoins);
+
+      const savedBudgets = localStorage.getItem(STORAGE_KEYS.BUDGET_REQUESTS);
+      if (savedBudgets) this.budgetRequests = JSON.parse(savedBudgets);
+
+      const savedCollabs = localStorage.getItem(STORAGE_KEYS.COLLAB_REQUESTS);
+      if (savedCollabs) this.collabRequests = JSON.parse(savedCollabs);
     } catch (e) {
       console.warn('Failed to load ecosystem data from localStorage', e);
     }
@@ -287,7 +453,15 @@ class EcosystemStore {
   private saveToStorage() {
     if (typeof window === 'undefined') return;
     try {
+      if (this.currentUser) {
+        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(this.currentUser));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+      }
       localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(this.members));
+      localStorage.setItem(STORAGE_KEYS.JOIN_REQUESTS, JSON.stringify(this.joinRequests));
+      localStorage.setItem(STORAGE_KEYS.BUDGET_REQUESTS, JSON.stringify(this.budgetRequests));
+      localStorage.setItem(STORAGE_KEYS.COLLAB_REQUESTS, JSON.stringify(this.collabRequests));
     } catch (e) {
       console.warn('Failed to save ecosystem data to localStorage', e);
     }
@@ -312,21 +486,22 @@ class EcosystemStore {
   }
 
   // Auth & Session
-  public setCurrentUser(user: EcosystemUser | null) {
-    const previous = this.currentUser;
-    this.currentUser = user;
-    if (
-      previous?.userId === user?.userId &&
-      previous?.roleLayer === user?.roleLayer &&
-      previous?.leaderClubIds?.join() === user?.leaderClubIds?.join()
-    ) return;
+  public getCurrentUser(): EcosystemUser | null {
+    return this.currentUser;
+  }
 
-    ++this.syncRevision;
-    this.joinRequests = [];
-    this.budgetRequests = [];
-    this.collabRequests = [];
-    this.notify();
-    void this.syncFromSupabase();
+  public getRoleLayer(): UserRoleLayer {
+    return this.currentUser?.roleLayer ?? 'GUEST';
+  }
+
+  public setCurrentUser(user: EcosystemUser | null) {
+    this.currentUser = user;
+    this.saveToStorage();
+  }
+
+  public logout() {
+    this.currentUser = null;
+    this.saveToStorage();
   }
 
   // Members & Rosters
@@ -363,7 +538,7 @@ class EcosystemStore {
     this.joinRequests = [newReq, ...this.joinRequests];
     this.saveToStorage();
     if (isSupabaseConfigured) {
-      saveJoinRequestToSupabase(newReq);
+      upsertJoinRequestToSupabase(newReq);
     }
     return newReq;
   }
@@ -407,8 +582,8 @@ class EcosystemStore {
     this.saveToStorage();
 
     if (isSupabaseConfigured) {
-      if (targetUpdated) saveJoinRequestToSupabase(targetUpdated, true);
-      if (newlyCreatedMember) insertMemberToSupabase(newlyCreatedMember);
+      if (targetUpdated) upsertJoinRequestToSupabase(targetUpdated);
+      if (newlyCreatedMember) upsertMemberToSupabase(newlyCreatedMember);
     }
   }
 
@@ -430,7 +605,7 @@ class EcosystemStore {
     this.budgetRequests = [newReq, ...this.budgetRequests];
     this.saveToStorage();
     if (isSupabaseConfigured) {
-      saveBudgetRequestToSupabase(newReq);
+      upsertBudgetRequestToSupabase(newReq);
     }
     return newReq;
   }
@@ -459,7 +634,7 @@ class EcosystemStore {
     this.saveToStorage();
 
     if (isSupabaseConfigured && targetUpdated) {
-      saveBudgetRequestToSupabase(targetUpdated, true);
+      upsertBudgetRequestToSupabase(targetUpdated);
     }
   }
 
@@ -485,7 +660,7 @@ class EcosystemStore {
     this.collabRequests = [newReq, ...this.collabRequests];
     this.saveToStorage();
     if (isSupabaseConfigured) {
-      saveCollabRequestToSupabase(newReq);
+      upsertCollabRequestToSupabase(newReq);
     }
     return newReq;
   }
@@ -514,7 +689,7 @@ class EcosystemStore {
     this.saveToStorage();
 
     if (isSupabaseConfigured && targetUpdated) {
-      saveCollabRequestToSupabase(targetUpdated, true);
+      upsertCollabRequestToSupabase(targetUpdated);
     }
   }
 
