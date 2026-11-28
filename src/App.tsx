@@ -19,6 +19,32 @@ export default function App() {
   const [cunyLoginEmail, setCunyLoginEmail] = useState('');
   const [showRoleModal, setShowRoleModal] = useState(false);
 
+  // Check on initial load if user is returning from official CUNY SSO redirect (login.cuny.edu)
+  useEffect(() => {
+    try {
+      const pendingUserStr = localStorage.getItem('cuny_sso_pending_user');
+      if (pendingUserStr) {
+        const pendingUser: EcosystemUser = JSON.parse(pendingUserStr);
+        localStorage.removeItem('cuny_sso_pending_user');
+        ecosystemStore.setCurrentUser(pendingUser);
+        setCurrentUser(pendingUser);
+
+        if (pendingUser.roleLayer === 'ADMIN') {
+          window.location.hash = 'admin-portal';
+          setAppMode('admin-portal');
+        } else if (pendingUser.roleLayer === 'LEADER') {
+          window.location.hash = 'leader-portal';
+          setAppMode('leader-portal');
+        } else {
+          window.location.hash = '';
+          setAppMode('student-discovery');
+        }
+      }
+    } catch (e) {
+      console.error('Error recovering pending CUNY SSO user', e);
+    }
+  }, []);
+
   useEffect(() => {
     const unsub = ecosystemStore.subscribe(() => {
       const user = ecosystemStore.getCurrentUser();
@@ -83,7 +109,7 @@ export default function App() {
     setAppMode('cuny-login');
   };
 
-  // Full-page CUNY Login Portal Mode
+  // Full-page CUNY Login SSO Gateway Mode
   if (appMode === 'cuny-login') {
     return (
       <CunyLoginPortalView

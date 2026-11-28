@@ -94,6 +94,23 @@ export function RoleLoginModal({
       return;
     }
 
+    const matched = findPersonasByEmail(trimmed);
+    const targetUser: EcosystemUser = matched[0] || {
+      userId: `cuny-user-${Date.now()}`,
+      name: trimmed.split('@')[0].replace('.', ' '),
+      email: trimmed.toLowerCase(),
+      roleLayer: 'MEMBER',
+      title: 'Authenticated CUNY Student Member',
+      departmentOrMajor: 'CUNY SPS Degree Program',
+      avatarInitials: trimmed.slice(0, 2).toUpperCase(),
+    };
+
+    try {
+      localStorage.setItem('cuny_sso_pending_user', JSON.stringify(targetUser));
+    } catch (e) {
+      console.error('Failed to store pending SSO user', e);
+    }
+
     if (openExternalTab) {
       window.open('https://login.cuny.edu', '_blank', 'noopener,noreferrer');
     }

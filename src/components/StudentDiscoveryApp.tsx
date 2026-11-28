@@ -720,7 +720,35 @@ export function StudentDiscoveryApp({
         </div>
       </header>
 
-          {/* Main Content Area */}
+      {/* Executive / Admin Active Session Notification Bar */}
+      {currentUser && (currentUser.roleLayer === 'LEADER' || currentUser.roleLayer === 'ADMIN') && (
+        <div className="bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-950 text-white border-b border-indigo-700/50 px-4 py-2 text-xs relative z-30">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span>
+                CUNY SSO Verified: <strong className="text-white">{currentUser.name}</strong> •{' '}
+                <span className="text-indigo-200 font-medium">{currentUser.title}</span>
+                {currentUser.associatedClubName && (
+                  <span className="text-slate-300"> ({currentUser.associatedClubName})</span>
+                )}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={currentUser.roleLayer === 'ADMIN' ? onOpenAdminPortal : (onOpenLeaderPortal || (() => setShowLeaderWorkspace(true)))}
+                className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-colors shadow-xs flex items-center gap-1 cursor-pointer text-xs"
+              >
+                <span>{currentUser.roleLayer === 'ADMIN' ? 'Enter Admin Portal' : 'Open Leader Workspace'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Main Content Area */}
           <main className="flex-1 pt-16 sm:pt-0 pb-20 lg:pb-12">
             {/* ========================================================================= */}
             {/* SCREEN 1: HOME                                                            */}

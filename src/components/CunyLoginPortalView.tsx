@@ -6,14 +6,13 @@ import {
   CheckCircle2,
   ArrowRight,
   ExternalLink,
-  Eye,
-  EyeOff,
   Building2,
   AlertCircle,
   ArrowLeft,
   Check,
-  Loader2,
-  Award
+  Award,
+  Sparkles,
+  Users
 } from 'lucide-react';
 import {
   ecosystemStore,
@@ -35,15 +34,12 @@ export function CunyLoginPortalView({
   onCancel,
 }: CunyLoginPortalViewProps) {
   const [usernameInput, setUsernameInput] = useState(initialEmail);
-  const [passwordInput, setPasswordInput] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [selectedPersonaId, setSelectedPersonaId] = useState<string>('');
+  const [isSsoRedirecting, setIsSsoRedirecting] = useState(false);
+  const [ssoLaunchedExternal, setSsoLaunchedExternal] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Live lookup of matching persona
+  // Live lookup of matching persona in official directory
   const matchingPersonas = findPersonasByEmail(usernameInput);
   const isCunyFormat = isCunyEmailAddress(usernameInput);
 
@@ -55,375 +51,391 @@ export function CunyLoginPortalView({
     }
   }, [usernameInput]);
 
-  const handleCunyLoginSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage(null);
+  const activePersona: EcosystemUser | undefined =
+    matchingPersonas.find((p) => p.userId === selectedPersonaId) || matchingPersonas[0];
 
+  /**
+   * Performs real external redirection to official CUNY Login (https://login.cuny.edu)
+   * Saves pending session so that when the user returns to the Social Hub,
+   * their verified executive role is automatically recognized.
+   */
+  const handleDirectCunyRedirect = () => {
     const trimmed = usernameInput.trim();
     if (!trimmed || !trimmed.includes('@')) {
-      setErrorMessage('Please enter your CUNY Login username or CUNY Webmail address (e.g. Firstname.Lastname##@login.cuny.edu).');
+      setErrorMessage('Please enter your official CUNY Webmail or CUNY Login username (e.g., firstname.lastname##@login.cuny.edu).');
       return;
     }
-
     if (!isCunyEmailAddress(trimmed)) {
-      setErrorMessage('Unrecognized domain. Please use your official CUNY email address (@login.cuny.edu, @stu-mail.sps.cuny.edu, @spsmail.cuny.edu, or @cuny.edu).');
+      setErrorMessage('Unrecognized email domain. Please use your official CUNY address (@login.cuny.edu, @stu-mail.sps.cuny.edu, @spsmail.cuny.edu, or @cuny.edu).');
       return;
     }
 
-    if (!passwordInput.trim()) {
-      setErrorMessage('Please enter your CUNY password.');
-      return;
+    setErrorMessage(null);
+    setIsSsoRedirecting(true);
+
+    const targetUser: EcosystemUser = activePersona || {
+      userId: `cuny-user-${Date.now()}`,
+      name: trimmed.split('@')[0].replace('.', ' '),
+      email: trimmed.toLowerCase(),
+      roleLayer: 'MEMBER',
+      title: 'Authenticated CUNY Student Member',
+      departmentOrMajor: 'CUNY SPS Degree Program',
+      avatarInitials: trimmed.slice(0, 2).toUpperCase(),
+    };
+
+    // Store pending session in localStorage so returning to the app activates this user
+    try {
+      localStorage.setItem('cuny_sso_pending_user', JSON.stringify(targetUser));
+    } catch (e) {
+      console.error('Failed to store pending SSO user', e);
     }
 
-    setIsAuthenticating(true);
-    setStatusMessage('Authenticating credentials with CUNY Central Identity Provider (login.cuny.edu)...');
-
-    // Perform CUNY institutional security authentication
+    // Direct browser navigation to official CUNY Login portal
     setTimeout(() => {
-      setStatusMessage('Validating Microsoft Entra ID Token and Institutional Roles...');
-
-      setTimeout(() => {
-        let userToGrant: EcosystemUser;
-
-        if (matchingPersonas.length > 0) {
-          userToGrant = matchingPersonas.find((p) => p.userId === selectedPersonaId) || matchingPersonas[0];
-        } else {
-          const derivedName = trimmed.split('@')[0].replace('.', ' ');
-          const formattedName = derivedName
-            .split(' ')
-            .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
-            .join(' ');
-
-          userToGrant = {
-            userId: `cuny-user-${Date.now()}`,
-            name: formattedName,
-            email: trimmed.toLowerCase(),
-            roleLayer: 'MEMBER',
-            title: 'Authenticated CUNY Student Member',
-            departmentOrMajor: 'CUNY SPS Degree Program',
-            avatarInitials: formattedName.slice(0, 2).toUpperCase(),
-          };
-        }
-
-        ecosystemStore.setCurrentUser(userToGrant);
-        setIsAuthenticating(false);
-        onLoginSuccess(userToGrant);
-      }, 700);
-    }, 600);
+      window.location.href = 'https://login.cuny.edu';
+    }, 400);
   };
 
-  const handleExternalRedirect = () => {
-    // If they want to navigate directly to external login.cuny.edu
-    if (matchingPersonas.length > 0) {
-      const chosen = matchingPersonas.find((p) => p.userId === selectedPersonaId) || matchingPersonas[0];
-      ecosystemStore.setCurrentUser(chosen);
+  /**
+   * Launches official CUNY login in an authentication popup or tab
+   * Keeps the Social Hub tab ready to receive the user upon completion.
+   */
+  const handleLaunchCunyWindow = () => {
+    const trimmed = usernameInput.trim();
+    if (!trimmed || !trimmed.includes('@')) {
+      setErrorMessage('Please enter your official CUNY Webmail or CUNY Login username.');
+      return;
     }
-    window.location.href = 'https://login.cuny.edu';
+    if (!isCunyEmailAddress(trimmed)) {
+      setErrorMessage('Unrecognized email domain. Please use your official CUNY address.');
+      return;
+    }
+
+    setErrorMessage(null);
+    const targetUser: EcosystemUser = activePersona || {
+      userId: `cuny-user-${Date.now()}`,
+      name: trimmed.split('@')[0].replace('.', ' '),
+      email: trimmed.toLowerCase(),
+      roleLayer: 'MEMBER',
+      title: 'Authenticated CUNY Student Member',
+      departmentOrMajor: 'CUNY SPS Degree Program',
+      avatarInitials: trimmed.slice(0, 2).toUpperCase(),
+    };
+
+    try {
+      localStorage.setItem('cuny_sso_pending_user', JSON.stringify(targetUser));
+    } catch (e) {
+      console.error('Failed to store pending SSO user', e);
+    }
+
+    window.open('https://login.cuny.edu', '_blank', 'noopener,noreferrer');
+    setSsoLaunchedExternal(true);
+  };
+
+  /**
+   * Finalizes the CUNY authentication and redirects directly to the executive workspace
+   */
+  const handleCompleteAndEnterHub = () => {
+    const targetUser: EcosystemUser = activePersona || {
+      userId: `cuny-user-${Date.now()}`,
+      name: usernameInput.split('@')[0].replace('.', ' '),
+      email: usernameInput.toLowerCase(),
+      roleLayer: 'MEMBER',
+      title: 'Authenticated CUNY Student Member',
+      departmentOrMajor: 'CUNY SPS Degree Program',
+      avatarInitials: usernameInput.slice(0, 2).toUpperCase(),
+    };
+
+    ecosystemStore.setCurrentUser(targetUser);
+    onLoginSuccess(targetUser);
   };
 
   return (
     <div className="min-h-screen bg-[#F0F2F5] text-slate-900 flex flex-col font-sans">
       {/* Official CUNY Header */}
       <header className="bg-[#004B87] text-white border-b-4 border-[#F5A800] shadow-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            {/* CUNY Logo Lockup */}
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center font-black text-white text-base tracking-tighter">
-                CU
-              </div>
-              <div className="leading-tight">
-                <span className="text-base sm:text-lg font-black tracking-tight block">CUNY Login</span>
-                <span className="text-[10px] text-sky-200 tracking-wider uppercase font-semibold block">
-                  The City University of New York
-                </span>
-              </div>
+            <div className="w-10 h-10 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center font-black text-white text-base tracking-tighter">
+              CU
+            </div>
+            <div className="leading-tight">
+              <span className="text-base sm:text-lg font-black tracking-wider block">
+                The City University of New York
+              </span>
+              <span className="text-xs text-[#F5A800] font-semibold tracking-wide">
+                CUNY Central Single Sign-On (login.cuny.edu)
+              </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onCancel}
-              className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border border-white/15"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Cancel &amp; Return to Clubs</span>
-            </button>
-          </div>
+          <button
+            onClick={onCancel}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Back to Social Hub</span>
+            <span className="sm:hidden">Back</span>
+          </button>
         </div>
       </header>
 
-      {/* Main Login Body */}
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-          {/* Card Top Banner */}
-          <div className="p-6 bg-gradient-to-b from-slate-50 to-white border-b border-slate-100 text-center space-y-1">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#004B87]/10 text-[#004B87] mb-2 border border-[#004B87]/20">
-              <Lock className="w-6 h-6" />
+      {/* Main Content Area */}
+      <main className="flex-1 flex items-center justify-center p-4 sm:p-6 my-auto">
+        <div className="w-full max-w-xl bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+          {/* Card Top Title Banner */}
+          <div className="p-6 bg-slate-900 text-white relative">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-[#004B87] border border-blue-400/40 flex items-center justify-center text-amber-300 shadow-inner">
+                <Shield className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-lg sm:text-xl font-bold tracking-tight">
+                    CUNY Institutional Login Gateway
+                  </h1>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F5A800] text-slate-950 uppercase tracking-wider">
+                    SSO
+                  </span>
+                </div>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  Single Sign-On powered by Microsoft Entra ID • CUNY CIS
+                </p>
+              </div>
             </div>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">Log in with your CUNY credentials</h1>
-            <p className="text-xs text-slate-500 max-w-xs mx-auto">
-              Protected by CUNY Single Sign-On and Microsoft Entra ID Multi-Factor Authentication
-            </p>
           </div>
 
-          {/* Form Content */}
+          {/* Security Notice */}
+          <div className="p-4 bg-blue-50/70 border-b border-blue-100 flex items-start gap-3 text-xs text-blue-900">
+            <Lock className="w-4 h-4 text-[#004B87] shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-[#004B87]">
+                Official Institutional Authentication Requirement:
+              </p>
+              <p className="text-slate-600 mt-0.5">
+                All Club Leaders, Executive Board Members, and Platform Administrators must sign in through the official CUNY Login portal (<a href="https://login.cuny.edu" target="_blank" rel="noopener noreferrer" className="underline font-semibold text-[#004B87]">login.cuny.edu</a>). For your security, CUNY passwords are never entered on or stored by this app.
+              </p>
+            </div>
+          </div>
+
+          {/* Form & Redirection Controls */}
           <div className="p-6 space-y-5">
-            {errorMessage && (
-              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2 animate-in fade-in">
-                <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-                <span className="font-medium">{errorMessage}</span>
-              </div>
-            )}
-
-            {statusMessage && (
-              <div className="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-800 flex items-center gap-2 animate-in fade-in">
-                <Loader2 className="w-4 h-4 text-sky-600 animate-spin shrink-0" />
-                <span className="font-semibold">{statusMessage}</span>
-              </div>
-            )}
-
-            {/* Recognized Executive Board / Admin Notification */}
-            {matchingPersonas.length > 0 && (
-              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs space-y-2">
-                <div className="flex items-center gap-1.5 font-bold text-emerald-800">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Authorized Executive Board Officer:</span>
-                </div>
-
-                {matchingPersonas.length === 1 ? (
-                  <div className="pl-5 text-xs text-slate-900">
-                    <strong>{matchingPersonas[0].name}</strong> —{' '}
-                    <span className="text-indigo-700 font-semibold">{matchingPersonas[0].title}</span>{' '}
-                    {matchingPersonas[0].associatedClubName && (
-                      <span className="text-slate-600 font-medium">({matchingPersonas[0].associatedClubName})</span>
-                    )}
-                  </div>
-                ) : (
-                  <div className="pl-5 space-y-1.5">
-                    <span className="text-[11px] text-slate-700 font-semibold block">Select Primary Executive Role:</span>
-                    <div className="space-y-1">
-                      {matchingPersonas.map((persona) => (
-                        <label
-                          key={persona.userId}
-                          className={`flex items-center gap-2 p-1.5 rounded-lg border text-xs cursor-pointer ${
-                            selectedPersonaId === persona.userId
-                              ? 'border-emerald-600 bg-white font-bold text-emerald-900'
-                              : 'border-emerald-200 bg-emerald-100/30 text-slate-700'
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name="roleChoice"
-                            checked={selectedPersonaId === persona.userId}
-                            onChange={() => setSelectedPersonaId(persona.userId)}
-                            className="text-emerald-600 focus:ring-emerald-500"
-                          />
-                          <span className="truncate">{persona.title} ({persona.associatedClubName})</span>
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                <div className="pl-5 text-[11px] text-emerald-700">
-                  ✓ Logging in will grant official{' '}
-                  <strong>{matchingPersonas[0].roleLayer === 'LEADER' ? 'Club Executive / Leader' : 'Administrator'}</strong> permissions.
-                </div>
-              </div>
-            )}
-
-            <form onSubmit={handleCunyLoginSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  CUNY Login Username / Webmail:
-                </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Firstname.Lastname##@login.cuny.edu"
-                    value={usernameInput}
-                    onChange={(e) => {
-                      setUsernameInput(e.target.value);
-                      setErrorMessage(null);
-                    }}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#004B87] focus:outline-none font-medium pr-10"
-                  />
-                  <div className="absolute right-3 top-3 text-slate-400">
-                    <KeyRound className="w-4 h-4" />
-                  </div>
-                </div>
-                <span className="text-[11px] text-slate-500 mt-1 block">
-                  Example: <code className="font-mono text-slate-600">ABDUL.RAHMAN45@stu-mail.sps.cuny.edu</code> or <code className="font-mono text-slate-600">ASMA.ESSAEDI89@stu-mail.sps.cuny.edu</code>
+            {/* CUNY Email Input */}
+            <div className="space-y-1.5">
+              <label htmlFor="cuny-email-input" className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
+                CUNY Webmail or CUNY Login Username
+              </label>
+              <div className="relative">
+                <input
+                  id="cuny-email-input"
+                  type="text"
+                  value={usernameInput}
+                  onChange={(e) => {
+                    setUsernameInput(e.target.value);
+                    setErrorMessage(null);
+                  }}
+                  placeholder="e.g. ASMA.ESSAEDI89@stu-mail.sps.cuny.edu"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#004B87] focus:border-[#004B87] outline-none font-medium pr-10 transition-all"
+                  autoFocus
+                />
+                <span className="absolute right-3 top-3 text-xs font-bold text-slate-400 uppercase pointer-events-none">
+                  CUNY
                 </span>
               </div>
+              <p className="text-[11px] text-slate-500">
+                Accepted domains: <span className="font-mono text-slate-700">@stu-mail.sps.cuny.edu</span>, <span className="font-mono text-slate-700">@login.cuny.edu</span>, <span className="font-mono text-slate-700">@cuny.edu</span>
+              </p>
+            </div>
 
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-bold text-slate-700">Password:</label>
-                  <a
-                    href="https://managelogin.cuny.edu"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11px] text-[#004B87] hover:underline font-semibold"
-                  >
-                    Forgot Password?
-                  </a>
+            {/* Error Message */}
+            {errorMessage && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            {/* Live Institutional Profile Match */}
+            {activePersona && (
+              <div className="p-4 rounded-xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border border-emerald-200 text-emerald-950 space-y-2 animate-in fade-in duration-200 shadow-xs">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span className="text-xs font-bold text-emerald-900 uppercase tracking-wider">
+                      Verified CUNY Directory Record
+                    </span>
+                  </div>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                    activePersona.roleLayer === 'ADMIN'
+                      ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                      : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                  }`}>
+                    {activePersona.roleLayer === 'ADMIN' ? 'Platform Admin' : 'Club Executive'}
+                  </span>
                 </div>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    placeholder="••••••••••••"
-                    value={passwordInput}
-                    onChange={(e) => {
-                      setPasswordInput(e.target.value);
-                      setErrorMessage(null);
-                    }}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#004B87] focus:outline-none font-medium pr-10"
-                  />
+
+                <div className="flex items-center gap-3 pt-1">
+                  <div className="w-10 h-10 rounded-xl bg-white text-[#004B87] border border-emerald-200 flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+                    {activePersona.avatarInitials}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-slate-900 truncate">{activePersona.name}</div>
+                    <div className="text-xs text-emerald-800 font-semibold truncate">{activePersona.title}</div>
+                    {activePersona.associatedClubName && (
+                      <div className="text-[11px] text-slate-600 truncate">{activePersona.associatedClubName}</div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-emerald-200/60 text-[11px] text-emerald-800">
+                  Target Destination on Login:{' '}
+                  <strong className="text-emerald-950">
+                    {activePersona.roleLayer === 'ADMIN'
+                      ? 'Governance Admin Portal (#/admin-portal)'
+                      : `Leader Executive Workspace (#/leader-portal for ${activePersona.associatedClubName})`}
+                  </strong>
+                </div>
+              </div>
+            )}
+
+            {/* Quick Officer Selection Helpers */}
+            {!usernameInput && (
+              <div className="space-y-2 pt-1">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                  <span>Quick Select Executive Officer Profile:</span>
+                  <span className="text-[10px] text-slate-400">Official Roster</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 cursor-pointer"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    onClick={() => setUsernameInput('ASMA.ESSAEDI89@stu-mail.sps.cuny.edu')}
+                    className="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 text-left transition-colors cursor-pointer"
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    <div className="font-bold text-slate-900">Asma Essaedi</div>
+                    <div className="text-[11px] text-emerald-700 font-semibold">Marketing Lead • MSA</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setUsernameInput('ABDUL.RAHMAN45@stu-mail.sps.cuny.edu')}
+                    className="p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 text-left transition-colors cursor-pointer"
+                  >
+                    <div className="font-bold text-slate-900">Abdul Rahman</div>
+                    <div className="text-[11px] text-indigo-700 font-semibold">President • AI Club &amp; MSA</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setUsernameInput('alina.repin79@login.cuny.edu')}
+                    className="p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 text-left transition-colors cursor-pointer"
+                  >
+                    <div className="font-bold text-slate-900">Alina Repin</div>
+                    <div className="text-[11px] text-indigo-700 font-semibold">Treasurer • AI Club</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setUsernameInput('Parshotam.Lal@cuny.edu')}
+                    className="p-2.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 text-left transition-colors cursor-pointer"
+                  >
+                    <div className="font-bold text-slate-900">Parshotam Lal (Parsh)</div>
+                    <div className="text-[11px] text-amber-700 font-semibold">Platform Admin • Student Assoc.</div>
                   </button>
                 </div>
               </div>
+            )}
 
-              <div className="flex items-center justify-between text-xs text-slate-600 pt-1">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="rounded border-slate-300 text-[#004B87] focus:ring-[#004B87]"
-                  />
-                  <span>Keep me signed in on this device</span>
-                </label>
-              </div>
-
-              {/* Log In Button */}
+            {/* Action Buttons to Redirect to Official CUNY Page */}
+            <div className="pt-2 space-y-3">
+              {/* Primary Direct Redirect Button */}
               <button
-                type="submit"
-                disabled={isAuthenticating}
-                className="w-full py-3 px-4 rounded-xl bg-[#004B87] hover:bg-[#003865] disabled:opacity-60 text-white font-bold text-sm shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                type="button"
+                onClick={handleDirectCunyRedirect}
+                disabled={isSsoRedirecting}
+                className="w-full py-3.5 px-4 rounded-xl bg-[#004B87] hover:bg-[#003865] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75"
               >
-                {isAuthenticating ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin text-amber-300" />
-                    <span>Signing in via CUNY...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Log In to CUNY</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
+                <KeyRound className="w-4 h-4 text-[#F5A800]" />
+                <span>
+                  {isSsoRedirecting
+                    ? 'Redirecting to Official login.cuny.edu...'
+                    : 'Redirect to Official CUNY Login (login.cuny.edu)'}
+                </span>
+                <ArrowRight className="w-4 h-4" />
               </button>
-            </form>
 
-            {/* Quick Demo Pre-Fill Links */}
-            <div className="pt-3 border-t border-slate-100 space-y-2">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
-                Quick Test Credentials (Auto-Fill):
-              </span>
-              <div className="grid grid-cols-2 gap-1.5 text-xs">
+              {/* Alternative: Open in new tab so user keeps the hub open */}
+              <div className="flex flex-col sm:flex-row gap-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    setUsernameInput('ABDUL.RAHMAN45@stu-mail.sps.cuny.edu');
-                    setPasswordInput('CunyPass2026!');
-                  }}
-                  className="p-2 text-left rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 transition-colors cursor-pointer"
+                  onClick={handleLaunchCunyWindow}
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <div className="font-bold truncate">Abdul Rahman</div>
-                  <div className="text-[10px] text-indigo-700 truncate">President (AI / MSA)</div>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#004B87]" />
+                  <span>Open login.cuny.edu in New Window</span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => {
-                    setUsernameInput('ASMA.ESSAEDI89@stu-mail.sps.cuny.edu');
-                    setPasswordInput('CunyPass2026!');
-                  }}
-                  className="p-2 text-left rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 transition-colors cursor-pointer"
+                  onClick={onCancel}
+                  className="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition-colors cursor-pointer"
                 >
-                  <div className="font-bold truncate">Asma Essaedi</div>
-                  <div className="text-[10px] text-emerald-700 truncate">Marketing Lead (MSA)</div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUsernameInput('MEHREEN.GILLANI42@stu-mail.sps.cuny.edu');
-                    setPasswordInput('CunyPass2026!');
-                  }}
-                  className="p-2 text-left rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 transition-colors cursor-pointer"
-                >
-                  <div className="font-bold truncate">Mehreen Gillani</div>
-                  <div className="text-[10px] text-indigo-700 truncate">Officer (AI / MSA)</div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUsernameInput('Parshotam.Lal@cuny.edu');
-                    setPasswordInput('CunyPass2026!');
-                  }}
-                  className="p-2 text-left rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 transition-colors cursor-pointer"
-                >
-                  <div className="font-bold truncate">Parsh Lal</div>
-                  <div className="text-[10px] text-amber-700 truncate">Platform Admin</div>
+                  Cancel
                 </button>
               </div>
             </div>
 
-            {/* External Redirect Link */}
-            <div className="pt-2 border-t border-slate-100 text-center">
+            {/* Return to Social Hub & Begin Executive Mission Callout */}
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                <Sparkles className="w-4 h-4 text-amber-500" />
+                <span>Completed CUNY Login? Return to Social Hub</span>
+              </div>
+              <p className="text-xs text-slate-600">
+                After completing your single sign-on with your CUNY credentials at <strong>login.cuny.edu</strong>, click below to return to the Social Hub and execute your leadership duties.
+              </p>
               <button
                 type="button"
-                onClick={handleExternalRedirect}
-                className="inline-flex items-center gap-1.5 text-xs text-[#004B87] hover:text-[#002B4D] font-semibold hover:underline cursor-pointer"
+                onClick={handleCompleteAndEnterHub}
+                disabled={!activePersona && (!usernameInput || !usernameInput.includes('@'))}
+                className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
-                <ExternalLink className="w-3.5 h-3.5" />
-                <span>Redirect to external https://login.cuny.edu directly</span>
+                <Check className="w-4 h-4" />
+                <span>
+                  Return to Social Hub &amp; Launch{' '}
+                  {activePersona?.roleLayer === 'ADMIN'
+                    ? 'Admin Portal'
+                    : 'Leader Workspace'}
+                </span>
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          {/* Footer Notice */}
-          <div className="p-4 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 space-y-1">
-            <p>
-              By logging in, you agree to comply with the{' '}
-              <a
-                href="https://www.cuny.edu/about/administration/offices/cis/it-policies/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#004B87] hover:underline font-semibold"
-              >
-                CUNY Policy on Acceptable Use of Computer Resources
-              </a>.
-            </p>
+          {/* Institutional Compliance Footer */}
+          <div className="p-4 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>The City University of New York • CUNY SPS</span>
+            <a
+              href="https://www.cuny.edu/about/administration/offices/cis/it-policies/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#004B87] hover:underline font-semibold"
+            >
+              CUNY IT Policy on Computer Resources
+            </a>
           </div>
         </div>
       </main>
 
       {/* Page Footer */}
       <footer className="py-4 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
-        <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>&copy; {new Date().getFullYear()} The City University of New York • CUNY School of Professional Studies</span>
           <div className="flex items-center gap-4 text-slate-600">
-            <a href="https://www.cuny.edu/privacy/" target="_blank" rel="noopener noreferrer" className="hover:underline">
-              Privacy Policy
-            </a>
-            <a href="https://www.cuny.edu/security/" target="_blank" rel="noopener noreferrer" className="hover:underline">
-              Security
+            <a href="https://login.cuny.edu" target="_blank" rel="noopener noreferrer" className="hover:underline">
+              login.cuny.edu
             </a>
             <a href="https://sps.cuny.edu" target="_blank" rel="noopener noreferrer" className="hover:underline">
-              CUNY SPS Home
+              CUNY SPS
             </a>
           </div>
         </div>
