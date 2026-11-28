@@ -19,8 +19,8 @@ export default function App() {
   const [cunyLoginEmail, setCunyLoginEmail] = useState('');
   const [showRoleModal, setShowRoleModal] = useState(false);
 
-  // Check on initial load if user is returning from official CUNY SSO redirect (login.cuny.edu)
-  useEffect(() => {
+  // Check on load, page restoration (bfcache back navigation), and tab focus if user completed CUNY SSO
+  const checkPendingSso = () => {
     try {
       const pendingUserStr = localStorage.getItem('cuny_sso_pending_user');
       if (pendingUserStr) {
@@ -28,6 +28,7 @@ export default function App() {
         localStorage.removeItem('cuny_sso_pending_user');
         ecosystemStore.setCurrentUser(pendingUser);
         setCurrentUser(pendingUser);
+        setShowRoleModal(false);
 
         if (pendingUser.roleLayer === 'ADMIN') {
           window.location.hash = 'admin-portal';
@@ -43,6 +44,34 @@ export default function App() {
     } catch (e) {
       console.error('Error recovering pending CUNY SSO user', e);
     }
+  };
+
+  useEffect(() => {
+    checkPendingSso();
+
+    const handlePageShow = () => {
+      checkPendingSso();
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        checkPendingSso();
+      }
+    };
+
+    const handleWindowFocus = () => {
+      checkPendingSso();
+    };
+
+    window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('focus', handleWindowFocus);
+
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('focus', handleWindowFocus);
+    };
   }, []);
 
   useEffect(() => {

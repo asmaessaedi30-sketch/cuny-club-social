@@ -81,9 +81,9 @@ export function RoleLoginModal({
 
   /**
    * Dispatches genuine redirection to CUNY Login page (https://ssologin.cuny.edu).
-   * Directly navigates the browser to the official CUNY identity provider.
+   * Opens official CUNY SSO in a new tab so the student is never stranded on CUNY's self-service menu.
    */
-  const handleProceedToCunyLogin = (emailToUse: string = cunyEmail, openInNewTab: boolean = false) => {
+  const handleProceedToCunyLogin = (emailToUse: string = cunyEmail, redirectCurrentTab: boolean = false) => {
     setErrorNotice('');
     const trimmed = emailToUse.trim();
 
@@ -114,12 +114,12 @@ export function RoleLoginModal({
       console.error('Failed to store pending SSO user', e);
     }
 
-    if (openInNewTab) {
+    if (redirectCurrentTab) {
+      window.location.href = CUNY_SSO_LOGIN_URL;
+    } else {
+      // Open in a new tab so the student is never stranded on CUNY's self-service menu
       window.open(CUNY_SSO_LOGIN_URL, '_blank', 'noopener,noreferrer');
       setLaunchedExternalUser(targetUser);
-    } else {
-      // Direct browser navigation to official CUNY Login (ssologin.cuny.edu)
-      window.location.href = CUNY_SSO_LOGIN_URL;
     }
   };
 
@@ -227,6 +227,56 @@ export function RoleLoginModal({
 
         {/* Tab Contents */}
         <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
+          {/* Prominent Return Banner when external CUNY SSO window is opened */}
+          {launchedExternalUser && (
+            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border-2 border-emerald-400 text-emerald-950 space-y-3 shadow-md animate-in fade-in">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 font-extrabold text-emerald-900 text-sm">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                  <span>Official CUNY Sign-On (ssologin.cuny.edu) Opened</span>
+                </div>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-200/60 text-emerald-900 border border-emerald-300">
+                  Ready
+                </span>
+              </div>
+
+              <div className="text-xs text-slate-700 space-y-1">
+                <p>
+                  Authenticating as <strong className="text-slate-900">{launchedExternalUser.name}</strong> •{' '}
+                  <span className="text-emerald-800 font-semibold">{launchedExternalUser.title}</span>
+                  {launchedExternalUser.associatedClubName && ` (${launchedExternalUser.associatedClubName})`}.
+                </p>
+                <p className="text-[11px] text-slate-600">
+                  CUNY Login is open in a separate window. Once you've logged in with your CUNYfirst account, click below to return to the Social Hub and enter your executive workspace:
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  ecosystemStore.setCurrentUser(launchedExternalUser);
+                  onSelectUser(launchedExternalUser);
+                  onClose();
+                  if (launchedExternalUser.roleLayer === 'ADMIN') {
+                    window.location.hash = 'admin-portal';
+                  } else if (launchedExternalUser.roleLayer === 'LEADER') {
+                    window.location.hash = 'leader-portal';
+                  }
+                }}
+                className="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.01]"
+              >
+                <CheckCircle2 className="w-4 h-4 text-white" />
+                <span>
+                  Return to Social Hub &amp; Launch{' '}
+                  {launchedExternalUser.roleLayer === 'ADMIN'
+                    ? 'Admin Portal'
+                    : `Leader Workspace (${launchedExternalUser.associatedClubName || 'Executive'})`}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
           {/* TAB 2: Club Leader / Executive */}
           {selectedTab === 'layer2' && (
             <div className="space-y-5">
@@ -243,41 +293,6 @@ export function RoleLoginModal({
                     </p>
                   </div>
                 </div>
-
-                {/* Return button if external SSO tab was launched */}
-                {launchedExternalUser && (
-                  <div className="p-4 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-indigo-300 text-center space-y-3 animate-in fade-in">
-                    <div className="flex items-center justify-center gap-2 font-bold text-indigo-950 text-sm">
-                      <ExternalLink className="w-4 h-4 text-indigo-600" />
-                      <span>Official CUNY Login (login.cuny.edu) Opened</span>
-                    </div>
-                    <p className="text-xs text-slate-700">
-                      Please enter your credentials on the official CUNY Login page. Once signed in, click below to return to the Social Hub and enter your executive workspace:
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        ecosystemStore.setCurrentUser(launchedExternalUser);
-                        onSelectUser(launchedExternalUser);
-                        onClose();
-                        if (launchedExternalUser.roleLayer === 'ADMIN') {
-                          window.location.hash = 'admin-portal';
-                        } else if (launchedExternalUser.roleLayer === 'LEADER') {
-                          window.location.hash = 'leader-portal';
-                        }
-                      }}
-                      className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-white" />
-                      <span>
-                        Return to Social Hub &amp; Launch{' '}
-                        {launchedExternalUser.roleLayer === 'ADMIN'
-                          ? 'Admin Portal'
-                          : `Leader Workspace (${launchedExternalUser.associatedClubName || 'Executive'})`}
-                      </span>
-                    </button>
-                  </div>
-                )}
 
                 <form
                   onSubmit={(e) => {
