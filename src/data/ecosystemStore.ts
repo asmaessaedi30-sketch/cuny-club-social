@@ -19,6 +19,10 @@ import {
   subscribeToRealtimeEcosystem,
 } from '../lib/supabaseClient';
 
+// Official CUNY Single Sign-On (OAM SSO) Portal Endpoint
+export const CUNY_SSO_LOGIN_URL =
+  'https://ssologin.cuny.edu/oam/server/obrareq.cgi?encquery%3D0vP1zzq7o%2BuaM4RL0NCGumJX8dXrOVnXNTgg4vlSE%2Ffw8HqiidXaHmjpN0KGPWwX1nOIFo3ZAo%2F%2BRrk%2BepHT1chMCuo0prDXG%2BcfgsAdrwfbHK6ZSv3AYciOV3aJRRltFMzlCHXIcRfNLFI6Oz85duU93bPVJYvitPntIsyIgisdAc6Jnju2omb%2Fxc6sgu6na83SUyaElIBC6tR%2BTpbDVSf7KaV5cKxAZMWVL2oyJLDXmYKJX6GW6qdFQBBvl%2BPGZI0AbeCXzRHl2UTtKEk%2BHmi49mVXKhfnaQBl5KKGS1Pc01ahnZWTDku9tNa%2Bt96NOAppYYiOLPJrKqq1091PsIn0qm9LnoeL10V%2Bi9iaropBjZCcwR8A%2F4U%2BtPREJ8O4%20agentid%3DProxy-DC1%20ver%3D1%20crmethod%3D0%26cksum%3D6e1ee17c14636c8acbe9ba97d67d0839f7bf8fa3';
+
 export type UserRoleLayer = 'GUEST' | 'MEMBER' | 'LEADER' | 'ADMIN';
 
 export interface EcosystemUser {

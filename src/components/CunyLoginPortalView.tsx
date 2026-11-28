@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { ExternalLink, Shield, CheckCircle2, ArrowRight, ArrowLeft } from 'lucide-react';
-import { ecosystemStore, EcosystemUser } from '../data/ecosystemStore';
+import { ecosystemStore, EcosystemUser, CUNY_SSO_LOGIN_URL } from '../data/ecosystemStore';
 
 interface CunyLoginPortalViewProps {
   initialEmail?: string;
@@ -18,8 +18,12 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel }: CunyLoginPorta
     }
   });
 
-  const handleOpenCunyLogin = () => {
-    window.open('https://managelogin.cuny.edu', '_blank', 'noopener,noreferrer');
+  const handleDirectRedirect = () => {
+    window.location.href = CUNY_SSO_LOGIN_URL;
+  };
+
+  const handleOpenNewTab = () => {
+    window.open(CUNY_SSO_LOGIN_URL, '_blank', 'noopener,noreferrer');
   };
 
   const handleReturnToHub = () => {
@@ -50,7 +54,7 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel }: CunyLoginPorta
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-300">
-            Authentication is processed on CUNY's official server (<strong>managelogin.cuny.edu</strong>).
+            Authentication is processed on CUNY's official server (<strong>ssologin.cuny.edu</strong>).
           </p>
         </div>
 
@@ -66,14 +70,22 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel }: CunyLoginPorta
 
         {/* Action Buttons */}
         <div className="space-y-3 pt-2">
-          {/* Open Real CUNY Page in New Tab */}
+          {/* Direct Redirection to the exact CUNY SSO page */}
           <button
             type="button"
-            onClick={handleOpenCunyLogin}
+            onClick={handleDirectRedirect}
             className="w-full py-3.5 px-4 rounded-xl bg-[#004B87] hover:bg-[#003865] text-white font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer border border-blue-500/30 hover:scale-[1.01]"
           >
-            <span>Open Real CUNY Sign-On Page</span>
+            <span>Proceed to CUNY Sign-On Page</span>
             <ExternalLink className="w-4 h-4 text-amber-300" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenNewTab}
+            className="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 transition-colors cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>Open in New Window</span>
           </button>
 
           {/* Return & Launch Workspace */}
