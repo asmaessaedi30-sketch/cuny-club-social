@@ -14,8 +14,10 @@ import {
   activateDemoRole,
   isDemoMode,
 } from '../src/lib/cunyAuth';
-import { resolveDesignatedDashboard, RBAC_ROLE_MATRIX } from '../src/utils/rbac';
-import { ecosystemStore } from '../src/data/ecosystemStore';
+import { resolveDesignatedDashboard, RBAC_ROLE_MATRIX, canLeaderAccessClub } from '../src/utils/rbac';
+import { ecosystemStore, EcosystemUser } from '../src/data/ecosystemStore';
+import { ClubLeaderTasksBoard } from '../src/components/ClubLeaderTasksBoard';
+import { ClubLeaderWorkspaceModal } from '../src/components/ClubLeaderWorkspaceModal';
 
 test('Requirement 1: Pilot Preview Banner renders required text and safety notice', () => {
   const html = renderToString(React.createElement(PilotBanner));
@@ -150,3 +152,187 @@ test('Requirement 4: SSO Integration module is structured modularly for future I
   assert.ok(CUNY_SSO_CONFIG.scopes.includes('email'), 'Must specify email scope');
   assert.ok(CUNY_SSO_CONFIG.itContact.email, 'IT contact must be defined');
 });
+
+test('Requirement: Draggable Tasks Board enables Kanban workflow and state updates', () => {
+  // Test ecosystemStore task management
+  const aiTasks = ecosystemStore.getClubTasks('club-ai');
+  assert.ok(aiTasks.length >= 3, 'AI Club must have pre-seeded operational tasks');
+
+  // Verify task structure
+  const firstTask = aiTasks[0];
+  assert.ok(firstTask.id, 'Task must have a unique ID');
+  assert.ok(firstTask.title, 'Task must have a title');
+  assert.ok(['todo', 'in_progress', 'review', 'done'].includes(firstTask.status), 'Task status must be valid');
+
+  // Test moving task across Kanban columns
+  const initialStatus = firstTask.status;
+  const targetStatus = initialStatus === 'done' ? 'in_progress' : 'done';
+  ecosystemStore.moveClubTask(firstTask.id, targetStatus);
+
+  const updatedTasks = ecosystemStore.getClubTasks('club-ai');
+  const updatedTask = updatedTasks.find((t) => t.id === firstTask.id);
+  assert.equal(updatedTask?.status, targetStatus, 'Task status must update upon move');
+
+  // Test adding a new task
+  const newTask = ecosystemStore.addClubTask({
+    clubId: 'club-ai',
+    title: 'Automated Test Deliverable',
+    description: 'Verifying Kanban drag-and-drop store mechanics',
+    assigneeName: 'Abdul Rahman',
+    priority: 'High',
+    category: 'Event Operations',
+    dueDate: '2026-12-15',
+    status: 'todo',
+  });
+  assert.ok(newTask.id, 'New task must receive an ID');
+
+  const afterAdd = ecosystemStore.getClubTasks('club-ai');
+  assert.ok(afterAdd.some((t) => t.id === newTask.id), 'Newly added task must exist in store');
+
+  // Test deleting task
+  ecosystemStore.deleteClubTask(newTask.id);
+  const afterDelete = ecosystemStore.getClubTasks('club-ai');
+  assert.equal(afterDelete.some((t) => t.id === newTask.id), false, 'Deleted task must be removed');
+
+  // Test React rendering of ClubLeaderTasksBoard
+  const mockUser: EcosystemUser = {
+    userId: 'user-abdul-ai',
+    name: 'Abdul Rahman',
+    email: 'abdul.rahman@spsmail.cuny.edu',
+    title: 'AI Club President',
+    roleLayer: 'LEADER',
+    associatedClubId: 'club-ai',
+    associatedClubName: 'Artificial Intelligence Club',
+  };
+
+  const html = renderToString(
+    React.createElement(ClubLeaderTasksBoard, {
+      clubId: 'club-ai',
+      clubName: 'Artificial Intelligence Club',
+      currentUser: mockUser,
+    })
+  );
+
+  // Kanban Columns
+  assert.match(html, /To Do/i, 'Must render To Do column');
+  assert.match(html, /In Progress/i, 'Must render In Progress column');
+  assert.match(html, /Under Review/i, 'Must render Under Review column');
+  assert.match(html, /Completed/i, 'Must render Completed column');
+  assert.match(html, /draggable="true"/i, 'Cards must have HTML5 draggable attribute enabled');
+  assert.match(html, /Filter tasks or assignees/i, 'Search bar must be present');
+});
+
+test('Requirement: Scoped Leader Access prevents cross-club leader portal viewing', () => {
+  const aiLeader: EcosystemUser = {
+    userId: 'user-abdul-ai',
+    name: 'Abdul Rahman',
+    email: 'abdul.rahman@spsmail.cuny.edu',
+    title: 'AI Club President',
+    roleLayer: 'LEADER',
+    associatedClubId: 'club-ai',
+    associatedClubName: 'Artificial Intelligence Club',
+  };
+
+  const msaLeader: EcosystemUser = {
+    userId: 'user-vasilah-msa',
+    name: 'Vasilah Siddiqui',
+    email: 'vasilah.siddiqui@spsmail.cuny.edu',
+    title: 'MSA President',
+    roleLayer: 'LEADER',
+    associatedClubId: 'club-msa',
+    associatedClubName: 'Muslim Students Association',
+  };
+
+  const platformAdmin: EcosystemUser = {
+    userId: 'user-parsh-admin',
+    name: 'Parshva Shah',
+    email: 'parshva.shah@spsmail.cuny.edu',
+    title: 'Student Association Co-Chair',
+    roleLayer: 'ADMIN',
+  };
+
+  const studentMember: EcosystemUser = {
+    userId: 'user-member-1',
+    name: 'Elena Rostova',
+    email: 'elena.rostova@spsmail.cuny.edu',
+    title: 'Active Student Member',
+    roleLayer: 'MEMBER',
+  };
+
+  // 1. AI Club Leader can access AI Club
+  assert.equal(canLeaderAccessClub(aiLeader, 'club-ai'), true, 'AI Club Leader must have access to AI Club');
+
+  // 2. AI Club Leader CANNOT access MSA or other clubs
+  assert.equal(canLeaderAccessClub(aiLeader, 'club-msa'), false, 'AI Club Leader MUST NOT access MSA portal');
+  assert.equal(canLeaderAccessClub(aiLeader, 'club-gaming'), false, 'AI Club Leader MUST NOT access Gaming club portal');
+
+  // 3. MSA Leader can access MSA but not AI Club
+  assert.equal(canLeaderAccessClub(msaLeader, 'club-msa'), true, 'MSA Leader must have access to MSA');
+  assert.equal(canLeaderAccessClub(msaLeader, 'club-ai'), false, 'MSA Leader MUST NOT access AI Club portal');
+
+  // 4. Platform Admin (Level 3 Governance) can access all clubs
+  assert.equal(canLeaderAccessClub(platformAdmin, 'club-ai'), true, 'Admin can access AI Club');
+  assert.equal(canLeaderAccessClub(platformAdmin, 'club-msa'), true, 'Admin can access MSA');
+
+  // 5. General Student Member cannot access leader portals
+  assert.equal(canLeaderAccessClub(studentMember, 'club-ai'), false, 'Student Member cannot access AI Club leader portal');
+
+  // 6. Test rendering of ClubLeaderWorkspaceModal for AI Leader:
+  // Must render locked workspace badge, NOT the multi-club dropdown select
+  const leaderHtml = renderToString(
+    React.createElement(ClubLeaderWorkspaceModal, {
+      isOpen: true,
+      currentUser: aiLeader,
+      isPageMode: true,
+      onClose: () => {},
+    })
+  );
+
+  assert.match(leaderHtml, /Assigned Charter \(Locked\)/i, 'Must display locked charter badge for leader');
+  assert.doesNotMatch(leaderHtml, /<select[^>]*aria-label="Admin switch club workspace"/i, 'Must not show club switch select for leaders');
+
+  // 7. Test rendering of ClubLeaderWorkspaceModal for Admin:
+  // Must render Admin Oversight switch club selector
+  const adminHtml = renderToString(
+    React.createElement(ClubLeaderWorkspaceModal, {
+      isOpen: true,
+      currentUser: platformAdmin,
+      isPageMode: true,
+      onClose: () => {},
+    })
+  );
+
+  assert.match(adminHtml, /Admin Oversight/i, 'Admin must see Admin Oversight badge');
+  assert.match(adminHtml, /aria-label="Admin switch club workspace"/i, 'Admin must see club switch select');
+});
+
+test('Requirement: Phone view responsiveness prevents horizontal cutoff', () => {
+  const aiLeader: EcosystemUser = {
+    userId: 'user-abdul-ai',
+    name: 'Abdul Rahman',
+    email: 'abdul.rahman@spsmail.cuny.edu',
+    title: 'AI Club President',
+    roleLayer: 'LEADER',
+    associatedClubId: 'club-ai',
+    associatedClubName: 'Artificial Intelligence Club',
+  };
+
+  const html = renderToString(
+    React.createElement(ClubLeaderWorkspaceModal, {
+      isOpen: true,
+      currentUser: aiLeader,
+      isPageMode: true,
+      onClose: () => {},
+    })
+  );
+
+  // Tab container must have overflow-x-auto, no-scrollbar, and flex-nowrap to prevent cutoff
+  assert.match(html, /overflow-x-auto/i, 'Tab navigation bar must support smooth horizontal scrolling');
+  assert.match(html, /flex-nowrap/i, 'Tabs must not break or truncate haphazardly');
+  assert.match(html, /whitespace-nowrap/i, 'Tab buttons must have whitespace-nowrap to prevent squished labels');
+
+  // Container must use responsive padding for mobile viewports
+  assert.match(html, /p-0 sm:p-4 md:p-6/i, 'Page mode container must be full-bleed on mobile');
+  assert.match(html, /rounded-none sm:rounded-2xl/i, 'Card must be edge-to-edge on mobile phones to maximize width');
+});
+

@@ -104,6 +104,21 @@ export interface CollaborationRequest {
   respondedAt?: string;
 }
 
+export type TaskColumnStatus = 'todo' | 'in_progress' | 'review' | 'done';
+
+export interface ClubLeaderTask {
+  id: string;
+  clubId: string;
+  title: string;
+  description?: string;
+  assigneeName: string;
+  status: TaskColumnStatus;
+  priority: 'Low' | 'Medium' | 'High';
+  dueDate: string;
+  category: 'Event Operations' | 'Communications' | 'Finance & Governance' | 'Outreach';
+  order: number;
+}
+
 // Preloaded Institutional Personas for 3 Access Layers
 export const DEFAULT_PERSONAS: EcosystemUser[] = [
   // Layer 3: Student Association & Platform Admins
@@ -305,6 +320,121 @@ const INITIAL_JOIN_REQUESTS: JoinClubRequest[] = [];
 const INITIAL_BUDGET_REQUESTS: BudgetRequest[] = [];
 const INITIAL_COLLAB_REQUESTS: CollaborationRequest[] = [];
 
+// Pre-seeded authentic club operations tasks for interactive Kanban testing
+const INITIAL_CLUB_TASKS: ClubLeaderTask[] = [
+  // AI Club Tasks
+  {
+    id: 'task-ai-1',
+    clubId: 'club-ai',
+    title: 'Confirm Hands-on Gemini Workshop Room & Zoom Link',
+    description: 'Verify Manhattan campus Room 402 audio/visual setup and test Zoom live transcription.',
+    assigneeName: 'Abdul Rahman',
+    status: 'in_progress',
+    priority: 'High',
+    dueDate: '2026-12-05',
+    category: 'Event Operations',
+    order: 0,
+  },
+  {
+    id: 'task-ai-2',
+    clubId: 'club-ai',
+    title: 'Prepare Instagram & WhatsApp Announcement Flyers',
+    description: 'Draft WCAG compliant social graphics with CamelCase hashtags for the upcoming club meeting.',
+    assigneeName: 'Mehreen Gillani',
+    status: 'todo',
+    priority: 'High',
+    dueDate: '2026-12-03',
+    category: 'Communications',
+    order: 1,
+  },
+  {
+    id: 'task-ai-3',
+    clubId: 'club-ai',
+    title: 'Submit Spring Cloud Compute & Pizza Budget Proposal',
+    description: 'Finalize $450 budget allocation request for Student Association finance committee review.',
+    assigneeName: 'Alina Repin',
+    status: 'todo',
+    priority: 'Medium',
+    dueDate: '2026-12-08',
+    category: 'Finance & Governance',
+    order: 2,
+  },
+  {
+    id: 'task-ai-4',
+    clubId: 'club-ai',
+    title: 'Review 3 Pending Student Member Join Applications',
+    description: 'Assess applicant majors and welcome new prospective members into the official directory.',
+    assigneeName: 'Abdul Rahman',
+    status: 'review',
+    priority: 'Medium',
+    dueDate: '2026-12-01',
+    category: 'Outreach',
+    order: 3,
+  },
+  {
+    id: 'task-ai-5',
+    clubId: 'club-ai',
+    title: 'Publish OpenLab Monthly Event Calendar Recap',
+    description: 'Archived summary of recent AI presentations and recording links uploaded to Student Life.',
+    assigneeName: 'Mehreen Gillani',
+    status: 'done',
+    priority: 'Low',
+    dueDate: '2026-11-28',
+    category: 'Communications',
+    order: 4,
+  },
+
+  // MSA Tasks
+  {
+    id: 'task-msa-1',
+    clubId: 'club-msa',
+    title: 'Coordinate Iftar Dinner Catering & Room Reservation',
+    description: 'Coordinate halal catering vendors and reserve Manhattan campus multi-purpose room.',
+    assigneeName: 'Abdul Rahman',
+    status: 'in_progress',
+    priority: 'High',
+    dueDate: '2026-12-10',
+    category: 'Event Operations',
+    order: 0,
+  },
+  {
+    id: 'task-msa-2',
+    clubId: 'club-msa',
+    title: 'Finalize Joint Charity Drive with Student Association',
+    description: 'Prepare cross-club collaboration agenda with Student Life administrators.',
+    assigneeName: 'Vasilah Siddiqui',
+    status: 'todo',
+    priority: 'Medium',
+    dueDate: '2026-12-06',
+    category: 'Outreach',
+    order: 1,
+  },
+  {
+    id: 'task-msa-3',
+    clubId: 'club-msa',
+    title: 'Submit Guest Speaker Travel Budget to Student Life',
+    description: 'Submit formal budget breakdown for guest scholar travel honorarium.',
+    assigneeName: 'Mehreen Gillani',
+    status: 'todo',
+    priority: 'High',
+    dueDate: '2026-12-04',
+    category: 'Finance & Governance',
+    order: 2,
+  },
+  {
+    id: 'task-msa-4',
+    clubId: 'club-msa',
+    title: 'Review Weekly Discussion Topics for General Body',
+    description: 'Published agenda on OpenLab and shared zoom link across WhatsApp channel.',
+    assigneeName: 'Sarosh Karim',
+    status: 'done',
+    priority: 'Low',
+    dueDate: '2026-11-29',
+    category: 'Communications',
+    order: 3,
+  },
+];
+
 /**
  * Find all matching personas for an email (case-insensitive & trimmed).
  * Matches exact email addresses or matching CUNY login usernames across CUNY domains.
@@ -352,6 +482,7 @@ const STORAGE_KEYS = {
   JOIN_REQUESTS: 'cuny_hub_join_requests_v9',
   BUDGET_REQUESTS: 'cuny_hub_budget_requests_v9',
   COLLAB_REQUESTS: 'cuny_hub_collab_requests_v9',
+  TASKS: 'cuny_hub_tasks_v1',
 };
 
 class EcosystemStore {
@@ -360,6 +491,7 @@ class EcosystemStore {
   private joinRequests: JoinClubRequest[] = INITIAL_JOIN_REQUESTS;
   private budgetRequests: BudgetRequest[] = INITIAL_BUDGET_REQUESTS;
   private collabRequests: CollaborationRequest[] = INITIAL_COLLAB_REQUESTS;
+  private tasks: ClubLeaderTask[] = INITIAL_CLUB_TASKS;
   private listeners: Set<() => void> = new Set();
   private realtimeUnsubscribe: (() => void) | null = null;
   private isSyncingWithCloud = false;
@@ -444,6 +576,9 @@ class EcosystemStore {
 
       const savedCollabs = localStorage.getItem(STORAGE_KEYS.COLLAB_REQUESTS);
       if (savedCollabs) this.collabRequests = JSON.parse(savedCollabs);
+
+      const savedTasks = localStorage.getItem(STORAGE_KEYS.TASKS);
+      if (savedTasks) this.tasks = JSON.parse(savedTasks);
     } catch (e) {
       console.warn('Failed to load ecosystem data from localStorage', e);
     }
@@ -461,6 +596,7 @@ class EcosystemStore {
       localStorage.setItem(STORAGE_KEYS.JOIN_REQUESTS, JSON.stringify(this.joinRequests));
       localStorage.setItem(STORAGE_KEYS.BUDGET_REQUESTS, JSON.stringify(this.budgetRequests));
       localStorage.setItem(STORAGE_KEYS.COLLAB_REQUESTS, JSON.stringify(this.collabRequests));
+      localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(this.tasks));
     } catch (e) {
       console.warn('Failed to save ecosystem data to localStorage', e);
     }
@@ -711,6 +847,47 @@ class EcosystemStore {
   public exportEmailsText(clubId?: string): string {
     const records = this.getMembers(clubId);
     return Array.from(new Set(records.map((r) => r.email))).join('; ');
+  }
+
+  // Club Operations Tasks (Kanban / Drag-and-Drop)
+  public getClubTasks(clubId?: string): ClubLeaderTask[] {
+    if (!clubId || clubId === 'all') {
+      return [...this.tasks].sort((a, b) => a.order - b.order);
+    }
+    return this.tasks.filter((t) => t.clubId === clubId).sort((a, b) => a.order - b.order);
+  }
+
+  public addClubTask(task: Omit<ClubLeaderTask, 'id' | 'order'>): ClubLeaderTask {
+    const clubTasks = this.getClubTasks(task.clubId);
+    const newTask: ClubLeaderTask = {
+      ...task,
+      id: `task-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      order: clubTasks.length,
+    };
+    this.tasks = [newTask, ...this.tasks];
+    this.saveToStorage();
+    return newTask;
+  }
+
+  public updateClubTask(id: string, updates: Partial<ClubLeaderTask>): void {
+    this.tasks = this.tasks.map((t) => (t.id === id ? { ...t, ...updates } : t));
+    this.saveToStorage();
+  }
+
+  public moveClubTask(id: string, newStatus: TaskColumnStatus, targetIndex?: number): void {
+    const task = this.tasks.find((t) => t.id === id);
+    if (!task) return;
+
+    task.status = newStatus;
+    if (typeof targetIndex === 'number') {
+      task.order = targetIndex;
+    }
+    this.saveToStorage();
+  }
+
+  public deleteClubTask(id: string): void {
+    this.tasks = this.tasks.filter((t) => t.id !== id);
+    this.saveToStorage();
   }
 }
 

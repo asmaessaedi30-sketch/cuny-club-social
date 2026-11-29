@@ -220,6 +220,23 @@ export function verifyRouteAccess(
 }
 
 /**
+ * Scoped Leader Access Guard:
+ * Checks whether an authenticated user is permitted to manage or view a specific club's workspace.
+ * - ADMIN (Level 3): Permitted to view and manage all clubs (institutional oversight).
+ * - LEADER (Level 2): Permitted ONLY to view and manage their strictly assigned club (associatedClubId).
+ *   Leaders of AI Club cannot access MSA or any other club's leader portal.
+ * - MEMBER / GUEST: Permitted 0 club leader workspaces.
+ */
+export function canLeaderAccessClub(user: EcosystemUser | null, clubId: string): boolean {
+  if (!user) return false;
+  if (user.roleLayer === 'ADMIN') return true;
+  if (user.roleLayer === 'LEADER') {
+    return !!user.associatedClubId && user.associatedClubId === clubId;
+  }
+  return false;
+}
+
+/**
  * Enriches a user object with their resolved RBAC profile metadata.
  */
 export function enrichUserWithRbac(user: EcosystemUser): EcosystemUser & {

@@ -20,7 +20,10 @@ import {
   ExternalLink,
   Database,
   ArrowLeft,
-  LogOut
+  LogOut,
+  ClipboardList,
+  Lock,
+  ShieldAlert
 } from 'lucide-react';
 import {
   ecosystemStore,
@@ -31,6 +34,8 @@ import {
   CollaborationRequest
 } from '../data/ecosystemStore';
 import { CLUBS_DATA } from '../data/clubDiscoveryData';
+import { ClubLeaderTasksBoard } from './ClubLeaderTasksBoard';
+import { canLeaderAccessClub } from '../utils/rbac';
 
 interface ClubLeaderWorkspaceModalProps {
   isOpen: boolean;
@@ -47,17 +52,23 @@ export function ClubLeaderWorkspaceModal({
   onAddEventClick,
   isPageMode = false,
 }: ClubLeaderWorkspaceModalProps) {
-  const isLeader = currentUser.roleLayer === 'LEADER' || currentUser.roleLayer === 'ADMIN';
-  const defaultClubId = currentUser.associatedClubId || 'club-ai';
+  const isOfficer = currentUser.roleLayer === 'LEADER';
+  const isAdmin = currentUser.roleLayer === 'ADMIN';
+  const isLeader = isOfficer || isAdmin;
+  const assignedClubId = currentUser.associatedClubId || 'club-ai';
 
-  const [activeClubId, setActiveClubId] = useState<string>(defaultClubId);
-  const [activeTab, setActiveTab] = useState<'roster' | 'join-requests' | 'budget' | 'collaborations'>('roster');
+  // Security Rule: Officers can only access their assigned club
+  const [activeClubId, setActiveClubId] = useState<string>(
+    isOfficer ? assignedClubId : (currentUser.associatedClubId || 'club-ai')
+  );
+  const [activeTab, setActiveTab] = useState<'tasks' | 'roster' | 'join-requests' | 'budget' | 'collaborations'>('tasks');
 
   // Local state subscribed to ecosystemStore
   const [members, setMembers] = useState<ClubMemberRecord[]>([]);
   const [joinRequests, setJoinRequests] = useState<JoinClubRequest[]>([]);
   const [budgetRequests, setBudgetRequests] = useState<BudgetRequest[]>([]);
   const [collabRequests, setCollabRequests] = useState<CollaborationRequest[]>([]);
+  const [tasksCount, setTasksCount] = useState<number>(0);
 
   // Form states for new requests
   const [showBudgetForm, setShowBudgetForm] = useState(false);
@@ -77,18 +88,25 @@ export function ClubLeaderWorkspaceModal({
 
   const [actionSuccessNotice, setActionSuccessNotice] = useState<string | null>(null);
 
+  // Effective club scoping: non-admins are strictly pinned to their assigned club
+  const effectiveClubId = isOfficer ? assignedClubId : activeClubId;
+  const isAccessDenied = !canLeaderAccessClub(currentUser, effectiveClubId);
+
   const refreshData = () => {
-    setMembers(ecosystemStore.getMembers(activeClubId));
-    setJoinRequests(ecosystemStore.getJoinRequests(activeClubId));
-    setBudgetRequests(ecosystemStore.getBudgetRequests(activeClubId));
-    setCollabRequests(ecosystemStore.getCollaborationRequests(activeClubId));
+    setMembers(ecosystemStore.getMembers(effectiveClubId));
+    setJoinRequests(ecosystemStore.getJoinRequests(effectiveClubId));
+    setBudgetRequests(ecosystemStore.getBudgetRequests(effectiveClubId));
+    setCollabRequests(ecosystemStore.getCollaborationRequests(effectiveClubId));
+    setTasksCount(ecosystemStore.getClubTasks(effectiveClubId).length);
   };
 
   useEffect(() => {
-    if (currentUser.associatedClubId) {
+    if (isOfficer && assignedClubId) {
+      setActiveClubId(assignedClubId);
+    } else if (currentUser.associatedClubId) {
       setActiveClubId(currentUser.associatedClubId);
     }
-  }, [currentUser.associatedClubId, isOpen]);
+  }, [currentUser.associatedClubId, isOfficer, assignedClubId, isOpen]);
 
   useEffect(() => {
     refreshData();
@@ -96,7 +114,7 @@ export function ClubLeaderWorkspaceModal({
       refreshData();
     });
     return () => unsubscribe();
-  }, [activeClubId]);
+  }, [effectiveClubId]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -110,7 +128,7 @@ export function ClubLeaderWorkspaceModal({
 
   if (!isOpen) return null;
 
-  const currentClub = CLUBS_DATA.find((c) => c.clubId === activeClubId) || CLUBS_DATA[0];
+  const currentClub = CLUBS_DATA.find((c) => c.clubId === effectiveClubId) || CLUBS_DATA[0];
 
   const handleApproveJoin = (id: string, studentName: string) => {
     ecosystemStore.reviewJoinRequest(id, 'Approved', currentUser.name);
@@ -184,30 +202,30 @@ export function ClubLeaderWorkspaceModal({
       }}
       className={
         isPageMode
-          ? 'min-h-screen bg-slate-100 p-2 sm:p-6 flex flex-col'
-          : 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200'
+          ? 'min-h-screen bg-slate-100 p-0 sm:p-4 md:p-6 flex flex-col'
+          : 'fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200'
       }
     >
       <div
         className={
           isPageMode
-            ? 'w-full max-w-6xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden flex flex-col flex-1'
-            : 'relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]'
+            ? 'w-full max-w-6xl mx-auto bg-white rounded-none sm:rounded-2xl shadow-xl border-x-0 sm:border border-slate-200 overflow-hidden flex flex-col flex-1 min-w-0'
+            : 'relative w-full max-w-5xl bg-white rounded-none sm:rounded-2xl shadow-2xl border-x-0 sm:border border-slate-200 overflow-hidden flex flex-col max-h-screen sm:max-h-[92vh] min-w-0'
         }
       >
         {/* Top Header */}
-        <div className="p-6 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex-shrink-0 relative">
+        <div className="p-3.5 sm:p-6 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shrink-0 relative">
           <button
             onClick={onClose}
-            className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 p-1.5 sm:p-2 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer z-10"
             title="Close workspace"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pr-8 sm:pr-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-8 sm:pr-0">
             <div>
-              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+              <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950">
                   Demo Mode
                 </span>
@@ -228,23 +246,24 @@ export function ClubLeaderWorkspaceModal({
                     <Database className="w-3 h-3 text-amber-400" /> Offline / Local Storage
                   </span>
                 )}
-                <span className="text-xs text-slate-400">User: {currentUser.name} ({currentUser.title})</span>
+                <span className="text-[11px] text-slate-400">User: {currentUser.name} ({currentUser.title})</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
-                <span>{currentClub.name}</span>
+              <h2 className="text-lg sm:text-2xl font-bold flex items-center gap-2 truncate">
+                <span className="truncate">{currentClub.name}</span>
               </h2>
             </div>
 
-            {/* Top Navigation & Club Switcher */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Top Navigation & Club Scoping */}
+            <div className="flex flex-wrap items-center gap-2 mt-1 sm:mt-0">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/25 flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/25 flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs shrink-0"
                 title="Return to Student Discovery View"
               >
                 <ArrowLeft className="w-3.5 h-3.5 text-indigo-300" />
-                <span>Back to Student View</span>
+                <span className="hidden xs:inline">Back to Student View</span>
+                <span className="xs:hidden">Student View</span>
               </button>
 
               <button
@@ -253,27 +272,42 @@ export function ClubLeaderWorkspaceModal({
                   ecosystemStore.logout();
                   onClose();
                 }}
-                className="px-2.5 py-1.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
                 title="Sign out of leader session"
               >
                 <LogOut className="w-3 h-3" />
                 <span>Sign Out</span>
               </button>
 
-              <div className="flex items-center gap-1.5 pl-1">
-                <label className="text-xs text-slate-300 font-semibold hidden md:inline">Club:</label>
-                <select
-                  value={activeClubId}
-                  onChange={(e) => setActiveClubId(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-xl bg-white/10 text-white border border-white/20 text-xs font-medium focus:ring-2 focus:ring-indigo-400 focus:outline-none"
-                >
-                  {CLUBS_DATA.map((c) => (
-                    <option key={c.clubId} value={c.clubId} className="text-slate-900 bg-white">
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {/* Scoped Club Assignment & Switcher */}
+              {isAdmin ? (
+                <div className="flex items-center gap-1.5 pl-1">
+                  <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-purple-500/20 text-purple-200 border border-purple-400/30 hidden sm:inline">
+                    Admin Oversight
+                  </span>
+                  <label className="text-xs text-slate-300 font-semibold hidden md:inline">Club:</label>
+                  <select
+                    value={activeClubId}
+                    onChange={(e) => setActiveClubId(e.target.value)}
+                    className="px-2.5 py-1.5 rounded-xl bg-white/10 text-white border border-white/20 text-xs font-medium focus:ring-2 focus:ring-indigo-400 focus:outline-none"
+                    aria-label="Admin switch club workspace"
+                  >
+                    {CLUBS_DATA.map((c) => (
+                      <option key={c.clubId} value={c.clubId} className="text-slate-900 bg-white">
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-950/80 border border-indigo-400/40 text-xs text-indigo-200 font-medium shadow-xs">
+                  <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span className="font-semibold text-white truncate max-w-[170px] sm:max-w-none">
+                    {currentClub.name}
+                  </span>
+                  <span className="text-[10px] text-indigo-300 hidden md:inline">• Assigned Charter (Locked)</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -286,29 +320,41 @@ export function ClubLeaderWorkspaceModal({
           </div>
         )}
 
-        {/* Tab Navigation */}
-        <div className="flex border-b border-slate-200 bg-slate-50 flex-shrink-0 text-xs font-semibold px-6 gap-2 pt-2">
+        {/* Tab Navigation - Horizontal Scrolling without cutoff */}
+        <div className="flex border-b border-slate-200 bg-slate-50 shrink-0 text-xs font-semibold px-2 sm:px-6 gap-1 sm:gap-2 pt-1.5 sm:pt-2 overflow-x-auto no-scrollbar flex-nowrap scroll-smooth">
           <button
-            onClick={() => setActiveTab('roster')}
-            className={`py-3 px-4 border-b-2 transition-all flex items-center gap-2 ${
-              activeTab === 'roster'
-                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs rounded-t-lg'
+            onClick={() => setActiveTab('tasks')}
+            className={`shrink-0 whitespace-nowrap py-2.5 sm:py-3 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 sm:gap-2 rounded-t-lg ${
+              activeTab === 'tasks'
+                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
                 : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Users className="w-4 h-4 text-indigo-600" />
+            <ClipboardList className="w-4 h-4 text-indigo-600 shrink-0" />
+            <span>Deliverables &amp; Tasks ({tasksCount})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('roster')}
+            className={`shrink-0 whitespace-nowrap py-2.5 sm:py-3 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 sm:gap-2 rounded-t-lg ${
+              activeTab === 'roster'
+                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Users className="w-4 h-4 text-indigo-600 shrink-0" />
             <span>Member Directory ({members.length})</span>
           </button>
 
           <button
             onClick={() => setActiveTab('join-requests')}
-            className={`py-3 px-4 border-b-2 transition-all flex items-center gap-2 relative ${
+            className={`shrink-0 whitespace-nowrap py-2.5 sm:py-3 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 sm:gap-2 rounded-t-lg relative ${
               activeTab === 'join-requests'
-                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs rounded-t-lg'
+                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
                 : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Shield className="w-4 h-4 text-indigo-600" />
+            <Shield className="w-4 h-4 text-indigo-600 shrink-0" />
             <span>Review Join Requests</span>
             {pendingJoinCount > 0 && (
               <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">
@@ -319,31 +365,64 @@ export function ClubLeaderWorkspaceModal({
 
           <button
             onClick={() => setActiveTab('budget')}
-            className={`py-3 px-4 border-b-2 transition-all flex items-center gap-2 ${
+            className={`shrink-0 whitespace-nowrap py-2.5 sm:py-3 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 sm:gap-2 rounded-t-lg ${
               activeTab === 'budget'
-                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs rounded-t-lg'
+                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
                 : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
-            <DollarSign className="w-4 h-4 text-emerald-600" />
+            <DollarSign className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>Budget Requests ({budgetRequests.length})</span>
           </button>
 
           <button
             onClick={() => setActiveTab('collaborations')}
-            className={`py-3 px-4 border-b-2 transition-all flex items-center gap-2 ${
+            className={`shrink-0 whitespace-nowrap py-2.5 sm:py-3 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 sm:gap-2 rounded-t-lg ${
               activeTab === 'collaborations'
-                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs rounded-t-lg'
+                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
                 : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Handshake className="w-4 h-4 text-purple-600" />
+            <Handshake className="w-4 h-4 text-purple-600 shrink-0" />
             <span>Cross-Club Collabs ({collabRequests.length})</span>
           </button>
         </div>
 
         {/* Tab Body */}
-        <div className="p-6 overflow-y-auto space-y-6 flex-1">
+        <div className="p-3.5 sm:p-6 overflow-y-auto space-y-6 flex-1 min-w-0">
+          {isAccessDenied ? (
+            <div className="text-center py-12 px-4 bg-red-50/80 rounded-2xl border border-red-200 text-red-900 space-y-3 max-w-lg mx-auto my-8">
+              <div className="w-12 h-12 rounded-full bg-red-100 border border-red-300 flex items-center justify-center mx-auto text-red-600">
+                <ShieldAlert className="w-6 h-6" />
+              </div>
+              <h3 className="text-base font-bold">Cross-Club Access Restricted by RBAC Policy</h3>
+              <p className="text-xs text-red-700 leading-relaxed">
+                As the Club Executive of <strong>{CLUBS_DATA.find((c) => c.clubId === assignedClubId)?.name || 'your assigned club'}</strong>, you do not have permission to view, manage, or edit deliverables and budgets for <strong>{currentClub.name}</strong>.
+              </p>
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveClubId(assignedClubId)}
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-xs"
+                >
+                  Return to {CLUBS_DATA.find((c) => c.clubId === assignedClubId)?.name || 'Your Assigned Club'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* TAB 0: Interactive Draggable Tasks Board */}
+              {activeTab === 'tasks' && (
+                <ClubLeaderTasksBoard
+                  clubId={effectiveClubId}
+                  clubName={currentClub.name}
+                  currentUser={currentUser}
+                  onNotification={(msg) => {
+                    setActionSuccessNotice(msg);
+                    setTimeout(() => setActionSuccessNotice(null), 3000);
+                  }}
+                />
+              )}
           {/* TAB 1: Member Directory */}
           {activeTab === 'roster' && (
             <div className="space-y-4">
@@ -776,6 +855,8 @@ export function ClubLeaderWorkspaceModal({
                 ))}
               </div>
             </div>
+          )}
+          </>
           )}
         </div>
 
