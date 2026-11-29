@@ -272,7 +272,7 @@ export function AdminPortalView({
                 <div>
                   <h3 className="text-base font-bold text-slate-900">In-App Requests &amp; Decision Queue</h3>
                   <p className="text-xs text-slate-500">
-                    Review incoming budget allocation requests and student membership applications without email ping-pong.
+                    Review incoming budget allocation requests and student membership applications.
                   </p>
                 </div>
 

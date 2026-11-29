@@ -468,7 +468,7 @@ export function RoleLoginModal({
                   <div className="text-xs text-slate-700 space-y-1">
                     <h4 className="font-bold text-slate-900 text-sm">Platform Admin &amp; Governance Portal</h4>
                     <p>
-                      Dedicated administrative governance portal for <strong>Parshotam Lal and Anthony Sweeney</strong>. Selecting an administrator redirects directly to the CUNY Login page to enter institutional credentials.
+                      Institutional governance portal for Student Life and Student Association administrators. Selecting an administrator redirects to the official CUNY Login page to enter institutional credentials.
                     </p>
                   </div>
                 </div>
