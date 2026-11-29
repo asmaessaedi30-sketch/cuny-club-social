@@ -78,7 +78,6 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel }: CunyLoginPorta
             <div>
               <div className="font-bold text-white text-sm">{pendingUser.name}</div>
               <div className="text-indigo-300 font-medium">{pendingUser.title}</div>
-              <div className="text-slate-400 font-mono text-[11px] truncate">{pendingUser.email}</div>
             </div>
             <div className="pt-1 border-t border-slate-800/80 text-[11px] text-slate-400">
               Role permissions will be automatically loaded via RBAC upon authentication.

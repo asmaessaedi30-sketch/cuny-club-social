@@ -413,7 +413,6 @@ export function RoleLoginModal({
                               <div className="text-[11px] text-indigo-600 font-semibold truncate">
                                 {persona.title.replace('AI Club ', '')}
                               </div>
-                              <div className="text-[10px] text-slate-500 truncate">{persona.email}</div>
                             </div>
                             <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 flex-shrink-0" />
                           </button>
@@ -447,7 +446,6 @@ export function RoleLoginModal({
                               <div className="text-[11px] text-emerald-700 font-semibold truncate">
                                 {persona.title.replace('MSA ', '')}
                               </div>
-                              <div className="text-[10px] text-slate-500 truncate">{persona.email}</div>
                             </div>
                             <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600 flex-shrink-0" />
                           </button>
@@ -495,7 +493,6 @@ export function RoleLoginModal({
                         <div>
                           <div className="text-sm font-bold text-slate-900 group-hover:text-amber-900">{admin.name}</div>
                           <div className="text-xs text-amber-700 font-medium">{admin.title}</div>
-                          <div className="text-[11px] text-slate-500">{admin.email}</div>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
