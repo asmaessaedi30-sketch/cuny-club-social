@@ -32,7 +32,8 @@ import {
   Plus,
   CalendarCheck,
   CalendarPlus,
-  KeyRound
+  KeyRound,
+  LogOut
 } from 'lucide-react';
 import {
   CLUBS_DATA,
@@ -59,6 +60,7 @@ import { EcosystemUser, ecosystemStore } from '../data/ecosystemStore';
 import { DedicatedCalendarView } from './DedicatedCalendarView';
 import { StudentJoinClubModal } from './StudentJoinClubModal';
 import { ClubLeaderWorkspaceModal } from './ClubLeaderWorkspaceModal';
+import { SsoPendingModal } from './SsoPendingModal';
 
 // Recognizable Brand SVG Icons
 function WhatsAppIcon({ className = 'w-5 h-5' }: { className?: string }) {
@@ -128,6 +130,7 @@ export function StudentDiscoveryApp({
   const [joinTargetClub, setJoinTargetClub] = useState<ClubDiscoveryItem | null>(null);
   const [showLeaderWorkspace, setShowLeaderWorkspace] = useState(false);
   const [pendingRequestsCount, setPendingRequestsCount] = useState(0);
+  const [showSsoPendingModal, setShowSsoPendingModal] = useState(false);
 
   useEffect(() => {
     const updateCount = () => {
@@ -602,20 +605,57 @@ export function StudentDiscoveryApp({
               <span>Find Clubs</span>
             </button>
 
+            {/* PWA Install Button */}
+            {!isInstalled && (
+              <button
+                type="button"
+                onClick={handleInstallClick}
+                className="hidden md:inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] text-xs font-bold shadow-2xs transition-colors cursor-pointer border border-slate-800"
+                title="Install Progressive Web App on Phone or Desktop"
+                aria-label="Install App as PWA"
+              >
+                <Smartphone className="w-3.5 h-3.5 text-[#C4F500]" />
+                <span className="hidden xs:inline">Install App</span>
+                <span className="px-1 py-0.2 rounded text-[9px] font-black uppercase tracking-wider bg-[#C4F500] text-slate-950">PWA</span>
+              </button>
+            )}
+
             {/* Institutional Access & Role Indicator */}
             <div className="flex items-center gap-1.5 pl-1">
               {!currentUser ? (
-                <button
-                  type="button"
-                  onClick={onOpenRoleModal}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer border border-[#003865]"
-                  title="Sign in with official CUNY credentials (login.cuny.edu)"
-                >
-                  <KeyRound className="w-3.5 h-3.5 text-amber-300" />
-                  <span>CUNY Sign In</span>
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={onOpenRoleModal}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C4F500] hover:bg-[#b8e800] text-slate-950 text-xs font-black shadow-xs transition-colors cursor-pointer border border-[#b8e800]"
+                    title="Enter Demo Preview: test role-based UI flows without credentials"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-slate-950 shrink-0" />
+                    <span>Enter Demo Preview</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowSsoPendingModal(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer border border-[#003865]"
+                    title="CUNY Login (Pending IT SSO Registration) - Click for explanation"
+                  >
+                    <KeyRound className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <span className="hidden xs:inline">CUNY Login</span>
+                    <span className="px-1.5 py-0.2 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-400 text-slate-950">
+                      Pending IT SSO
+                    </span>
+                  </button>
+                </div>
               ) : currentUser.roleLayer === 'ADMIN' ? (
                 <div className="flex items-center gap-1.5">
+                  <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-900 text-xs font-bold">
+                    <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+                    <span className="font-extrabold uppercase text-[10px] tracking-wider text-amber-800">Demo Mode</span>
+                    <span className="text-slate-300 hidden md:inline">·</span>
+                    <span className="text-slate-800 font-semibold truncate max-w-[120px] hidden md:inline">{currentUser.name}</span>
+                  </div>
+
                   <button
                     type="button"
                     onClick={onOpenAdminPortal}
@@ -630,21 +670,38 @@ export function StudentDiscoveryApp({
                       </span>
                     )}
                   </button>
-                  <span className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                    <Shield className="w-3 h-3 text-amber-600" />
-                    <span>Level 3 Admin</span>
-                  </span>
+
                   <button
                     type="button"
                     onClick={onOpenRoleModal}
-                    className="hidden xl:inline-block text-[11px] font-bold text-slate-600 hover:text-slate-900 px-1 py-1"
-                    title="Switch role"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 hover:text-slate-950 px-2 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition-colors cursor-pointer"
+                    title="Switch demo role"
                   >
-                    {currentUser.name}
+                    <span>Switch Role</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      ecosystemStore.logout();
+                      window.location.hash = '';
+                    }}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                    title="Exit demo session"
+                    aria-label="Exit demo session"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
                   </button>
                 </div>
               ) : (
                 <div className="flex items-center gap-1.5">
+                  <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-900 text-xs font-bold">
+                    <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+                    <span className="font-extrabold uppercase text-[10px] tracking-wider text-amber-800">Demo Mode</span>
+                    <span className="text-slate-300 hidden md:inline">·</span>
+                    <span className="text-slate-800 font-semibold truncate max-w-[120px] hidden md:inline">{currentUser.name}</span>
+                  </div>
+
                   <button
                     type="button"
                     onClick={onOpenLeaderPortal || (() => setShowLeaderWorkspace(true))}
@@ -657,20 +714,27 @@ export function StudentDiscoveryApp({
                       <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
                     )}
                   </button>
-                  {currentUser.roleLayer === 'LEADER' && (
-                    <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-900 border border-indigo-200">
-                      <Shield className="w-3 h-3 text-indigo-600" />
-                      <span>Level 2 Leader</span>
-                    </span>
-                  )}
+
                   <button
                     type="button"
                     onClick={onOpenRoleModal}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-slate-950 px-2 py-1 rounded-md hover:bg-slate-100 transition-colors cursor-pointer"
-                    title="Switch role or return to public student mode"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 hover:text-slate-950 px-2 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition-colors cursor-pointer"
+                    title="Switch demo role"
                   >
-                    <span className="truncate max-w-[120px]">{currentUser.name}</span>
-                    <span className="text-[10px] text-indigo-600 font-semibold hidden sm:inline">(Switch Role)</span>
+                    <span>Switch Role</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      ecosystemStore.logout();
+                      window.location.hash = '';
+                    }}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                    title="Exit demo session"
+                    aria-label="Exit demo session"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
                   </button>
                 </div>
               )}
@@ -2695,8 +2759,8 @@ export function StudentDiscoveryApp({
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Current Session</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-800">
-                    {currentUser?.roleLayer === 'ADMIN' ? 'Platform Admin' : currentUser?.roleLayer === 'LEADER' ? 'Club Leader' : 'Public Visitor'}
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                    {currentUser ? `Demo Mode (${currentUser.rbacRoleTitle || currentUser.roleLayer})` : 'Public Visitor'}
                   </span>
                 </div>
                 <div className="text-xs font-bold text-slate-900">
@@ -2734,10 +2798,35 @@ export function StudentDiscoveryApp({
                     setMobileMenuOpen(false);
                     onOpenRoleModal?.();
                   }}
-                  className="w-full py-1.5 px-3 border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg text-center"
+                  className="w-full py-2 px-3 bg-[#C4F500] hover:bg-[#b8e800] text-slate-950 font-black text-xs rounded-lg flex items-center justify-center gap-1.5 shadow-2xs"
                 >
-                  {currentUser ? 'Switch Role' : 'Sign In with CUNY SPS Identity'}
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{currentUser ? 'Switch Demo Role' : 'Enter Demo Preview'}</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setShowSsoPendingModal(true);
+                  }}
+                  className="w-full py-1.5 px-3 border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg text-center flex items-center justify-center gap-1.5"
+                >
+                  <KeyRound className="w-3 h-3 text-slate-500" />
+                  <span>CUNY Login (Pending IT SSO)</span>
+                </button>
+                {currentUser && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      ecosystemStore.logout();
+                      window.location.hash = '';
+                    }}
+                    className="w-full py-1 px-3 text-red-600 hover:bg-red-50 text-[11px] font-semibold rounded-lg text-center"
+                  >
+                    Exit Demo Mode
+                  </button>
+                )}
               </div>
 
               {/* Sections Group */}
@@ -2913,7 +3002,7 @@ export function StudentDiscoveryApp({
                     </div>
                     <div>
                       <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                        <span>{isInstalled ? 'App Installed (PWA)' : 'Install Club Hub App'}</span>
+                        <span>{isInstalled ? 'App Installed (PWA)' : 'Install App (Club Hub)'}</span>
                         <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase tracking-wider bg-[#C4F500] text-slate-950">PWA</span>
                       </div>
                       <div className="text-[10px] text-slate-400 font-normal">
@@ -3233,6 +3322,16 @@ export function StudentDiscoveryApp({
           onAddEventClick={() => setShowAddEventModal(true)}
         />
       )}
+
+      {/* CUNY Login SSO Pending IT Registration Modal */}
+      <SsoPendingModal
+        isOpen={showSsoPendingModal}
+        onClose={() => setShowSsoPendingModal(false)}
+        onSelectRole={(user) => {
+          ecosystemStore.setCurrentUser(user);
+        }}
+        onOpenRoleSwitcher={onOpenRoleModal}
+      />
     </div>
   );
 }

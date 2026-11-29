@@ -9,6 +9,8 @@ import { AdminPortalView } from './components/AdminPortalView';
 import { ClubLeaderWorkspaceModal } from './components/ClubLeaderWorkspaceModal';
 import { RoleLoginModal } from './components/RoleLoginModal';
 import { CunyLoginPortalView } from './components/CunyLoginPortalView';
+import { PilotBanner } from './components/PilotBanner';
+import { SsoPendingModal } from './components/SsoPendingModal';
 import { ecosystemStore, EcosystemUser } from './data/ecosystemStore';
 import {
   enrichUserWithRbac,
@@ -25,6 +27,7 @@ export default function App() {
   const [appMode, setAppMode] = useState<'student-discovery' | 'admin-portal' | 'leader-portal' | 'cuny-login'>('student-discovery');
   const [cunyLoginEmail, setCunyLoginEmail] = useState('');
   const [showRoleModal, setShowRoleModal] = useState(false);
+  const [showSsoPendingModal, setShowSsoPendingModal] = useState(false);
   const [rbacNotice, setRbacNotice] = useState<{
     message: string;
     type: 'success' | 'warning';
@@ -223,6 +226,7 @@ export default function App() {
   if (appMode === 'cuny-login') {
     return (
       <>
+        <PilotBanner onLearnMore={() => setShowSsoPendingModal(true)} />
         {renderRbacBanner()}
         <CunyLoginPortalView
           initialEmail={cunyLoginEmail}
@@ -243,6 +247,19 @@ export default function App() {
             setAppMode('student-discovery');
           }}
         />
+        <SsoPendingModal
+          isOpen={showSsoPendingModal}
+          onClose={() => setShowSsoPendingModal(false)}
+          onSelectRole={(u) => {
+            const enriched = enrichUserWithRbac(u);
+            ecosystemStore.setCurrentUser(enriched);
+            setCurrentUser(enriched);
+            const designated = resolveDesignatedDashboard(enriched);
+            window.location.hash = designated.hash;
+            setAppMode(designated.targetRoute);
+          }}
+          onOpenRoleSwitcher={() => setShowRoleModal(true)}
+        />
       </>
     );
   }
@@ -251,6 +268,7 @@ export default function App() {
   if (appMode === 'admin-portal' && currentUser?.roleLayer === 'ADMIN') {
     return (
       <>
+        <PilotBanner onLearnMore={() => setShowSsoPendingModal(true)} />
         {renderRbacBanner()}
         <AdminPortalView
           currentAdmin={currentUser}
@@ -277,6 +295,19 @@ export default function App() {
           }}
           onRequestCunyLogin={handleRedirectToCunyLogin}
         />
+        <SsoPendingModal
+          isOpen={showSsoPendingModal}
+          onClose={() => setShowSsoPendingModal(false)}
+          onSelectRole={(u) => {
+            const enriched = enrichUserWithRbac(u);
+            ecosystemStore.setCurrentUser(enriched);
+            setCurrentUser(enriched);
+            const designated = resolveDesignatedDashboard(enriched);
+            window.location.hash = designated.hash;
+            setAppMode(designated.targetRoute);
+          }}
+          onOpenRoleSwitcher={() => setShowRoleModal(true)}
+        />
       </>
     );
   }
@@ -285,6 +316,7 @@ export default function App() {
   if (appMode === 'leader-portal' && (currentUser?.roleLayer === 'LEADER' || currentUser?.roleLayer === 'ADMIN')) {
     return (
       <>
+        <PilotBanner onLearnMore={() => setShowSsoPendingModal(true)} />
         {renderRbacBanner()}
         <ClubLeaderWorkspaceModal
           isOpen={true}
@@ -316,6 +348,19 @@ export default function App() {
           }}
           onRequestCunyLogin={handleRedirectToCunyLogin}
         />
+        <SsoPendingModal
+          isOpen={showSsoPendingModal}
+          onClose={() => setShowSsoPendingModal(false)}
+          onSelectRole={(u) => {
+            const enriched = enrichUserWithRbac(u);
+            ecosystemStore.setCurrentUser(enriched);
+            setCurrentUser(enriched);
+            const designated = resolveDesignatedDashboard(enriched);
+            window.location.hash = designated.hash;
+            setAppMode(designated.targetRoute);
+          }}
+          onOpenRoleSwitcher={() => setShowRoleModal(true)}
+        />
       </>
     );
   }
@@ -323,6 +368,7 @@ export default function App() {
   // Student Discovery App Mode (Public Student Catalog & Community Directory)
   return (
     <>
+      <PilotBanner onLearnMore={() => setShowSsoPendingModal(true)} />
       {renderRbacBanner()}
       <StudentDiscoveryApp
         currentUser={currentUser}
@@ -351,6 +397,19 @@ export default function App() {
           }
         }}
         onRequestCunyLogin={handleRedirectToCunyLogin}
+      />
+      <SsoPendingModal
+        isOpen={showSsoPendingModal}
+        onClose={() => setShowSsoPendingModal(false)}
+        onSelectRole={(u) => {
+          const enriched = enrichUserWithRbac(u);
+          ecosystemStore.setCurrentUser(enriched);
+          setCurrentUser(enriched);
+          const designated = resolveDesignatedDashboard(enriched);
+          window.location.hash = designated.hash;
+          setAppMode(designated.targetRoute);
+        }}
+        onOpenRoleSwitcher={() => setShowRoleModal(true)}
       />
     </>
   );

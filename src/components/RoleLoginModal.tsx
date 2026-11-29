@@ -14,8 +14,9 @@ import {
   LogOut,
   Mail,
   Award,
-  ExternalLink,
-  Laptop
+  AlertTriangle,
+  Info,
+  Clock
 } from 'lucide-react';
 import {
   ecosystemStore,
@@ -24,9 +25,9 @@ import {
   UserRoleLayer,
   findPersonasByEmail,
   isCunyEmailAddress,
-  CUNY_SSO_LOGIN_URL
 } from '../data/ecosystemStore';
 import { enrichUserWithRbac } from '../utils/rbac';
+import { DEMO_ROLES, activateDemoRole, SSO_EXPLANATION, CUNY_SSO_CONFIG } from '../lib/cunyAuth';
 
 interface RoleLoginModalProps {
   isOpen: boolean;
@@ -43,10 +44,10 @@ export function RoleLoginModal({
   onSelectUser,
   onRequestCunyLogin,
 }: RoleLoginModalProps) {
-  const [selectedTab, setSelectedTab] = useState<'leader' | 'admin'>('leader');
+  const [selectedTab, setSelectedTab] = useState<'demo-switcher' | 'leader' | 'admin'>('demo-switcher');
   const [cunyEmail, setCunyEmail] = useState('');
   const [errorNotice, setErrorNotice] = useState('');
-  const [launchedExternalUser, setLaunchedExternalUser] = useState<EcosystemUser | null>(null);
+  const [ssoInfoNotice, setSsoInfoNotice] = useState<string | null>(null);
 
   // Live detection of matching personas for current email input
   const matchingPersonas = findPersonasByEmail(cunyEmail);
@@ -68,7 +69,7 @@ export function RoleLoginModal({
   useEffect(() => {
     if (isOpen) {
       setErrorNotice('');
-      setLaunchedExternalUser(null);
+      setSsoInfoNotice(null);
     }
   }, [isOpen]);
 
@@ -80,11 +81,16 @@ export function RoleLoginModal({
     onClose();
   };
 
+  const handleSelectDemoRole = (role: 'MEMBER' | 'LEADER' | 'ADMIN', userOverride?: EcosystemUser) => {
+    const enriched = activateDemoRole(role, userOverride);
+    onSelectUser(enriched);
+    onClose();
+  };
+
   /**
-   * Dispatches genuine redirection to CUNY Login page (https://managelogin.cuny.edu).
-   * Opens official CUNY SSO in a new tab so the student is never stranded on CUNY's self-service menu.
+   * Explains pending CUNY SSO status without broken external redirection.
    */
-  const handleProceedToCunyLogin = (emailToUse: string = cunyEmail, redirectCurrentTab: boolean = false) => {
+  const handleSimulateCunyLogin = (emailToUse: string = cunyEmail) => {
     setErrorNotice('');
     const trimmed = emailToUse.trim();
 
@@ -110,30 +116,18 @@ export function RoleLoginModal({
     };
 
     const enriched = enrichUserWithRbac(targetUser);
-
-    try {
-      localStorage.setItem('cuny_sso_pending_user', JSON.stringify(enriched));
-    } catch (e) {
-      console.error('Failed to store pending SSO user', e);
-    }
-
-    if (redirectCurrentTab) {
-      window.location.href = CUNY_SSO_LOGIN_URL;
-    } else {
-      // Open in a new tab so the student is never stranded on CUNY's self-service menu
-      window.open(CUNY_SSO_LOGIN_URL, '_blank', 'noopener,noreferrer');
-      setLaunchedExternalUser(enriched);
-    }
+    onSelectUser(enriched);
+    onClose();
   };
 
   const adminPersonas = DEFAULT_PERSONAS.filter((p) => p.roleLayer === 'ADMIN');
   const leaderPersonas = DEFAULT_PERSONAS.filter((p) => p.roleLayer === 'LEADER');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200 font-sans">
+      <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="p-5 sm:p-6 bg-gradient-to-r from-slate-900 via-[#004B87] to-slate-950 text-white relative flex-shrink-0">
+        <div className="p-5 sm:p-6 bg-gradient-to-r from-slate-950 via-[#004B87] to-slate-900 text-white relative flex-shrink-0">
           <button
             onClick={onClose}
             className="absolute top-4 right-4 p-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
@@ -143,18 +137,18 @@ export function RoleLoginModal({
           </button>
 
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 shadow-inner">
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 shadow-inner">
               <Shield className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg sm:text-xl font-bold tracking-tight">CUNY Single Sign-On (SSO)</h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-300/30">
-                  login.cuny.edu
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base sm:text-lg font-bold tracking-tight">Institutional Access &amp; Demo Role Switcher</h2>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950">
+                  Pilot Build
                 </span>
               </div>
               <p className="text-xs text-slate-200">
-                Official institutional login required for Club Leaders, Executives &amp; Admins
+                Official CUNY Login SSO pending IT domain registration · Test role-based views below
               </p>
             </div>
           </div>
@@ -165,8 +159,8 @@ export function RoleLoginModal({
               <div className="flex items-center gap-2 truncate pr-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                 <span className="truncate">
-                  Signed In: <strong className="text-white">{currentUser.name}</strong> •{' '}
-                  <span className="text-amber-200">{currentUser.title}</span>
+                  Active Demo Session: <strong className="text-white">{currentUser.name}</strong> •{' '}
+                  <span className="text-amber-200 font-semibold">{currentUser.rbacRoleTitle || currentUser.title}</span>
                   {currentUser.associatedClubName && ` (${currentUser.associatedClubName})`}
                 </span>
               </div>
@@ -178,121 +172,184 @@ export function RoleLoginModal({
                 className="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 font-medium transition-colors flex items-center gap-1 shrink-0 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                Sign Out
+                Exit Demo
               </button>
             </div>
           ) : (
             <div className="mt-2 text-xs text-slate-200 flex items-center gap-1.5 font-medium">
               <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-              Public catalog active. Select a role below to access your executive workspace:
+              Public catalog active. Select a demo role below to explore student, executive, and admin features:
             </div>
           )}
         </div>
 
-        {/* Executive Role Selection Tabs */}
+        {/* Role Selection Tabs */}
         <div className="flex border-b border-slate-200 bg-slate-50 flex-shrink-0 text-xs font-semibold">
           <button
+            onClick={() => setSelectedTab('demo-switcher')}
+            className={`flex-1 py-3 px-2 sm:px-3 text-center border-b-2 transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              selectedTab === 'demo-switcher'
+                ? 'border-[#004B87] text-[#004B87] bg-white shadow-xs font-bold'
+                : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+          >
+            <Sparkles className="w-4 h-4 text-amber-500" />
+            <span>Enter Demo Preview</span>
+          </button>
+
+          <button
             onClick={() => setSelectedTab('leader')}
-            className={`flex-1 py-3.5 px-3 text-center border-b-2 transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            className={`flex-1 py-3 px-2 sm:px-3 text-center border-b-2 transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               selectedTab === 'leader'
-                ? 'border-indigo-600 text-indigo-700 bg-white shadow-sm font-bold'
+                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
             <Users className="w-4 h-4 text-indigo-600" />
-            <span>Club Leader / Executive</span>
+            <span>Club Leaders</span>
           </button>
 
           <button
             onClick={() => setSelectedTab('admin')}
-            className={`flex-1 py-3.5 px-3 text-center border-b-2 transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            className={`flex-1 py-3 px-2 sm:px-3 text-center border-b-2 transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               selectedTab === 'admin'
-                ? 'border-amber-600 text-amber-700 bg-white shadow-sm font-bold'
+                ? 'border-amber-600 text-amber-700 bg-white shadow-xs font-bold'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
             <Shield className="w-4 h-4 text-amber-600" />
-            <span>Platform Admin</span>
+            <span>Reviewer / Admin</span>
           </button>
         </div>
 
         {/* Tab Contents */}
         <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
-          {/* Prominent Return Banner when external CUNY SSO window is opened */}
-          {launchedExternalUser && (
-            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border-2 border-emerald-400 text-emerald-950 space-y-3 shadow-md animate-in fade-in">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 font-extrabold text-emerald-900 text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                  <span>Official CUNY Sign-On (managelogin.cuny.edu) Opened</span>
+          {/* TAB 1: Enter Demo Preview (Role Switcher) */}
+          {selectedTab === 'demo-switcher' && (
+            <div className="space-y-4">
+              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div className="leading-relaxed">
+                  <strong>Pilot Testing Mode:</strong> Real CUNY Login redirection is disabled until domain registration by CUNY IT. Select any role below to test the designated workspace and dynamic RBAC permissions safely.
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-200/60 text-emerald-900 border border-emerald-300">
-                  Ready
-                </span>
               </div>
 
-              <div className="text-xs text-slate-700 space-y-2">
-                <p>
-                  Authenticating as <strong className="text-slate-900">{launchedExternalUser.name}</strong> •{' '}
-                  <span className="text-emerald-800 font-semibold">{launchedExternalUser.title}</span>
-                  {launchedExternalUser.associatedClubName && ` (${launchedExternalUser.associatedClubName})`}.
-                </p>
-                <div className="flex flex-wrap items-center gap-1.5 py-1">
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-900 border border-indigo-200">
-                    RBAC Clearance: Level {launchedExternalUser.clearanceLevel || (launchedExternalUser.roleLayer === 'ADMIN' ? 3 : 2)}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                    {launchedExternalUser.roleLayer === 'ADMIN' ? 'Level 3 Governance Authority' : 'Level 2 Club Executive'}
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-600">
-                  CUNY Login is open in a separate window. Once you've logged in with your CUNYfirst account, click below to return to the Social Hub and dynamically enter your designated workspace:
-                </p>
+              <div className="grid grid-cols-1 gap-3">
+                {DEMO_ROLES.map((demo) => {
+                  const isCurrent = currentUser?.roleLayer === demo.role;
+                  return (
+                    <div
+                      key={demo.role}
+                      className={`p-4 rounded-2xl border-2 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
+                        isCurrent
+                          ? 'border-emerald-500 bg-emerald-50/50 shadow-sm'
+                          : 'border-slate-200 hover:border-indigo-400 bg-white hover:bg-indigo-50/30 shadow-xs'
+                      }`}
+                    >
+                      <div className="space-y-1.5 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                              demo.role === 'ADMIN'
+                                ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                                : demo.role === 'LEADER'
+                                ? 'bg-indigo-100 text-indigo-900 border border-indigo-300'
+                                : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                            }`}
+                          >
+                            Level {demo.clearanceLevel} Clearance
+                          </span>
+                          <span className="text-xs font-bold text-slate-500">
+                            Persona: {demo.persona.name}
+                          </span>
+                        </div>
+
+                        <div className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                          <span>{demo.label}</span>
+                          {isCurrent && (
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white">
+                              Active Role
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="text-xs text-slate-600 leading-normal">
+                          {demo.description}
+                        </p>
+
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {demo.featuresUnlocked.map((f, i) => (
+                            <span
+                              key={i}
+                              className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium"
+                            >
+                              ✓ {f}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="self-stretch sm:self-center shrink-0 pt-2 sm:pt-0">
+                        <button
+                          type="button"
+                          onClick={() => handleSelectDemoRole(demo.role, demo.persona)}
+                          className={`w-full sm:w-auto px-4 py-2.5 rounded-xl font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                            isCurrent
+                              ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                              : demo.role === 'ADMIN'
+                              ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                              : 'bg-indigo-600 hover:bg-indigo-500 text-white'
+                          }`}
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>{isCurrent ? 'Re-enter Workspace' : `Test as ${demo.label}`}</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  const enriched = enrichUserWithRbac(launchedExternalUser);
-                  ecosystemStore.setCurrentUser(enriched);
-                  onSelectUser(enriched);
-                  onClose();
-                }}
-                className="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.01]"
-              >
-                <CheckCircle2 className="w-4 h-4 text-white" />
-                <span>
-                  Return to Social Hub &amp; Launch{' '}
-                  {launchedExternalUser.roleLayer === 'ADMIN'
-                    ? 'Admin Portal'
-                    : `Leader Workspace (${launchedExternalUser.associatedClubName || 'Executive'})`}
-                </span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+              {/* Public Guest Option */}
+              <div className="p-3 bg-slate-100 rounded-xl flex items-center justify-between text-xs text-slate-700">
+                <span className="font-medium">Want to browse as an unauthenticated prospective student?</span>
+                <button
+                  type="button"
+                  onClick={handleGuestContinue}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold transition-colors cursor-pointer"
+                >
+                  Browse as Public Visitor
+                </button>
+              </div>
             </div>
           )}
 
-          {/* TAB 1: Club Leader / Executive */}
+          {/* TAB 2: Club Leader / Executive */}
           {selectedTab === 'leader' && (
             <div className="space-y-5">
-              {/* CUNY Email Direct SSO Section */}
+              {/* CUNY Login (Pending IT Registration) Notice */}
               <div className="p-4 rounded-xl bg-gradient-to-br from-indigo-50/80 via-sky-50/50 to-white border-2 border-indigo-200/80 shadow-xs space-y-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs">
-                    <Mail className="w-4 h-4" />
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs">
+                      <Mail className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-slate-900 text-sm">CUNY Login (Pending IT SSO Registration)</h4>
+                      <p className="text-[11px] text-slate-600">
+                        Type an officer email to simulate institutional login and enter the executive workspace.
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="font-bold text-slate-900 text-sm">CUNY Single Sign-On (login.cuny.edu)</h4>
-                    <p className="text-[11px] text-slate-600">
-                      Provide your CUNY email to be redirected to the official CUNY Login page. Access is granted after CUNY authentication.
-                    </p>
-                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                    No External Redirect
+                  </span>
                 </div>
 
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    handleProceedToCunyLogin(cunyEmail);
+                    handleSimulateCunyLogin(cunyEmail);
                   }}
                   className="space-y-3 pt-1"
                 >
@@ -318,21 +375,18 @@ export function RoleLoginModal({
                     </div>
                   </div>
 
-                  {/* Error notice */}
                   {errorNotice && (
                     <div className="p-2.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-semibold">
                       {errorNotice}
                     </div>
                   )}
 
-                  {/* Matching Officer Recognition Pill (Visual Preview Only - Access Not Yet Granted) */}
                   {isRecognizedEmail && (
-                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 space-y-2 animate-in fade-in duration-200">
+                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 space-y-1.5 animate-in fade-in duration-200">
                       <div className="flex items-center gap-2 font-bold text-emerald-800">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                         <span>Matching Executive Board Profile Detected:</span>
                       </div>
-
                       <div className="pl-6 text-xs">
                         <span className="font-bold text-slate-900">{matchingPersonas[0].name}</span> —{' '}
                         <span className="text-indigo-800 font-semibold">{matchingPersonas[0].title}</span>{' '}
@@ -340,50 +394,28 @@ export function RoleLoginModal({
                           <span className="text-slate-600">({matchingPersonas[0].associatedClubName})</span>
                         )}
                       </div>
-
-                      <div className="pl-6 text-[11px] text-slate-600 font-medium">
-                        Clicking the button below will redirect you to the <strong>CUNY Login page (login.cuny.edu)</strong> to enter your password and activate your executive session.
-                      </div>
                     </div>
                   )}
 
-                  {/* Generic CUNY student detected */}
-                  {!isRecognizedEmail && isRecognizedCunyDomain && (
-                    <div className="p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-xs text-sky-900 flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-sky-600 shrink-0" />
-                      <span>Valid CUNY SPS Student Address. Redirecting to CUNY Login will allow verified Member sign-in.</span>
-                    </div>
-                  )}
-
-                  {/* Redirect Action Buttons */}
                   <div className="flex flex-col sm:flex-row gap-2 pt-1">
                     <button
                       type="submit"
-                      className="flex-1 py-3 px-4 rounded-xl bg-[#004B87] hover:bg-[#003865] text-white font-bold text-xs sm:text-sm shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                      className="flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <ExternalLink className="w-4 h-4 text-amber-300" />
-                      <span>Redirect to CUNY Sign-On (managelogin.cuny.edu)</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleProceedToCunyLogin(cunyEmail, true)}
-                      className="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                      title="Open in a new tab if you prefer"
-                    >
-                      <span>Open in New Tab</span>
+                      <Sparkles className="w-4 h-4 text-amber-300" />
+                      <span>Launch in Demo Mode as {isRecognizedEmail ? matchingPersonas[0].name : 'Student Member'}</span>
                     </button>
                   </div>
                 </form>
               </div>
 
-              {/* Verified Executive Officers List */}
+              {/* Verified Executive Officers List for Quick 1-Click Testing */}
               <div className="space-y-3 pt-1">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
-                    Verified Executive Officers (Redirects to CUNY Login):
+                    Verified Executive Officers (1-Click Demo Testing):
                   </span>
-                  <span className="text-[10px] text-slate-500">Redirects to login.cuny.edu</span>
+                  <span className="text-[10px] text-slate-500">Instant Demo Clearance</span>
                 </div>
 
                 <div className="space-y-3">
@@ -403,8 +435,8 @@ export function RoleLoginModal({
                         .map((persona) => (
                           <button
                             key={persona.userId}
-                            onClick={() => handleProceedToCunyLogin(persona.email)}
-                            className="text-left p-2.5 rounded-xl border border-indigo-100 hover:border-indigo-400 bg-white hover:bg-indigo-50/50 transition-all flex items-center justify-between group shadow-xs cursor-pointer"
+                            onClick={() => handleSelectDemoRole('LEADER', persona)}
+                            className="text-left p-2.5 rounded-xl border border-indigo-100 hover:border-indigo-400 bg-white hover:bg-indigo-50/50 transition-all flex items-center justify-between group shadow-2xs cursor-pointer"
                           >
                             <div className="min-w-0 pr-1">
                               <div className="text-xs font-bold text-slate-900 group-hover:text-indigo-900 truncate">
@@ -436,8 +468,8 @@ export function RoleLoginModal({
                         .map((persona) => (
                           <button
                             key={persona.userId}
-                            onClick={() => handleProceedToCunyLogin(persona.email)}
-                            className="text-left p-2.5 rounded-xl border border-emerald-100 hover:border-emerald-400 bg-white hover:bg-emerald-50/50 transition-all flex items-center justify-between group shadow-xs cursor-pointer"
+                            onClick={() => handleSelectDemoRole('LEADER', persona)}
+                            className="text-left p-2.5 rounded-xl border border-emerald-100 hover:border-emerald-400 bg-white hover:bg-emerald-50/50 transition-all flex items-center justify-between group shadow-2xs cursor-pointer"
                           >
                             <div className="min-w-0 pr-1">
                               <div className="text-xs font-bold text-slate-900 group-hover:text-emerald-900 truncate">
@@ -457,18 +489,18 @@ export function RoleLoginModal({
             </div>
           )}
 
-          {/* TAB 2: Platform Admins */}
+          {/* TAB 3: Platform Admins */}
           {selectedTab === 'admin' && (
             <div className="space-y-4">
               <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80">
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5 font-bold shadow-xs">
+                  <div className="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5 font-bold shadow-2xs">
                     <Shield className="w-4 h-4 text-white" />
                   </div>
                   <div className="text-xs text-slate-700 space-y-1">
-                    <h4 className="font-bold text-slate-900 text-sm">Platform Admin &amp; Governance Portal</h4>
+                    <h4 className="font-bold text-slate-900 text-sm">Reviewer / Admin Governance Portal</h4>
                     <p>
-                      Institutional governance portal for Student Life and Student Association administrators. Selecting an administrator redirects to the official CUNY Login page to enter institutional credentials.
+                      Institutional governance portal for Student Life and Student Association administrators. Click any administrator below to launch the Level 3 Admin Portal in Demo Mode without requiring real credentials.
                     </p>
                   </div>
                 </div>
@@ -476,15 +508,15 @@ export function RoleLoginModal({
 
               <div className="space-y-2">
                 <span className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
-                  Select Administrative Officer (Redirects to CUNY Login):
+                  Select Administrative Officer (1-Click Demo Launch):
                 </span>
 
                 <div className="grid grid-cols-1 gap-2.5">
                   {adminPersonas.map((admin) => (
                     <button
                       key={admin.userId}
-                      onClick={() => handleProceedToCunyLogin(admin.email)}
-                      className="text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-amber-500 bg-white hover:bg-amber-50/60 transition-all flex items-center justify-between group shadow-sm cursor-pointer"
+                      onClick={() => handleSelectDemoRole('ADMIN', admin)}
+                      className="text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-amber-500 bg-white hover:bg-amber-50/60 transition-all flex items-center justify-between group shadow-xs cursor-pointer"
                     >
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 font-bold flex items-center justify-center text-sm border border-amber-300/50">
@@ -497,7 +529,7 @@ export function RoleLoginModal({
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] uppercase font-bold tracking-wider py-1 px-2.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
-                          CUNY SSO
+                          Launch Admin
                         </span>
                         <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-amber-600 transition-transform group-hover:translate-x-1" />
                       </div>
@@ -508,7 +540,7 @@ export function RoleLoginModal({
 
               <div className="p-3 bg-slate-100 rounded-xl text-[11px] text-slate-600 flex items-center gap-2">
                 <Lock className="w-4 h-4 text-slate-500 flex-shrink-0" />
-                <span>Requires authenticated CUNY credentials via Microsoft Entra ID.</span>
+                <span>Production OIDC SSO will be enabled once CUNY Central IT issues enterprise credentials.</span>
               </div>
             </div>
           )}
@@ -516,7 +548,7 @@ export function RoleLoginModal({
 
         {/* Footer */}
         <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 flex-shrink-0">
-          <span>CUNY SPS Office of Student Life • Institutional Single Sign-On</span>
+          <span>CUNY SPS Office of Student Life • Pilot Demonstration</span>
           <button
             onClick={onClose}
             className="px-4 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-200 text-slate-700 font-medium transition-colors cursor-pointer"
