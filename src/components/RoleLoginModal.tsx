@@ -43,7 +43,7 @@ export function RoleLoginModal({
   onSelectUser,
   onRequestCunyLogin,
 }: RoleLoginModalProps) {
-  const [selectedTab, setSelectedTab] = useState<'layer2' | 'layer3' | 'layer1'>('layer2');
+  const [selectedTab, setSelectedTab] = useState<'leader' | 'admin'>('leader');
   const [cunyEmail, setCunyEmail] = useState('');
   const [errorNotice, setErrorNotice] = useState('');
   const [launchedExternalUser, setLaunchedExternalUser] = useState<EcosystemUser | null>(null);
@@ -182,49 +182,37 @@ export function RoleLoginModal({
               </button>
             </div>
           ) : (
-            <div className="mt-2 text-xs text-amber-200/90 flex items-center gap-1.5 font-medium">
-              <span className="w-2 h-2 rounded-full bg-amber-400"></span>
-              Currently browsing in Layer 1: Public Visitor / Student Mode (No Login)
+            <div className="mt-2 text-xs text-slate-200 flex items-center gap-1.5 font-medium">
+              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+              Public catalog active. Select a role below to access your executive workspace:
             </div>
           )}
         </div>
 
-        {/* Layer Selection Tabs */}
+        {/* Executive Role Selection Tabs */}
         <div className="flex border-b border-slate-200 bg-slate-50 flex-shrink-0 text-xs font-semibold">
           <button
-            onClick={() => setSelectedTab('layer2')}
-            className={`flex-1 py-3 px-3 text-center border-b-2 transition-all flex items-center justify-center gap-2 cursor-pointer ${
-              selectedTab === 'layer2'
-                ? 'border-indigo-600 text-indigo-700 bg-white shadow-sm'
+            onClick={() => setSelectedTab('leader')}
+            className={`flex-1 py-3.5 px-3 text-center border-b-2 transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              selectedTab === 'leader'
+                ? 'border-indigo-600 text-indigo-700 bg-white shadow-sm font-bold'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
             <Users className="w-4 h-4 text-indigo-600" />
-            <span>Layer 2: Club Leader / Executive</span>
+            <span>Club Leader / Executive</span>
           </button>
 
           <button
-            onClick={() => setSelectedTab('layer3')}
-            className={`flex-1 py-3 px-3 text-center border-b-2 transition-all flex items-center justify-center gap-2 cursor-pointer ${
-              selectedTab === 'layer3'
-                ? 'border-amber-600 text-amber-700 bg-white shadow-sm'
+            onClick={() => setSelectedTab('admin')}
+            className={`flex-1 py-3.5 px-3 text-center border-b-2 transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              selectedTab === 'admin'
+                ? 'border-amber-600 text-amber-700 bg-white shadow-sm font-bold'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
             <Shield className="w-4 h-4 text-amber-600" />
-            <span>Layer 3: Platform Admin</span>
-          </button>
-
-          <button
-            onClick={() => setSelectedTab('layer1')}
-            className={`flex-1 py-3 px-3 text-center border-b-2 transition-all flex items-center justify-center gap-2 cursor-pointer ${
-              selectedTab === 'layer1'
-                ? 'border-blue-600 text-blue-700 bg-white shadow-sm'
-                : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
-          >
-            <GraduationCap className="w-4 h-4 text-blue-600" />
-            <span>Layer 1: Public / Visitor</span>
+            <span>Platform Admin</span>
           </button>
         </div>
 
@@ -284,8 +272,8 @@ export function RoleLoginModal({
             </div>
           )}
 
-          {/* TAB 2: Club Leader / Executive */}
-          {selectedTab === 'layer2' && (
+          {/* TAB 1: Club Leader / Executive */}
+          {selectedTab === 'leader' && (
             <div className="space-y-5">
               {/* CUNY Email Direct SSO Section */}
               <div className="p-4 rounded-xl bg-gradient-to-br from-indigo-50/80 via-sky-50/50 to-white border-2 border-indigo-200/80 shadow-xs space-y-3">
@@ -471,18 +459,18 @@ export function RoleLoginModal({
             </div>
           )}
 
-          {/* TAB 3: Student Association & Platform Admins */}
-          {selectedTab === 'layer3' && (
+          {/* TAB 2: Platform Admins */}
+          {selectedTab === 'admin' && (
             <div className="space-y-4">
               <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80">
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5 font-bold">
-                    3
+                  <div className="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5 font-bold shadow-xs">
+                    <Shield className="w-4 h-4 text-white" />
                   </div>
                   <div className="text-xs text-slate-700 space-y-1">
-                    <h4 className="font-bold text-slate-900 text-sm">Layer 3: Student Association &amp; Platform Admin Portal</h4>
+                    <h4 className="font-bold text-slate-900 text-sm">Platform Admin &amp; Governance Portal</h4>
                     <p>
-                      Dedicated administrative governance portal for <strong>Parsh and Anthony</strong>. Selecting an administrator redirects directly to the CUNY Login page to enter institutional credentials.
+                      Dedicated administrative governance portal for <strong>Parshotam Lal and Anthony Sweeney</strong>. Selecting an administrator redirects directly to the CUNY Login page to enter institutional credentials.
                     </p>
                   </div>
                 </div>
@@ -527,45 +515,6 @@ export function RoleLoginModal({
               </div>
             </div>
           )}
-
-          {/* TAB 1: General Student / Public Visitor */}
-          {selectedTab === 'layer1' && (
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200/80">
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5 font-bold">
-                    1
-                  </div>
-                  <div className="text-xs text-slate-700 space-y-1">
-                    <h4 className="font-bold text-slate-900 text-sm">Layer 1: General Student &amp; Public Visitor Access</h4>
-                    <p>
-                      <strong>No login required.</strong> Browse all 34 recognized CUNY SPS student clubs, view upcoming events with automated midnight rollover, see Instagram/social links, click through to the OpenLab calendar, and submit initial <strong>Student Join Requests</strong> to clubs.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
-                <span className="font-bold text-slate-900 uppercase tracking-wider text-[11px] block">Enabled Capabilities</span>
-                <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-slate-600">
-                  <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Browse club catalog &amp; details</li>
-                  <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> View upcoming &amp; master events</li>
-                  <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> OpenLab calendar external sync</li>
-                  <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Submit "Request to Join Club"</li>
-                </ul>
-              </div>
-
-              <div className="pt-2">
-                <button
-                  onClick={handleGuestContinue}
-                  className="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <span>Continue in Public Student Mode</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Footer */}
@@ -575,7 +524,7 @@ export function RoleLoginModal({
             onClick={onClose}
             className="px-4 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-200 text-slate-700 font-medium transition-colors cursor-pointer"
           >
-            Cancel
+            Cancel &amp; Browse Public Catalog
           </button>
         </div>
       </div>

@@ -2694,9 +2694,9 @@ export function StudentDiscoveryApp({
               {/* Role / Session Box */}
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Access Layer</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Current Session</span>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-800">
-                    {currentUser ? `Layer ${currentUser.roleLayer === 'ADMIN' ? '3' : '2'}` : 'Layer 1: Public'}
+                    {currentUser?.roleLayer === 'ADMIN' ? 'Platform Admin' : currentUser?.roleLayer === 'LEADER' ? 'Club Leader' : 'Public Visitor'}
                   </span>
                 </div>
                 <div className="text-xs font-bold text-slate-900">

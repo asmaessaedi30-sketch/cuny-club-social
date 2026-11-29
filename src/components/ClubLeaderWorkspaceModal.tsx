@@ -210,7 +210,7 @@ export function ClubLeaderWorkspaceModal({
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 flex items-center gap-1">
                   <Award className="w-3 h-3" />
-                  Layer 2: {isLeader ? 'Club Executive Workspace' : 'Authenticated Member Portal'}
+                  {isLeader ? 'Club Executive Workspace' : 'Authenticated Member Portal'}
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-900/60 text-indigo-200 border border-indigo-500/40 flex items-center gap-1">
                   <Shield className="w-3 h-3 text-indigo-400" />
