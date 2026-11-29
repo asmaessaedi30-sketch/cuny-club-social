@@ -494,7 +494,7 @@ export function StudentDiscoveryApp({
     <div className="min-h-screen bg-slate-100/70 text-slate-900 flex flex-col font-sans selection:bg-[#C4F500] selection:text-slate-950 overflow-x-hidden">
       {/* TOP HEADER NAVIGATION (Permanently visible and accessible across all screen sizes) */}
       <header
-        className="fixed sm:sticky top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs"
+        className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
@@ -621,49 +621,51 @@ export function StudentDiscoveryApp({
             )}
 
             {/* Institutional Access & Role Indicator */}
-            <div className="flex items-center gap-1.5 pl-1">
+            <div className="flex items-center gap-1 sm:gap-1.5 pl-1 shrink-0">
               {!currentUser ? (
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1 sm:gap-1.5">
                   <button
                     type="button"
                     onClick={onOpenRoleModal}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C4F500] hover:bg-[#b8e800] text-slate-950 text-xs font-black shadow-xs transition-colors cursor-pointer border border-[#b8e800]"
+                    className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#C4F500] hover:bg-[#b8e800] text-slate-950 text-xs font-black shadow-xs transition-colors cursor-pointer border border-[#b8e800] shrink-0"
                     title="Enter Demo Preview: test role-based UI flows without credentials"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-slate-950 shrink-0" />
-                    <span>Enter Demo Preview</span>
+                    <span className="hidden sm:inline">Enter Demo Preview</span>
+                    <span className="sm:hidden">Demo Preview</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setShowSsoPendingModal(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer border border-[#003865]"
+                    className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer border border-[#003865] shrink-0"
                     title="CUNY Login (Pending IT SSO Registration) - Click for explanation"
                   >
                     <KeyRound className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                    <span className="hidden xs:inline">CUNY Login</span>
-                    <span className="px-1.5 py-0.2 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-400 text-slate-950">
+                    <span>CUNY Login</span>
+                    <span className="px-1.5 py-0.2 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 hidden md:inline">
                       Pending IT SSO
                     </span>
                   </button>
                 </div>
               ) : currentUser.roleLayer === 'ADMIN' ? (
-                <div className="flex items-center gap-1.5">
-                  <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-900 text-xs font-bold">
+                <div className="flex items-center gap-1 sm:gap-1.5">
+                  <div className="inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-900 text-xs font-bold shrink-0">
                     <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
                     <span className="font-extrabold uppercase text-[10px] tracking-wider text-amber-800">Demo Mode</span>
                     <span className="text-slate-300 hidden md:inline">·</span>
-                    <span className="text-slate-800 font-semibold truncate max-w-[120px] hidden md:inline">{currentUser.name}</span>
+                    <span className="text-slate-800 font-semibold truncate max-w-[100px] hidden md:inline">{currentUser.name}</span>
                   </div>
 
                   <button
                     type="button"
                     onClick={onOpenAdminPortal}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition-colors border border-amber-600 cursor-pointer animate-pulse"
+                    className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition-colors border border-amber-600 cursor-pointer shrink-0"
                     title="Enter Dedicated Admin Governance Portal"
                   >
                     <Shield className="w-3.5 h-3.5" />
-                    <span>Admin Portal</span>
+                    <span className="hidden sm:inline">Admin Portal</span>
+                    <span className="sm:hidden">Admin</span>
                     {pendingRequestsCount > 0 && (
                       <span className="px-1.5 py-0.2 rounded-full text-[9px] font-black bg-slate-950 text-amber-300">
                         {pendingRequestsCount}
@@ -674,10 +676,11 @@ export function StudentDiscoveryApp({
                   <button
                     type="button"
                     onClick={onOpenRoleModal}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 hover:text-slate-950 px-2 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 hover:text-slate-950 px-2 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
                     title="Switch demo role"
                   >
-                    <span>Switch Role</span>
+                    <span className="hidden sm:inline">Switch Role</span>
+                    <span className="sm:hidden">Switch</span>
                   </button>
 
                   <button
@@ -686,30 +689,32 @@ export function StudentDiscoveryApp({
                       ecosystemStore.logout();
                       window.location.hash = '';
                     }}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer shrink-0"
                     title="Exit demo session"
                     aria-label="Exit demo session"
                   >
                     <LogOut className="w-3.5 h-3.5" />
+                    <span className="sr-only">Exit</span>
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center gap-1.5">
-                  <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-900 text-xs font-bold">
+                <div className="flex items-center gap-1 sm:gap-1.5">
+                  <div className="inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-900 text-xs font-bold shrink-0">
                     <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
                     <span className="font-extrabold uppercase text-[10px] tracking-wider text-amber-800">Demo Mode</span>
                     <span className="text-slate-300 hidden md:inline">·</span>
-                    <span className="text-slate-800 font-semibold truncate max-w-[120px] hidden md:inline">{currentUser.name}</span>
+                    <span className="text-slate-800 font-semibold truncate max-w-[100px] hidden md:inline">{currentUser.name}</span>
                   </div>
 
                   <button
                     type="button"
                     onClick={onOpenLeaderPortal || (() => setShowLeaderWorkspace(true))}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition-colors cursor-pointer shadow-2xs"
+                    className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition-colors cursor-pointer shadow-2xs shrink-0"
                     title={currentUser.roleLayer === 'LEADER' ? 'Open Club Leader Workspace' : 'Open Member Directory'}
                   >
                     <Users className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>{currentUser.roleLayer === 'LEADER' ? 'Leader Workspace' : 'Member Directory'}</span>
+                    <span className="hidden sm:inline">{currentUser.roleLayer === 'LEADER' ? 'Leader Workspace' : 'Member Directory'}</span>
+                    <span className="sm:hidden">{currentUser.roleLayer === 'LEADER' ? 'Leader' : 'Directory'}</span>
                     {pendingRequestsCount > 0 && (
                       <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
                     )}
@@ -718,10 +723,11 @@ export function StudentDiscoveryApp({
                   <button
                     type="button"
                     onClick={onOpenRoleModal}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 hover:text-slate-950 px-2 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 hover:text-slate-950 px-2 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
                     title="Switch demo role"
                   >
-                    <span>Switch Role</span>
+                    <span className="hidden sm:inline">Switch Role</span>
+                    <span className="sm:hidden">Switch</span>
                   </button>
 
                   <button
@@ -730,11 +736,12 @@ export function StudentDiscoveryApp({
                       ecosystemStore.logout();
                       window.location.hash = '';
                     }}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer shrink-0"
                     title="Exit demo session"
                     aria-label="Exit demo session"
                   >
                     <LogOut className="w-3.5 h-3.5" />
+                    <span className="sr-only">Exit</span>
                   </button>
                 </div>
               )}
@@ -771,26 +778,26 @@ export function StudentDiscoveryApp({
 
       {/* Executive / Admin Active Session Notification Bar */}
       {currentUser && (currentUser.roleLayer === 'LEADER' || currentUser.roleLayer === 'ADMIN') && (
-        <div className="bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-950 text-white border-b border-indigo-700/50 px-4 py-2 text-xs relative z-30">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+        <div className="bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-950 text-white border-b border-indigo-700/50 px-3 sm:px-4 py-2 text-xs relative z-30 shadow-xs">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-              <span>
+              <div className="text-[11px] sm:text-xs truncate">
                 CUNY SSO Verified: <strong className="text-white">{currentUser.name}</strong> •{' '}
                 <span className="text-indigo-200 font-medium">{currentUser.title}</span>
                 {currentUser.associatedClubName && (
-                  <span className="text-slate-300"> ({currentUser.associatedClubName})</span>
+                  <span className="text-slate-300 hidden xs:inline"> ({currentUser.associatedClubName})</span>
                 )}
-              </span>
+              </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
               <button
                 type="button"
                 onClick={currentUser.roleLayer === 'ADMIN' ? onOpenAdminPortal : (onOpenLeaderPortal || (() => setShowLeaderWorkspace(true)))}
-                className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-colors shadow-xs flex items-center gap-1 cursor-pointer text-xs"
+                className="px-2.5 sm:px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-colors shadow-xs flex items-center gap-1 cursor-pointer text-[11px] sm:text-xs"
               >
                 <span>{currentUser.roleLayer === 'ADMIN' ? 'Enter Admin Portal' : 'Open Leader Workspace'}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               </button>
             </div>
           </div>
@@ -798,7 +805,7 @@ export function StudentDiscoveryApp({
       )}
 
       {/* Main Content Area */}
-          <main className="flex-1 pt-16 sm:pt-0 pb-20 lg:pb-12">
+          <main className="flex-1 pb-20 lg:pb-12">
             {/* ========================================================================= */}
             {/* SCREEN 1: HOME                                                            */}
             {/* ========================================================================= */}
