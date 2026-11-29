@@ -591,54 +591,29 @@ export function StudentDiscoveryApp({
             </button>
           </nav>
 
-          {/* Right: Search, Install App, and Student Networks */}
+          {/* Right: Search and Institutional Sign-In */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => navigateTo('clubs')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 text-xs font-bold border border-slate-200/80 transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 text-xs font-semibold border border-slate-200/80 transition-colors cursor-pointer"
             >
               <Search className="w-3.5 h-3.5 text-slate-500" />
               <span>Find Clubs</span>
             </button>
 
-            {/* PWA Install Button */}
-            {!isInstalled && (
-              <button
-                type="button"
-                onClick={handleInstallClick}
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] text-xs font-bold shadow-2xs transition-colors cursor-pointer border border-slate-800"
-                title="Install Progressive Web App on Phone or Desktop"
-                aria-label="Install App as PWA"
-              >
-                <Smartphone className="w-3.5 h-3.5 text-[#C4F500]" />
-                <span className="hidden xs:inline">Install App</span>
-                <span className="px-1 py-0.2 rounded text-[9px] font-black uppercase tracking-wider bg-[#C4F500] text-slate-950">PWA</span>
-              </button>
-            )}
-
             {/* Institutional Access & Role Indicator */}
             <div className="flex items-center gap-1.5 pl-1">
               {!currentUser ? (
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={onOpenRoleModal}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer border border-[#003865]"
-                    title="Sign in with official CUNY credentials (login.cuny.edu)"
-                  >
-                    <KeyRound className="w-3.5 h-3.5 text-amber-300" />
-                    <span>CUNY Sign In</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onOpenRoleModal}
-                    className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition-colors cursor-pointer"
-                    title="Explore role permissions or guest access"
-                  >
-                    <span>Roles</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={onOpenRoleModal}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer border border-[#003865]"
+                  title="Sign in with official CUNY credentials (login.cuny.edu)"
+                >
+                  <KeyRound className="w-3.5 h-3.5 text-amber-300" />
+                  <span>CUNY Sign In</span>
+                </button>
               ) : currentUser.roleLayer === 'ADMIN' ? (
                 <div className="flex items-center gap-1.5">
                   <button
@@ -1992,70 +1967,72 @@ export function StudentDiscoveryApp({
                   </div>
                 </div>
 
-                {/* Direct School Calendar Synchronization & Live Connection Card */}
-                <div className="bg-gradient-to-br from-[#0B0B0F] via-[#14141C] to-[#0A0A0E] rounded-3xl p-6 sm:p-7 text-white border border-white/10 shadow-xl relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-80 h-80 bg-[#C4F500]/10 rounded-full blur-3xl pointer-events-none" />
+                {/* Executive / Admin Calendar Sync & Publishing Controls (Restricted to Leaders and Admins) */}
+                {Boolean(currentUser && (currentUser.roleLayer === 'LEADER' || currentUser.roleLayer === 'ADMIN')) && (
+                  <div className="bg-gradient-to-br from-[#0B0B0F] via-[#14141C] to-[#0A0A0E] rounded-3xl p-6 sm:p-7 text-white border border-white/10 shadow-xl relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-80 h-80 bg-[#C4F500]/10 rounded-full blur-3xl pointer-events-none" />
 
-                  <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                    <div className="space-y-2 max-w-2xl">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                          Live Connection to CUNY SPS School Calendar
-                        </span>
-                        <span className="text-[11px] font-mono text-slate-400">
-                          OpenLab &amp; Student Life
-                        </span>
+                    <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                      <div className="space-y-2 max-w-2xl">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                            <Shield className="w-3.5 h-3.5 text-indigo-400" />
+                            Executive Calendar Management
+                          </span>
+                          <span className="text-[11px] font-mono text-slate-400">
+                            OpenLab &amp; Student Life
+                          </span>
+                        </div>
+                        <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                          Executive School Calendar Sync &amp; Publishing
+                        </h2>
+                        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                          Events auto-update daily whenever the time passes <strong>11:59 PM EST</strong>. Synchronize with your <strong>CUNY Webmail (@spsmail.cuny.edu)</strong>, publish new club events, or trigger a manual school calendar refresh.
+                        </p>
+                        <div className="flex items-center gap-3 pt-1 text-xs text-slate-400 flex-wrap">
+                          <span>Status: <strong className="text-white">{lastSyncTime}</strong></span>
+                          <span>·</span>
+                          <span>Campus Date: <strong className="text-[#C4F500] font-mono">{currentCampusDate} (EST)</strong></span>
+                          <span>·</span>
+                          <span className="text-emerald-400">Auto 11:59 PM Rollover Active</span>
+                        </div>
                       </div>
-                      <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
-                        Direct School Calendar Sync &amp; Subscriptions
-                      </h2>
-                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Events auto-update daily whenever the time passes <strong>11:59 PM EST</strong>. Synchronize with your <strong>CUNY Webmail (@spsmail.cuny.edu)</strong>, Google Calendar, or Apple Calendar with one tap.
-                      </p>
-                      <div className="flex items-center gap-3 pt-1 text-xs text-slate-400 flex-wrap">
-                        <span>Status: <strong className="text-white">{lastSyncTime}</strong></span>
-                        <span>·</span>
-                        <span>Campus Date: <strong className="text-[#C4F500] font-mono">{currentCampusDate} (EST)</strong></span>
-                        <span>·</span>
-                        <span className="text-emerald-400">Auto 11:59 PM Rollover Active</span>
-                      </div>
-                    </div>
 
-                    {/* Quick Sync & Subscription Actions */}
-                    <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={handleDownloadAllIcs}
-                        className="px-4 py-2.5 bg-[#C4F500] hover:bg-[#b8e800] text-slate-950 font-extrabold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-                      >
-                        <CalendarCheck className="w-4 h-4 text-slate-950" />
-                        <span>Subscribe to All Events (.ics)</span>
-                      </button>
-
-                      <div className="flex items-center gap-2">
+                      {/* Quick Sync & Subscription Actions */}
+                      <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
                         <button
                           type="button"
-                          onClick={handleSyncSchoolCalendar}
-                          disabled={calendarSyncStatus === 'syncing'}
-                          className="flex-1 px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs rounded-xl border border-white/15 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                          onClick={handleDownloadAllIcs}
+                          className="px-4 py-2.5 bg-[#C4F500] hover:bg-[#b8e800] text-slate-950 font-extrabold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                         >
-                          <RefreshCw className={`w-3.5 h-3.5 text-[#C4F500] ${calendarSyncStatus === 'syncing' ? 'animate-spin' : ''}`} />
-                          <span>{calendarSyncStatus === 'syncing' ? 'Syncing...' : 'Sync Calendar'}</span>
+                          <CalendarCheck className="w-4 h-4 text-slate-950" />
+                          <span>Subscribe to All Events (.ics)</span>
                         </button>
 
-                        <button
-                          type="button"
-                          onClick={() => setShowAddEventModal(true)}
-                          className="flex-1 px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-[#C4F500] font-bold text-xs rounded-xl border border-[#C4F500]/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>Add Event</span>
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handleSyncSchoolCalendar}
+                            disabled={calendarSyncStatus === 'syncing'}
+                            className="flex-1 px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs rounded-xl border border-white/15 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                          >
+                            <RefreshCw className={`w-3.5 h-3.5 text-[#C4F500] ${calendarSyncStatus === 'syncing' ? 'animate-spin' : ''}`} />
+                            <span>{calendarSyncStatus === 'syncing' ? 'Syncing...' : 'Sync Calendar'}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setShowAddEventModal(true)}
+                            className="flex-1 px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-[#C4F500] font-bold text-xs rounded-xl border border-[#C4F500]/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Add Event</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                )}
 
                 {/* Events Format & View Mode Toggle: Master Discovery vs Dedicated Calendar View */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-slate-50 border border-slate-200 rounded-2xl">
