@@ -14,7 +14,7 @@ export function PilotBanner({ onLearnMore }: PilotBannerProps) {
         <div className="flex items-center gap-1.5 truncate">
           <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
           <span className="font-semibold text-amber-300">Pilot Prototype (CUNY SPS Student Life)</span>
-          <span className="text-amber-400/80 hidden sm:inline">— Sign in with @spsmail.cuny.edu email verification.</span>
+          <span className="text-amber-400/80 hidden sm:inline">— Sign in with @login.cuny.edu email verification.</span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <button
@@ -46,7 +46,7 @@ export function PilotBanner({ onLearnMore }: PilotBannerProps) {
             <strong className="text-amber-300 font-bold">Pilot Preview</strong>
             <span className="text-amber-400 mx-1">—</span>
             <span>
-              Student prototype for testing &amp; demonstration. Sign in with your official <strong>@spsmail.cuny.edu</strong> email for secure verification.
+              Student prototype for testing &amp; demonstration. Sign in with your official <strong>@login.cuny.edu</strong> email for secure verification.
             </span>
           </div>
         </div>

@@ -161,7 +161,7 @@ export function AdminPortalView({
     }
 
     if (!isValidCunyEmail(email)) {
-      setAddOfficerError('Officer email must be an authentic CUNY email (@spsmail.cuny.edu, @login.cuny.edu, or @cuny.edu).');
+      setAddOfficerError('Officer email must be an authentic CUNY email (@login.cuny.edu, @spsmail.cuny.edu, or @cuny.edu).');
       return;
     }
 
@@ -205,7 +205,7 @@ export function AdminPortalView({
     }
 
     if (!isValidCunyEmail(email)) {
-      setReplaceError('Successor email must be an authentic CUNY email (@spsmail.cuny.edu, @login.cuny.edu, or @cuny.edu).');
+      setReplaceError('Successor email must be an authentic CUNY email (@login.cuny.edu, @spsmail.cuny.edu, or @cuny.edu).');
       return;
     }
 
@@ -942,7 +942,7 @@ export function AdminPortalView({
                 </span>
                 <div className="text-2xl font-black text-blue-600">Tier 1 Compliance</div>
                 <p className="text-[11px] text-slate-600">
-                  Student membership rosters tied directly to institutional `@spsmail.cuny.edu` identities.
+                  Student membership rosters tied directly to institutional `@login.cuny.edu` identities.
                 </p>
               </div>
             </div>
@@ -1043,7 +1043,7 @@ export function AdminPortalView({
                     setNewOfficerEmail(e.target.value);
                     setAddOfficerError(null);
                   }}
-                  placeholder="e.g. jane.doe42@spsmail.cuny.edu"
+                  placeholder="e.g. jane.doe42@login.cuny.edu"
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 font-mono"
                 />
               </div>
@@ -1205,11 +1205,11 @@ export function AdminPortalView({
                       setReplacementEmail(e.target.value);
                       setReplaceError(null);
                     }}
-                    placeholder="e.g. alex.rivera12@spsmail.cuny.edu"
+                    placeholder="e.g. alex.rivera12@login.cuny.edu"
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 font-mono"
                   />
                   <p className="text-[10px] text-slate-500 mt-1">
-                    Must be @spsmail.cuny.edu, @login.cuny.edu, or @cuny.edu.
+                    Must be @login.cuny.edu, @spsmail.cuny.edu, or @cuny.edu.
                   </p>
                 </div>
 

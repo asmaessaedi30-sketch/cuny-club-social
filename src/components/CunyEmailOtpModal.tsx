@@ -81,7 +81,7 @@ export function CunyEmailOtpModal({
 
     if (!isValidCunyEmail(emailToVerify)) {
       setErrorMessage(
-        'Please enter a valid CUNY institutional email (e.g. yourname@spsmail.cuny.edu or @cuny.edu). Personal emails (Gmail, Yahoo) are not accepted.'
+        'Please enter a valid CUNY institutional email (e.g. yourname##@login.cuny.edu or @cuny.edu). Personal emails (Gmail, Yahoo) are not accepted.'
       );
       return;
     }
@@ -226,7 +226,7 @@ export function CunyEmailOtpModal({
                       <span>Zero IT Registration Required</span>
                     </div>
                     <p className="text-[11px] leading-relaxed text-blue-800">
-                      We verify student and executive identity by sending a 6-digit confirmation code directly to your official <strong>@spsmail.cuny.edu</strong> address.
+                      We verify student and executive identity by sending a 6-digit confirmation code directly to your official <strong>@login.cuny.edu</strong> address.
                     </p>
                   </div>
 
@@ -246,7 +246,7 @@ export function CunyEmailOtpModal({
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') handleRequestOtp(email);
                         }}
-                        placeholder="e.g. first.last@spsmail.cuny.edu"
+                        placeholder="e.g. first.last##@login.cuny.edu"
                         className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#004B87] font-medium"
                       />
                     </div>

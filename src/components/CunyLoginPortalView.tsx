@@ -72,7 +72,7 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel, initialEmail = '
     const cleanEmail = targetEmail.trim().toLowerCase();
 
     if (!isValidCunyEmail(cleanEmail)) {
-      setOtpError('Please enter a valid CUNY institutional email (e.g. yourname@spsmail.cuny.edu).');
+      setOtpError('Please enter a valid CUNY institutional email (e.g. yourname##@login.cuny.edu).');
       return;
     }
 
@@ -141,7 +141,7 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel, initialEmail = '
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-amber-400" />
-              <span className="font-bold text-xs text-white">Sign In with @spsmail.cuny.edu:</span>
+              <span className="font-bold text-xs text-white">Sign In with @login.cuny.edu:</span>
             </div>
             <span className="text-[10px] text-emerald-400 font-bold">Verified Inbox</span>
           </div>
@@ -164,7 +164,7 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel, initialEmail = '
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') handleSendCode(email);
                   }}
-                  placeholder="e.g. first.last@spsmail.cuny.edu"
+                  placeholder="e.g. first.last##@login.cuny.edu"
                   className="flex-1 px-3 py-1.5 text-xs bg-slate-800 border border-slate-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-[#004B87] placeholder:text-slate-500"
                 />
                 <button

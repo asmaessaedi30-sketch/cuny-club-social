@@ -139,7 +139,7 @@ export const INITIAL_EXECUTIVE_OFFICERS: ExecutiveOfficerRecord[] = [
   {
     id: 'exec-admin-parsh',
     name: 'Parshotam Lal (Parsh)',
-    email: 'parshotam.lal@cuny.edu',
+    email: 'parshotam.lal@login.cuny.edu',
     roleLayer: 'ADMIN',
     title: 'Student Association Co-Chair / Platform Admin',
     departmentOrMajor: 'Student Association Executive Board',
@@ -149,7 +149,7 @@ export const INITIAL_EXECUTIVE_OFFICERS: ExecutiveOfficerRecord[] = [
   {
     id: 'exec-admin-anthony',
     name: 'Anthony Sweeney',
-    email: 'anthony.sweeney@cuny.edu',
+    email: 'anthony.sweeney@login.cuny.edu',
     roleLayer: 'ADMIN',
     title: 'Student Life Systems Admin',
     departmentOrMajor: 'Office of Student Life',
@@ -161,7 +161,7 @@ export const INITIAL_EXECUTIVE_OFFICERS: ExecutiveOfficerRecord[] = [
   {
     id: 'exec-ai-abdul',
     name: 'Abdul Rahman',
-    email: 'abdul.rahman45@spsmail.cuny.edu',
+    email: 'abdul.rahman45@login.cuny.edu',
     roleLayer: 'LEADER',
     title: 'AI Club President',
     departmentOrMajor: 'CUNY SPS Student',
@@ -173,7 +173,7 @@ export const INITIAL_EXECUTIVE_OFFICERS: ExecutiveOfficerRecord[] = [
   {
     id: 'exec-ai-mehreen',
     name: 'Mehreen Gillani',
-    email: 'mehreen.gillani42@stu-mail.sps.cuny.edu',
+    email: 'mehreen.gillani42@login.cuny.edu',
     roleLayer: 'LEADER',
     title: 'AI Club Secretary',
     departmentOrMajor: 'CUNY SPS Student',
@@ -223,7 +223,7 @@ export const INITIAL_EXECUTIVE_OFFICERS: ExecutiveOfficerRecord[] = [
   {
     id: 'exec-msa-asma',
     name: 'Asma Essaedi',
-    email: 'asma.essaedi89@stu-mail.sps.cuny.edu',
+    email: 'asma.essaedi89@login.cuny.edu',
     roleLayer: 'LEADER',
     title: 'MSA Marketing Lead & Social Media Coordinator',
     departmentOrMajor: 'CUNY SPS Student',
@@ -239,7 +239,7 @@ export const DEFAULT_PERSONAS: EcosystemUser[] = [
   {
     userId: 'admin-parsh',
     name: 'Parshotam Lal (Parsh)',
-    email: 'Parshotam.Lal@cuny.edu',
+    email: 'parshotam.lal@login.cuny.edu',
     roleLayer: 'ADMIN',
     title: 'Student Association Co-Chair / Platform Admin',
     departmentOrMajor: 'Student Association Executive Board',
@@ -249,7 +249,7 @@ export const DEFAULT_PERSONAS: EcosystemUser[] = [
   {
     userId: 'admin-anthony',
     name: 'Anthony Sweeney',
-    email: 'anthony.sweeney@cuny.edu',
+    email: 'anthony.sweeney@login.cuny.edu',
     roleLayer: 'ADMIN',
     title: 'Student Life Systems Admin',
     departmentOrMajor: 'Office of Student Life',
@@ -261,7 +261,7 @@ export const DEFAULT_PERSONAS: EcosystemUser[] = [
   {
     userId: 'lead-ai-abdul',
     name: 'Abdul Rahman',
-    email: 'ABDUL.RAHMAN45@stu-mail.sps.cuny.edu',
+    email: 'abdul.rahman45@login.cuny.edu',
     roleLayer: 'LEADER',
     title: 'AI Club President',
     departmentOrMajor: 'CUNY SPS Student',
@@ -272,7 +272,7 @@ export const DEFAULT_PERSONAS: EcosystemUser[] = [
   {
     userId: 'lead-ai-mehreen',
     name: 'Mehreen Gillani',
-    email: 'MEHREEN.GILLANI42@stu-mail.sps.cuny.edu',
+    email: 'mehreen.gillani42@login.cuny.edu',
     roleLayer: 'LEADER',
     title: 'AI Club Secretary',
     departmentOrMajor: 'CUNY SPS Student',
@@ -296,7 +296,7 @@ export const DEFAULT_PERSONAS: EcosystemUser[] = [
   {
     userId: 'lead-msa-abdul',
     name: 'Abdul Rahman',
-    email: 'ABDUL.RAHMAN45@stu-mail.sps.cuny.edu',
+    email: 'abdul.rahman45@login.cuny.edu',
     roleLayer: 'LEADER',
     title: 'MSA President',
     departmentOrMajor: 'CUNY SPS Student',
@@ -307,7 +307,7 @@ export const DEFAULT_PERSONAS: EcosystemUser[] = [
   {
     userId: 'lead-msa-vasilah',
     name: 'Vasilah Siddiqui',
-    email: 'Vasilah.Siddiqui42@login.cuny.edu',
+    email: 'vasilah.siddiqui42@login.cuny.edu',
     roleLayer: 'LEADER',
     title: 'MSA Vice President',
     departmentOrMajor: 'CUNY SPS Student',
@@ -318,7 +318,7 @@ export const DEFAULT_PERSONAS: EcosystemUser[] = [
   {
     userId: 'lead-msa-sarosh',
     name: 'Sarosh Karim',
-    email: 'SAROSH.KARIM45@login.cuny.edu',
+    email: 'sarosh.karim45@login.cuny.edu',
     roleLayer: 'LEADER',
     title: 'MSA Secretary',
     departmentOrMajor: 'CUNY SPS Student',
@@ -329,7 +329,7 @@ export const DEFAULT_PERSONAS: EcosystemUser[] = [
   {
     userId: 'lead-msa-mehreen',
     name: 'Mehreen Gillani',
-    email: 'MEHREEN.GILLANI42@stu-mail.sps.cuny.edu',
+    email: 'mehreen.gillani42@login.cuny.edu',
     roleLayer: 'LEADER',
     title: 'MSA Treasurer',
     departmentOrMajor: 'CUNY SPS Student',
@@ -340,7 +340,7 @@ export const DEFAULT_PERSONAS: EcosystemUser[] = [
   {
     userId: 'lead-msa-asma',
     name: 'Asma Essaedi',
-    email: 'ASMA.ESSAEDI89@stu-mail.sps.cuny.edu',
+    email: 'asma.essaedi89@login.cuny.edu',
     roleLayer: 'LEADER',
     title: 'Marketing Lead & Social Media Coordinator',
     departmentOrMajor: 'CUNY SPS Student',
@@ -358,7 +358,7 @@ const INITIAL_MEMBERS: ClubMemberRecord[] = [
     clubId: 'club-ai',
     clubName: 'AI Club',
     name: 'Abdul Rahman',
-    email: 'ABDUL.RAHMAN45@stu-mail.sps.cuny.edu',
+    email: 'abdul.rahman45@login.cuny.edu',
     role: 'President / Co-Chair',
     status: 'Active',
   },
@@ -367,7 +367,7 @@ const INITIAL_MEMBERS: ClubMemberRecord[] = [
     clubId: 'club-ai',
     clubName: 'AI Club',
     name: 'Mehreen Gillani',
-    email: 'MEHREEN.GILLANI42@stu-mail.sps.cuny.edu',
+    email: 'mehreen.gillani42@login.cuny.edu',
     role: 'Secretary',
     status: 'Active',
   },
@@ -387,7 +387,7 @@ const INITIAL_MEMBERS: ClubMemberRecord[] = [
     clubId: 'club-msa',
     clubName: 'Muslim Students Association (MSA)',
     name: 'Abdul Rahman',
-    email: 'ABDUL.RAHMAN45@stu-mail.sps.cuny.edu',
+    email: 'abdul.rahman45@login.cuny.edu',
     role: 'President / Co-Chair',
     status: 'Active',
   },
@@ -396,7 +396,7 @@ const INITIAL_MEMBERS: ClubMemberRecord[] = [
     clubId: 'club-msa',
     clubName: 'Muslim Students Association (MSA)',
     name: 'Vasilah Siddiqui',
-    email: 'Vasilah.Siddiqui42@login.cuny.edu',
+    email: 'vasilah.siddiqui42@login.cuny.edu',
     role: 'Vice President',
     status: 'Active',
   },
@@ -405,7 +405,7 @@ const INITIAL_MEMBERS: ClubMemberRecord[] = [
     clubId: 'club-msa',
     clubName: 'Muslim Students Association (MSA)',
     name: 'Sarosh Karim',
-    email: 'SAROSH.KARIM45@login.cuny.edu',
+    email: 'sarosh.karim45@login.cuny.edu',
     role: 'Secretary',
     status: 'Active',
   },
@@ -414,7 +414,7 @@ const INITIAL_MEMBERS: ClubMemberRecord[] = [
     clubId: 'club-msa',
     clubName: 'Muslim Students Association (MSA)',
     name: 'Mehreen Gillani',
-    email: 'MEHREEN.GILLANI42@stu-mail.sps.cuny.edu',
+    email: 'mehreen.gillani42@login.cuny.edu',
     role: 'Treasurer',
     status: 'Active',
   },
@@ -423,7 +423,7 @@ const INITIAL_MEMBERS: ClubMemberRecord[] = [
     clubId: 'club-msa',
     clubName: 'Muslim Students Association (MSA)',
     name: 'Asma Essaedi',
-    email: 'ASMA.ESSAEDI89@stu-mail.sps.cuny.edu',
+    email: 'asma.essaedi89@login.cuny.edu',
     role: 'Social Media Lead',
     status: 'Active',
   },
@@ -631,13 +631,13 @@ export function isCunyEmailAddress(email: string): boolean {
 }
 
 const STORAGE_KEYS = {
-  CURRENT_USER: 'cuny_hub_current_user_v9',
-  MEMBERS: 'cuny_hub_members_v9',
+  CURRENT_USER: 'cuny_hub_current_user_v12',
+  MEMBERS: 'cuny_hub_members_v12',
   JOIN_REQUESTS: 'cuny_hub_join_requests_v9',
   BUDGET_REQUESTS: 'cuny_hub_budget_requests_v9',
   COLLAB_REQUESTS: 'cuny_hub_collab_requests_v9',
   TASKS: 'cuny_hub_tasks_v1',
-  EXECUTIVE_OFFICERS: 'cuny_hub_executive_officers_v1',
+  EXECUTIVE_OFFICERS: 'cuny_hub_executive_officers_v2',
 };
 
 class EcosystemStore {
@@ -882,6 +882,10 @@ class EcosystemStore {
       }
       return false;
     });
+  }
+
+  public findPersonasByEmail(email: string): EcosystemUser[] {
+    return findPersonasByEmail(email);
   }
 
   // Members & Rosters

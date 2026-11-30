@@ -61,8 +61,8 @@ test('Requirement 1: Pilot Preview Banner renders required text and safety notic
   );
   assert.match(
     html,
-    /@spsmail\.cuny\.edu/i,
-    'Must mention @spsmail.cuny.edu verification'
+    /@login\.cuny\.edu/i,
+    'Must mention @login.cuny.edu verification'
   );
 });
 
@@ -165,7 +165,7 @@ test('Requirement: Draggable Tasks Board enables Kanban workflow and touch liste
   const mockUser: EcosystemUser = {
     userId: 'user-abdul-ai',
     name: 'Abdul Rahman',
-    email: 'abdul.rahman@spsmail.cuny.edu',
+    email: 'abdul.rahman@login.cuny.edu',
     title: 'AI Club President',
     roleLayer: 'LEADER',
     departmentOrMajor: 'CUNY SPS Student',
@@ -196,7 +196,7 @@ test('Strict Executive Level Access: MSA executive members have access to MSA le
   const msaLeader: EcosystemUser = {
     userId: 'user-vasilah-msa',
     name: 'Vasilah Siddiqui',
-    email: 'vasilah.siddiqui@spsmail.cuny.edu',
+    email: 'vasilah.siddiqui@login.cuny.edu',
     title: 'MSA President',
     roleLayer: 'LEADER',
     departmentOrMajor: 'CUNY SPS Student',
@@ -208,7 +208,7 @@ test('Strict Executive Level Access: MSA executive members have access to MSA le
   const aiLeader: EcosystemUser = {
     userId: 'user-abdul-ai',
     name: 'Abdul Rahman',
-    email: 'abdul.rahman@spsmail.cuny.edu',
+    email: 'abdul.rahman@login.cuny.edu',
     title: 'AI Club President',
     roleLayer: 'LEADER',
     departmentOrMajor: 'CUNY SPS Student',
@@ -253,6 +253,16 @@ test('Strict Executive Level Access: MSA executive members have access to MSA le
   const adminAccess = verifyRouteAccess('#admin-portal', platformAdmin);
   assert.equal(adminAccess.allowed, true, 'Platform Admin must have access to Admin Portal');
   assert.equal(canLeaderAccessClub(platformAdmin, 'club-msa'), true, 'Admin can oversee MSA');
+
+  // 8. Verify @login.cuny.edu persona resolution
+  const resolvedMsa = ecosystemStore.findPersonasByEmail('vasilah.siddiqui42@login.cuny.edu');
+  assert.ok(resolvedMsa.length > 0, 'Must find Vasilah with @login.cuny.edu');
+  assert.equal(resolvedMsa[0].associatedClubId, 'club-msa');
+  assert.equal(resolvedMsa[0].roleLayer, 'LEADER');
+
+  const resolvedAdmin = ecosystemStore.findPersonasByEmail('parshotam.lal@login.cuny.edu');
+  assert.ok(resolvedAdmin.length > 0, 'Must find Parsh with @login.cuny.edu');
+  assert.equal(resolvedAdmin[0].roleLayer, 'ADMIN');
   assert.equal(canLeaderAccessClub(platformAdmin, 'club-ai'), true, 'Admin can oversee AI Club');
 });
 
@@ -266,7 +276,7 @@ test('Privacy: Student and officer emails are NOT visibly printed on login modal
   );
 
   assert.doesNotMatch(otpModalHtml, /Quick Test Accounts/i, 'Must not display quick test accounts section');
-  assert.doesNotMatch(otpModalHtml, /abdul\.rahman45@spsmail\.cuny\.edu/i, 'Must not print officer email addresses in OTP modal');
+  assert.doesNotMatch(otpModalHtml, /abdul\.rahman45@login\.cuny\.edu/i, 'Must not print officer email addresses in OTP modal');
   assert.doesNotMatch(otpModalHtml, /vasilah\.siddiqui/i, 'Must not print officer email addresses in OTP modal');
 
   // 2. CunyLoginPortalView must NOT print sample emails
@@ -277,7 +287,7 @@ test('Privacy: Student and officer emails are NOT visibly printed on login modal
   );
 
   assert.doesNotMatch(loginPortalHtml, /Sample CUNY Accounts/i, 'Must not display sample CUNY accounts with emails');
-  assert.doesNotMatch(loginPortalHtml, /abdul\.rahman45@spsmail\.cuny\.edu/i, 'Must not display sample emails in login view');
+  assert.doesNotMatch(loginPortalHtml, /abdul\.rahman45@login\.cuny\.edu/i, 'Must not display sample emails in login view');
 
   // 3. StudentDiscoveryApp public club detail roster must NOT expose personal student emails
   const discoveryHtml = renderToString(
@@ -291,7 +301,7 @@ test('Requirement: Phone view responsiveness prevents horizontal cutoff', () => 
   const aiLeader: EcosystemUser = {
     userId: 'user-abdul-ai',
     name: 'Abdul Rahman',
-    email: 'abdul.rahman@spsmail.cuny.edu',
+    email: 'abdul.rahman@login.cuny.edu',
     title: 'AI Club President',
     roleLayer: 'LEADER',
     departmentOrMajor: 'CUNY SPS Student',
@@ -346,7 +356,7 @@ test('Plan B: requestCunyEmailOtp generates a 6-digit verification code with 10-
   assert.match(rejectRes.message, /Institutional Email Required/i);
 
   // Valid CUNY student email succeeds
-  const testEmail = 'abdul.rahman45@spsmail.cuny.edu';
+  const testEmail = 'abdul.rahman45@login.cuny.edu';
   const res = await requestCunyEmailOtp(testEmail);
 
   assert.equal(res.success, true);
@@ -363,7 +373,7 @@ test('Plan B: requestCunyEmailOtp generates a 6-digit verification code with 10-
 test('Plan B: verifyCunyEmailOtp authenticates student and assigns RBAC clearance strictly based on dynamic executive roster', async () => {
   clearPendingEmailOtp();
 
-  const testEmail = 'abdul.rahman45@spsmail.cuny.edu';
+  const testEmail = 'abdul.rahman45@login.cuny.edu';
   await requestCunyEmailOtp(testEmail);
   const correctCode = getPendingEmailOtp()!.code;
 
@@ -373,7 +383,7 @@ test('Plan B: verifyCunyEmailOtp authenticates student and assigns RBAC clearanc
   assert.match(wrongCodeRes.error!, /Invalid 6-digit code/i);
 
   // 2. Rejects email mismatch
-  const wrongEmailRes = await verifyCunyEmailOtp('other.student@spsmail.cuny.edu', correctCode);
+  const wrongEmailRes = await verifyCunyEmailOtp('other.student@login.cuny.edu', correctCode);
   assert.equal(wrongEmailRes.success, false);
   assert.match(wrongEmailRes.error!, /email mismatch/i);
 
@@ -392,7 +402,7 @@ test('Plan B: verifyCunyEmailOtp authenticates student and assigns RBAC clearanc
 
   // 4. Non-executive CUNY email ONLY receives Level 1 Member clearance
   clearPendingEmailOtp();
-  const unlistedStudentEmail = 'regular.student99@spsmail.cuny.edu';
+  const unlistedStudentEmail = 'regular.student99@login.cuny.edu';
   await requestCunyEmailOtp(unlistedStudentEmail);
   const unlistedCode = getPendingEmailOtp()!.code;
   const memberRes = await verifyCunyEmailOtp(unlistedStudentEmail, unlistedCode);
@@ -406,7 +416,7 @@ test('Plan B: verifyCunyEmailOtp authenticates student and assigns RBAC clearanc
 
 test('Security & Handover: Admin can add, remove, and replace executive officers dynamically upon graduation', async () => {
   // 1. Test adding an executive officer
-  const newOfficerEmail = 'incoming.president26@spsmail.cuny.edu';
+  const newOfficerEmail = 'incoming.president26@login.cuny.edu';
   assert.equal(ecosystemStore.isEmailAuthorizedForExecutive(newOfficerEmail), false);
 
   const added = ecosystemStore.addExecutiveOfficer({
@@ -423,7 +433,7 @@ test('Security & Handover: Admin can add, remove, and replace executive officers
   assert.equal(ecosystemStore.isEmailAuthorizedForExecutive(newOfficerEmail), true);
 
   // 2. Test graduation handover (replace outgoing officer with incoming elected officer)
-  const successorEmail = 'successor.student27@spsmail.cuny.edu';
+  const successorEmail = 'successor.student27@login.cuny.edu';
   const handoverResult = ecosystemStore.replaceExecutiveOfficer(added.id, {
     name: 'Zoya Chen',
     email: successorEmail,

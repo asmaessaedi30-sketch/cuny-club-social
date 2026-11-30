@@ -76,7 +76,7 @@ export function SsoPendingModal({
     const cleanEmail = targetEmail.trim().toLowerCase();
 
     if (!isValidCunyEmail(cleanEmail)) {
-      setOtpError('Please enter a valid CUNY email (e.g. yourname@spsmail.cuny.edu). Only institutional emails are accepted.');
+      setOtpError('Please enter a valid CUNY email (e.g. yourname##@login.cuny.edu). Only institutional emails are accepted.');
       return;
     }
 
@@ -202,7 +202,7 @@ export function SsoPendingModal({
               <div className="space-y-2.5">
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Enter your @spsmail.cuny.edu address:
+                    Enter your @login.cuny.edu address:
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -215,7 +215,7 @@ export function SsoPendingModal({
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') handleSendCode(email);
                       }}
-                      placeholder="e.g. first.last@spsmail.cuny.edu"
+                      placeholder="e.g. first.last##@login.cuny.edu"
                       className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#004B87] font-medium"
                     />
                     <button

@@ -345,7 +345,7 @@ export async function requestCunyEmailOtp(email: string): Promise<{
     return {
       success: false,
       message:
-        'Institutional Email Required: Please enter your official CUNY email (e.g. yourname@spsmail.cuny.edu). Only recognized CUNY domains can be verified.',
+        'Institutional Email Required: Please enter your official CUNY email (e.g. yourname##@login.cuny.edu). Only recognized CUNY domains can be verified.',
       isRealEmailDispatched: false,
       expiresInMinutes: 0,
     };
@@ -519,28 +519,28 @@ export interface SampleCunyEmailOption {
 
 export const SAMPLE_CUNY_EMAILS: SampleCunyEmailOption[] = [
   {
-    email: 'abdul.rahman45@spsmail.cuny.edu',
+    email: 'abdul.rahman45@login.cuny.edu',
     name: 'Abdul Rahman',
     roleTitle: 'AI Club President',
     badge: 'Level 2 Leader',
     roleLayer: 'LEADER',
   },
   {
-    email: 'vasilah.siddiqui@spsmail.cuny.edu',
+    email: 'vasilah.siddiqui42@login.cuny.edu',
     name: 'Vasilah Siddiqui',
     roleTitle: 'MSA President',
     badge: 'Level 2 Leader',
     roleLayer: 'LEADER',
   },
   {
-    email: 'parshotam.lal@cuny.edu',
+    email: 'parshotam.lal@login.cuny.edu',
     name: 'Parshva Shah',
     roleTitle: 'Student Association Co-Chair',
     badge: 'Level 3 Admin',
     roleLayer: 'ADMIN',
   },
   {
-    email: 'elena.rostova@spsmail.cuny.edu',
+    email: 'regular.student99@login.cuny.edu',
     name: 'Elena Rostova',
     roleTitle: 'CUNY SPS Student Member',
     badge: 'Level 1 Member',
