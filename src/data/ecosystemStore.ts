@@ -698,6 +698,7 @@ const STORAGE_KEYS = {
   TASKS: 'cuny_hub_tasks_v1',
   EXECUTIVE_OFFICERS: 'cuny_hub_executive_officers_v5',
   CLUB_SOCIALS: 'cuny_hub_club_socials_v2',
+  CUSTOM_CLUBS: 'cuny_hub_custom_clubs_v2',
 };
 
 class EcosystemStore {
@@ -709,6 +710,7 @@ class EcosystemStore {
   private tasks: ClubLeaderTask[] = INITIAL_CLUB_TASKS;
   private executiveOfficers: ExecutiveOfficerRecord[] = INITIAL_EXECUTIVE_OFFICERS;
   private clubSocials: Record<string, { whatsapp?: string; instagram?: string; website?: string }> = {};
+  private customClubs: ClubDiscoveryItem[] = [];
   private listeners: Set<() => void> = new Set();
   private realtimeUnsubscribe: (() => void) | null = null;
   private isSyncingWithCloud = false;
@@ -815,9 +817,30 @@ class EcosystemStore {
           this.clubSocials = {};
         }
       }
+
+      const savedClubs = localStorage.getItem(STORAGE_KEYS.CUSTOM_CLUBS);
+      if (savedClubs) {
+        try {
+          this.customClubs = JSON.parse(savedClubs);
+          this.applyCustomClubsToCatalog();
+        } catch {
+          this.customClubs = [];
+        }
+      }
     } catch (e) {
       console.warn('Failed to load ecosystem data from localStorage', e);
     }
+  }
+
+  private applyCustomClubsToCatalog() {
+    this.customClubs.forEach((club) => {
+      const idx = CLUBS_DATA.findIndex((c) => c.clubId === club.clubId);
+      if (idx === -1) {
+        CLUBS_DATA.push(club);
+      } else {
+        CLUBS_DATA[idx] = club;
+      }
+    });
   }
 
   private formatSocialUrl(platform: 'whatsapp' | 'instagram' | 'website', input: string): string {
@@ -912,6 +935,7 @@ class EcosystemStore {
       localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(this.tasks));
       localStorage.setItem(STORAGE_KEYS.EXECUTIVE_OFFICERS, JSON.stringify(this.executiveOfficers));
       localStorage.setItem(STORAGE_KEYS.CLUB_SOCIALS, JSON.stringify(this.clubSocials));
+      localStorage.setItem(STORAGE_KEYS.CUSTOM_CLUBS, JSON.stringify(this.customClubs));
     } catch (e) {
       console.warn('Failed to save ecosystem data to localStorage', e);
     }
@@ -1347,6 +1371,94 @@ class EcosystemStore {
     const updated = deleteCustomEvent(eventId);
     this.notify();
     return updated;
+  }
+
+  // ============================================================================
+  // Club Catalog Management (Admin Platform Authority)
+  // ============================================================================
+  public addClub(data: {
+    name: string;
+    shortCode: string;
+    category: string;
+    description: string;
+    contactEmail: string;
+    whoItWelcomes?: string;
+    accentColor?: string;
+    joinUrl?: string;
+    whatsapp?: string;
+    instagram?: string;
+    website?: string;
+  }): ClubDiscoveryItem {
+    const slug = data.shortCode.toLowerCase().replace(/[^a-z0-9]/g, '-');
+    const clubId = `club-${slug}-${Date.now().toString(36).slice(-4)}`;
+
+    const channels: ClubChannel[] = [];
+    if (data.whatsapp?.trim()) {
+      channels.push({
+        platform: 'whatsapp',
+        actionLabel: 'Join WhatsApp',
+        url: this.formatSocialUrl('whatsapp', data.whatsapp),
+        badge: 'Verified Official Link',
+        description: 'Official club community chat for meeting alerts and peer collaboration.',
+      });
+    }
+    if (data.instagram?.trim()) {
+      channels.push({
+        platform: 'instagram',
+        actionLabel: 'Follow on Instagram',
+        url: this.formatSocialUrl('instagram', data.instagram),
+        badge: 'Verified Official Link',
+        description: 'Official club Instagram profile for announcements and recaps.',
+      });
+    }
+    if (data.website?.trim()) {
+      channels.push({
+        platform: 'website',
+        actionLabel: 'Visit Official Website',
+        url: this.formatSocialUrl('website', data.website),
+        badge: 'Verified Official Link',
+        description: 'Official club website or OpenLab student community portal.',
+      });
+    }
+
+    const newClub: ClubDiscoveryItem = {
+      clubId,
+      name: data.name.trim(),
+      shortCode: data.shortCode.trim().toUpperCase(),
+      category: data.category || 'Academic & Professional',
+      description: data.description.trim(),
+      contactEmail: data.contactEmail.trim().toLowerCase(),
+      whoItWelcomes:
+        data.whoItWelcomes?.trim() ||
+        `Welcomes all undergraduate, graduate, online, and hybrid CUNY SPS students interested in ${data.name.trim()}.`,
+      accentColor: data.accentColor || '#4F46E5',
+      isFeatured: false,
+      joinUrl: data.joinUrl?.trim() || 'https://sps.cuny.edu/student-success/student-life/student-clubs-and-organizations',
+      channels,
+      logoUrl: undefined,
+      logoSource: 'Official CUNY SPS Student Organization',
+    };
+
+    this.customClubs = [...this.customClubs.filter((c) => c.clubId !== clubId), newClub];
+    const existingIndex = CLUBS_DATA.findIndex((c) => c.clubId === clubId);
+    if (existingIndex === -1) {
+      CLUBS_DATA.push(newClub);
+    } else {
+      CLUBS_DATA[existingIndex] = newClub;
+    }
+
+    this.saveToStorage();
+    return newClub;
+  }
+
+  public deleteClub(clubId: string): boolean {
+    this.customClubs = this.customClubs.filter((c) => c.clubId !== clubId);
+    const idx = CLUBS_DATA.findIndex((c) => c.clubId === clubId);
+    if (idx !== -1) {
+      CLUBS_DATA.splice(idx, 1);
+    }
+    this.saveToStorage();
+    return true;
   }
 }
 

@@ -92,6 +92,20 @@ export function AdminPortalView({
   const [showAddOfficerModal, setShowAddOfficerModal] = useState(false);
   const [replacingOfficer, setReplacingOfficer] = useState<ExecutiveOfficerRecord | null>(null);
 
+  // New Club Charter Form State (Admin Authority)
+  const [showAddClubModal, setShowAddClubModal] = useState(false);
+  const [newClubName, setNewClubName] = useState('');
+  const [newClubShortCode, setNewClubShortCode] = useState('');
+  const [newClubCategory, setNewClubCategory] = useState('Academic & Technology');
+  const [newClubEmail, setNewClubEmail] = useState('');
+  const [newClubDescription, setNewClubDescription] = useState('');
+  const [newClubWelcomes, setNewClubWelcomes] = useState('');
+  const [newClubAccentColor, setNewClubAccentColor] = useState('#7C3AED');
+  const [newClubWhatsapp, setNewClubWhatsapp] = useState('');
+  const [newClubInstagram, setNewClubInstagram] = useState('');
+  const [newClubWebsite, setNewClubWebsite] = useState('');
+  const [addClubError, setAddClubError] = useState<string | null>(null);
+
   // New Officer Form State
   const [newOfficerName, setNewOfficerName] = useState('');
   const [newOfficerEmail, setNewOfficerEmail] = useState('');
@@ -223,6 +237,60 @@ export function AdminPortalView({
   const handleAdminDeleteEvent = (eventId: string, title: string) => {
     ecosystemStore.deleteEvent(eventId);
     showToast(`Deleted event "${title}".`);
+  };
+
+  // Charter New Club Submit Handler (Admin Authority)
+  const handleAddClubSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setAddClubError(null);
+
+    const name = newClubName.trim();
+    const shortCode = newClubShortCode.trim().toUpperCase();
+    const email = newClubEmail.trim().toLowerCase();
+    const description = newClubDescription.trim();
+
+    if (!name) {
+      setAddClubError('Please enter the club name.');
+      return;
+    }
+    if (!shortCode) {
+      setAddClubError('Please enter a short code / acronym (e.g. ROBO, FIS).');
+      return;
+    }
+    if (!email || !email.includes('@')) {
+      setAddClubError('Please enter a valid institutional contact email.');
+      return;
+    }
+    if (!description) {
+      setAddClubError('Please provide a brief club description / mission.');
+      return;
+    }
+
+    const createdClub = ecosystemStore.addClub({
+      name,
+      shortCode,
+      category: newClubCategory,
+      description,
+      contactEmail: email,
+      whoItWelcomes: newClubWelcomes.trim() || undefined,
+      accentColor: newClubAccentColor,
+      whatsapp: newClubWhatsapp.trim() || undefined,
+      instagram: newClubInstagram.trim() || undefined,
+      website: newClubWebsite.trim() || undefined,
+    });
+
+    setSelectedManageClubId(createdClub.clubId);
+    setShowAddClubModal(false);
+    setNewClubName('');
+    setNewClubShortCode('');
+    setNewClubEmail('');
+    setNewClubDescription('');
+    setNewClubWelcomes('');
+    setNewClubWhatsapp('');
+    setNewClubInstagram('');
+    setNewClubWebsite('');
+
+    showToast(`Chartered new student club: ${createdClub.name}! Live on public directory.`);
   };
 
   // Add Officer Submit Handler
@@ -1014,22 +1082,33 @@ export function AdminPortalView({
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
-                <label className="text-xs font-bold text-slate-700 shrink-0">Select Club:</label>
-                <select
-                  value={selectedManageClubId}
-                  onChange={(e) => {
-                    setSelectedManageClubId(e.target.value);
-                    refreshManageClub(e.target.value);
-                  }}
-                  className="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 max-w-xs truncate cursor-pointer shadow-xs"
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowAddClubModal(true)}
+                  className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer shrink-0"
                 >
-                  {CLUBS_DATA.map((c) => (
-                    <option key={c.clubId} value={c.clubId}>
-                      {c.name} ({c.shortCode})
-                    </option>
-                  ))}
-                </select>
+                  <Plus className="w-4 h-4" />
+                  <span>Charter New Club</span>
+                </button>
+
+                <div className="flex items-center gap-2">
+                  <label className="text-xs font-bold text-slate-700 shrink-0">Select Club:</label>
+                  <select
+                    value={selectedManageClubId}
+                    onChange={(e) => {
+                      setSelectedManageClubId(e.target.value);
+                      refreshManageClub(e.target.value);
+                    }}
+                    className="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 max-w-xs truncate cursor-pointer shadow-xs"
+                  >
+                    {CLUBS_DATA.map((c) => (
+                      <option key={c.clubId} value={c.clubId}>
+                        {c.name} ({c.shortCode})
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
 
@@ -1589,6 +1668,185 @@ export function AdminPortalView({
                 >
                   <GraduationCap className="w-4 h-4" />
                   <span>Complete Graduation Handover</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: Charter New Student Organization */}
+      {showAddClubModal && (
+        <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+            <div className="p-4 sm:p-5 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
+                  <Building2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-base text-white">Charter New Student Club</h3>
+                  <p className="text-xs text-slate-300">Authorize and publish a recognized organization</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAddClubModal(false);
+                  setAddClubError(null);
+                }}
+                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddClubSubmit} className="p-5 space-y-4 text-xs overflow-y-auto">
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-1">
+                <span className="font-bold flex items-center gap-1.5 text-emerald-900">
+                  <Building2 className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>CUNY SPS Student Organization Charter</span>
+                </span>
+                <p className="text-[11px] text-emerald-800 leading-relaxed">
+                  Chartered clubs immediately appear in the student directory, campus calendar, executive rosters, and leadership portals.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block font-bold text-slate-700 mb-1">Club Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={newClubName}
+                    onChange={(e) => setNewClubName(e.target.value)}
+                    placeholder="e.g. Finance & Investment Society"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Acronym / Code *</label>
+                  <input
+                    type="text"
+                    required
+                    value={newClubShortCode}
+                    onChange={(e) => setNewClubShortCode(e.target.value)}
+                    placeholder="e.g. FIS"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 font-mono font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Official Category *</label>
+                  <select
+                    value={newClubCategory}
+                    onChange={(e) => setNewClubCategory(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium"
+                  >
+                    <option value="Academic & Technology">Academic &amp; Technology</option>
+                    <option value="Academic & Professional">Academic &amp; Professional</option>
+                    <option value="Advocacy & Community">Advocacy &amp; Community</option>
+                    <option value="Arts, Media & Creative">Arts, Media &amp; Creative</option>
+                    <option value="Identity, Faith & Cultural">Identity, Faith &amp; Cultural</option>
+                    <option value="Social & Special Interest">Social &amp; Special Interest</option>
+                    <option value="Wellness & Peer Support">Wellness &amp; Peer Support</option>
+                    <option value="Honor Societies">Honor Societies</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Official Contact Email *</label>
+                  <input
+                    type="email"
+                    required
+                    value={newClubEmail}
+                    onChange={(e) => setNewClubEmail(e.target.value)}
+                    placeholder="club@spsmail.cuny.edu"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 font-medium"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Club Mission &amp; Overview *</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={newClubDescription}
+                  onChange={(e) => setNewClubDescription(e.target.value)}
+                  placeholder="Outline the purpose, activities, and goals of this student organization..."
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Who It Welcomes (Optional)</label>
+                <input
+                  type="text"
+                  value={newClubWelcomes}
+                  onChange={(e) => setNewClubWelcomes(e.target.value)}
+                  placeholder="Welcomes all undergraduate, graduate, online, and hybrid students..."
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900"
+                />
+              </div>
+
+              {/* Initial Channels */}
+              <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+                <span className="font-bold text-slate-900 block flex items-center gap-1.5">
+                  <Share2 className="w-3.5 h-3.5 text-indigo-600" />
+                  <span>Initial Communication Channels (Optional)</span>
+                </span>
+
+                <div className="space-y-2">
+                  <input
+                    type="text"
+                    value={newClubWhatsapp}
+                    onChange={(e) => setNewClubWhatsapp(e.target.value)}
+                    placeholder="WhatsApp invite link (https://chat.whatsapp.com/...)"
+                    className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white font-mono"
+                  />
+                  <input
+                    type="text"
+                    value={newClubInstagram}
+                    onChange={(e) => setNewClubInstagram(e.target.value)}
+                    placeholder="Instagram handle or URL (@club_name)"
+                    className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-pink-500 focus:outline-none bg-white font-mono"
+                  />
+                  <input
+                    type="url"
+                    value={newClubWebsite}
+                    onChange={(e) => setNewClubWebsite(e.target.value)}
+                    placeholder="Official website or OpenLab hub (https://...)"
+                    className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white font-mono"
+                  />
+                </div>
+              </div>
+
+              {addClubError && (
+                <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 font-medium text-[11px] flex items-center gap-1.5">
+                  <X className="w-4 h-4 text-red-500 shrink-0" />
+                  <span>{addClubError}</span>
+                </div>
+              )}
+
+              <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAddClubModal(false);
+                    setAddClubError(null);
+                  }}
+                  className="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
+                >
+                  <Check className="w-4 h-4" />
+                  <span>Charter &amp; Publish Club</span>
                 </button>
               </div>
             </form>

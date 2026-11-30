@@ -692,3 +692,37 @@ test('Feature: Club Leader and Admin Event Creation and Calendar Publishing', ()
   const aiEventsAfterDelete = ecosystemStore.getClubEvents('club-ai');
   assert.equal(aiEventsAfterDelete.some((e) => e.eventId === customEventId), false, 'Deleted event must be removed');
 });
+
+test('Feature: Admin Chartering and Adding New Clubs', () => {
+  const newClubData = {
+    name: 'Robotics & Hardware Society',
+    shortCode: 'ROBO',
+    category: 'Academic & Technology',
+    description: 'Hands-on IoT, microcontroller, and robotics community for CUNY SPS engineers.',
+    contactEmail: 'robotics@spsmail.cuny.edu',
+    whoItWelcomes: 'Welcomes all students interested in embedded hardware and robotics.',
+    whatsapp: 'https://chat.whatsapp.com/RoboBuildRoom',
+    instagram: '@cuny_robotics',
+    website: 'https://openlab.sps.cuny.edu/robotics/',
+  };
+
+  const createdClub = ecosystemStore.addClub(newClubData);
+
+  assert.ok(createdClub.clubId.startsWith('club-robo-'), 'Must generate slug-based clubId');
+  assert.equal(createdClub.name, 'Robotics & Hardware Society');
+  assert.equal(createdClub.shortCode, 'ROBO');
+  assert.equal(createdClub.category, 'Academic & Technology');
+  assert.equal(createdClub.contactEmail, 'robotics@spsmail.cuny.edu');
+
+  // Must exist in CLUBS_DATA
+  const foundInCatalog = CLUBS_DATA.find((c) => c.clubId === createdClub.clubId);
+  assert.ok(foundInCatalog, 'Chartered club must immediately exist in CLUBS_DATA');
+  assert.equal(foundInCatalog?.channels.length, 3, 'Must have WhatsApp, Instagram, and Website channels');
+
+  const insta = foundInCatalog?.channels.find((ch) => ch.platform === 'instagram');
+  assert.equal(insta?.url, 'https://www.instagram.com/cuny_robotics/');
+
+  // Clean up
+  ecosystemStore.deleteClub(createdClub.clubId);
+  assert.equal(CLUBS_DATA.some((c) => c.clubId === createdClub.clubId), false, 'Deleted club must be removed from catalog');
+});

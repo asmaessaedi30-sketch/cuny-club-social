@@ -597,7 +597,6 @@ export function PublicCampusDirectory({
                       required
                       value={applicantName}
                       onChange={(e) => setApplicantName(e.target.value)}
-                      placeholder="e.g., Jordan Alvarez"
                       className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
                     />
                   </div>
@@ -611,7 +610,6 @@ export function PublicCampusDirectory({
                       required
                       value={applicantEmail}
                       onChange={(e) => setApplicantEmail(e.target.value)}
-                      placeholder="name@spsmail.cuny.edu"
                       className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
                     />
                   </div>
@@ -625,7 +623,6 @@ export function PublicCampusDirectory({
                       required
                       value={applicantMajor}
                       onChange={(e) => setApplicantMajor(e.target.value)}
-                      placeholder="e.g., B.S. Information Systems"
                       className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
                     />
                   </div>
@@ -654,7 +651,6 @@ export function PublicCampusDirectory({
                 required
                 value={reasonInput}
                 onChange={(e) => setReasonInput(e.target.value)}
-                placeholder="Share your interest in club events, workshops, or student leadership..."
                 className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
               />
             </div>
