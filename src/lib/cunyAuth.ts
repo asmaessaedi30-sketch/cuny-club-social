@@ -351,6 +351,18 @@ export async function requestCunyEmailOtp(email: string): Promise<{
     };
   }
 
+  // Strict Executive Officer Security Policy:
+  // Only active executive officers on the Admin's verified registry can receive an institutional verification code.
+  if (!ecosystemStore.isEmailAuthorizedForExecutive(normalized)) {
+    return {
+      success: false,
+      message:
+        'Access Denied: This email is not listed on the active CUNY SPS Executive Officer Registry. Please contact Student Life or your club administrator.',
+      isRealEmailDispatched: false,
+      expiresInMinutes: 0,
+    };
+  }
+
   // 1. If Supabase is connected, dispatch REAL email via Supabase Auth
   const { isConfigured } = getActiveSupabaseCredentials();
   if (isConfigured) {
@@ -465,6 +477,15 @@ export async function verifyCunyEmailOtp(
 
   // Success! Resolve persona
   clearPendingEmailOtp();
+
+  // Strict Executive Officer Security Policy:
+  if (!ecosystemStore.isEmailAuthorizedForExecutive(normalizedEmail)) {
+    return {
+      success: false,
+      error:
+        'Access Denied: This email is not listed on the active CUNY SPS Executive Officer Registry. Please contact Student Life or your club administrator.',
+    };
+  }
 
   const matchingPersonas = findPersonasByEmail(normalizedEmail);
   let resolvedUser: EcosystemUser;

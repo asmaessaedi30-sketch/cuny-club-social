@@ -466,18 +466,12 @@ test('Plan B: verifyCunyEmailOtp authenticates student and assigns RBAC clearanc
   // Verify session saved in store
   assert.equal(ecosystemStore.getCurrentUser()?.email, testEmail);
 
-  // 4. Non-executive CUNY email ONLY receives Level 1 Member clearance
+  // 4. Non-executive or unlisted CUNY email is strictly rejected with Access Denied message
   clearPendingEmailOtp();
   const unlistedStudentEmail = 'regular.student99@login.cuny.edu';
-  await requestCunyEmailOtp(unlistedStudentEmail);
-  const unlistedCode = getPendingEmailOtp()!.code;
-  const memberRes = await verifyCunyEmailOtp(unlistedStudentEmail, unlistedCode);
-
-  assert.equal(memberRes.success, true);
-  assert.ok(memberRes.user);
-  assert.equal(memberRes.user.name, 'Regular Student99');
-  assert.equal(memberRes.user.roleLayer, 'MEMBER', 'Unauthorized emails must only receive Level 1 Member clearance');
-  assert.equal(memberRes.user.clearanceLevel, 1);
+  const rejectUnlisted = await requestCunyEmailOtp(unlistedStudentEmail);
+  assert.equal(rejectUnlisted.success, false);
+  assert.match(rejectUnlisted.message, /Access Denied: This email is not listed on the active CUNY SPS Executive Officer Registry/i);
 });
 
 test('Security & Handover: Admin can add, remove, and replace executive officers dynamically upon graduation', async () => {
@@ -515,13 +509,23 @@ test('Security & Handover: Admin can add, remove, and replace executive officers
   assert.equal(outgoingRecord?.status, 'Graduated', 'Outgoing officer status must be Graduated');
   assert.equal(ecosystemStore.isEmailAuthorizedForExecutive(newOfficerEmail), false, 'Outgoing officer must lose executive authorization');
 
-  // Incoming officer is immediately active
+  // Graduated officer CANNOT receive a verification code
+  const graduatedOtpAttempt = await requestCunyEmailOtp(newOfficerEmail);
+  assert.equal(graduatedOtpAttempt.success, false);
+  assert.match(graduatedOtpAttempt.message, /Access Denied: This email is not listed on the active CUNY SPS Executive Officer Registry/i);
+
+  // Incoming officer is immediately active and can receive code
   assert.equal(ecosystemStore.isEmailAuthorizedForExecutive(successorEmail), true, 'Incoming successor must be authorized');
+  const incomingOtpAttempt = await requestCunyEmailOtp(successorEmail);
+  assert.equal(incomingOtpAttempt.success, true);
 
   // 3. Test direct revocation
   const revoked = ecosystemStore.removeExecutiveOfficer(handoverResult.newOfficer.id);
   assert.equal(revoked, true);
   assert.equal(ecosystemStore.isEmailAuthorizedForExecutive(successorEmail), false, 'Revoked officer loses executive privilege');
+  const revokedOtpAttempt = await requestCunyEmailOtp(successorEmail);
+  assert.equal(revokedOtpAttempt.success, false);
+  assert.match(revokedOtpAttempt.message, /Access Denied: This email is not listed on the active CUNY SPS Executive Officer Registry/i);
 });
 
 test('RBAC Isolation & Level 2 Access: Asma Essaedi is strictly Level 2 MSA Marketing Lead & Social Media Coordinator', () => {

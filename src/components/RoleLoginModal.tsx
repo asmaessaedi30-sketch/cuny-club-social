@@ -104,6 +104,11 @@ export function RoleLoginModal({
       return;
     }
 
+    if (!ecosystemStore.isEmailAuthorizedForExecutive(trimmed)) {
+      setErrorNotice('Access Denied: This email is not listed on the active CUNY SPS Executive Officer Registry. Please contact Student Life or your club administrator.');
+      return;
+    }
+
     const matched = findPersonasByEmail(trimmed);
     const targetUser: EcosystemUser = matched[0] || {
       userId: `cuny-user-${Date.now()}`,
