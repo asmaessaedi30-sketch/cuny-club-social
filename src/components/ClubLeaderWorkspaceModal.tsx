@@ -510,7 +510,7 @@ export function ClubLeaderWorkspaceModal({
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                           <div className="text-sm font-bold text-slate-900">{req.studentName}</div>
-                          <div className="text-xs text-indigo-600 font-medium">{req.studentEmail} • {req.major}</div>
+                          <div className="text-xs text-indigo-600 font-mono">{req.studentEmail}</div>
                         </div>
                         <div className="flex items-center gap-2">
                           <span

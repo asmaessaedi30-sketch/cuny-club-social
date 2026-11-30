@@ -505,7 +505,6 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
                     <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold">
                       <th className="py-2.5 px-4">Member</th>
                       <th className="py-2.5 px-4">Role &amp; Title</th>
-                      <th className="py-2.5 px-4">Program</th>
                       <th className="py-2.5 px-4">Authorized By</th>
                       <th className="py-2.5 px-4">Membership Status</th>
                     </tr>
@@ -523,7 +522,6 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
                             <div className="text-[11px] text-[#004B87] font-medium">{m.officerTitle}</div>
                           )}
                         </td>
-                        <td className="py-2.5 px-4 text-slate-600">{m.departmentOrMajor || 'CUNY SPS'}</td>
                         <td className="py-2.5 px-4 text-slate-600">
                           {m.authorizedBy} · {new Date(m.authorizedAt).toLocaleDateString()}
                         </td>

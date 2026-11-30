@@ -864,7 +864,6 @@ export function ClubMemberDirectory({
                     <thead>
                       <tr className="border-b border-slate-200 text-xs font-semibold text-slate-600">
                         <th className="py-3 px-4">Student Member</th>
-                        <th className="py-3 px-4">Academic Program</th>
                         <th className="py-3 px-4">Club Officer Role</th>
                         <th className="py-3 px-4">Hub Access Level</th>
                         <th className="py-3 px-4">Status</th>
@@ -891,9 +890,6 @@ export function ClubMemberDirectory({
                               <div className="font-mono text-[11px] text-slate-500">
                                 {member.email}
                               </div>
-                            </td>
-                            <td className="py-3.5 px-4 text-slate-700">
-                              {member.departmentOrMajor}
                             </td>
                             <td className="py-3.5 px-4">
                               {member.canManage ? (

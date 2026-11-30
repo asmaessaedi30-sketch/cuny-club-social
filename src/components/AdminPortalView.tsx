@@ -542,7 +542,7 @@ export function AdminPortalView({
                               {req.clubName}
                             </span>
                             <h5 className="text-sm font-bold text-slate-900 mt-1">{req.studentName}</h5>
-                            <div className="text-xs text-slate-500">{req.studentEmail} • {req.major}</div>
+                            <div className="text-xs text-slate-500 font-mono">{req.studentEmail}</div>
                           </div>
                           <span
                             className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
@@ -782,7 +782,7 @@ export function AdminPortalView({
               <div>
                 <h3 className="text-base font-bold text-slate-900">Member Data &amp; Institutional Email Puller</h3>
                 <p className="text-xs text-slate-500">
-                  Pull verified member rosters, student emails, and academic majors for administrative reporting and announcements.
+                  Pull verified member rosters and student emails for administrative reporting and announcements.
                 </p>
               </div>
 

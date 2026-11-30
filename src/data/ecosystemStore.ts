@@ -477,7 +477,7 @@ const INITIAL_CLUB_TASKS: ClubLeaderTask[] = [
     id: 'task-ai-4',
     clubId: 'club-ai',
     title: 'Review 3 Pending Student Member Join Applications',
-    description: 'Assess applicant majors and welcome new prospective members into the official directory.',
+    description: 'Review student applications and welcome new prospective members into the official directory.',
     assigneeName: 'Abdul Rahman',
     status: 'review',
     priority: 'Medium',

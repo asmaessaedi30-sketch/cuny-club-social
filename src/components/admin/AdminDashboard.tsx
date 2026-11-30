@@ -2631,7 +2631,6 @@ export function AdminDashboard({
                     <th className="py-2.5 px-4">Verified Student</th>
                     <th className="py-2.5 px-4">Club</th>
                     <th className="py-2.5 px-4">Role &amp; Officer Title</th>
-                    <th className="py-2.5 px-4">Program / Major</th>
                     <th className="py-2.5 px-4">Authorized By</th>
                     <th className="py-2.5 px-4">Status</th>
                     <th className="py-2.5 px-4 text-right">Platform Access</th>
@@ -2664,9 +2663,6 @@ export function AdminDashboard({
                               {m.officerTitle}
                             </div>
                           )}
-                        </td>
-                        <td className="py-3 px-4 text-slate-600">
-                          {m.departmentOrMajor || 'CUNY SPS'}
                         </td>
                         <td className="py-3 px-4 text-slate-600">
                           <div>{m.authorizedBy}</div>
