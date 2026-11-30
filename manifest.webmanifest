@@ -33,7 +33,7 @@
     {
       "name": "Explore Clubs",
       "short_name": "Clubs",
-      "description": "Browse 34 recognized CUNY SPS student organizations",
+      "description": "Browse recognized CUNY SPS student organizations",
       "url": "./#clubs",
       "icons": [{ "src": "./icons/pwa-192x192.png", "sizes": "192x192" }]
     },
