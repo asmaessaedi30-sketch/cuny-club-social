@@ -120,6 +120,120 @@ export interface ClubLeaderTask {
 }
 
 // Preloaded Institutional Personas for 3 Access Layers
+export interface ExecutiveOfficerRecord {
+  id: string;
+  name: string;
+  email: string;
+  roleLayer: 'LEADER' | 'ADMIN';
+  title: string;
+  departmentOrMajor: string;
+  associatedClubId?: string;
+  associatedClubName?: string;
+  status: 'Active' | 'Graduated';
+  addedAt: string;
+  graduatedAt?: string;
+}
+
+export const INITIAL_EXECUTIVE_OFFICERS: ExecutiveOfficerRecord[] = [
+  // Layer 3: Student Association & Platform Admins
+  {
+    id: 'exec-admin-parsh',
+    name: 'Parshotam Lal (Parsh)',
+    email: 'parshotam.lal@cuny.edu',
+    roleLayer: 'ADMIN',
+    title: 'Student Association Co-Chair / Platform Admin',
+    departmentOrMajor: 'Student Association Executive Board',
+    status: 'Active',
+    addedAt: '2026-09-01T00:00:00.000Z',
+  },
+  {
+    id: 'exec-admin-anthony',
+    name: 'Anthony Sweeney',
+    email: 'anthony.sweeney@cuny.edu',
+    roleLayer: 'ADMIN',
+    title: 'Student Life Systems Admin',
+    departmentOrMajor: 'Office of Student Life',
+    status: 'Active',
+    addedAt: '2026-09-01T00:00:00.000Z',
+  },
+
+  // Layer 2: Club Leaders / Executives - AI Club
+  {
+    id: 'exec-ai-abdul',
+    name: 'Abdul Rahman',
+    email: 'abdul.rahman45@spsmail.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'AI Club President',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-ai',
+    associatedClubName: 'Artificial Intelligence Club',
+    status: 'Active',
+    addedAt: '2026-09-01T00:00:00.000Z',
+  },
+  {
+    id: 'exec-ai-mehreen',
+    name: 'Mehreen Gillani',
+    email: 'mehreen.gillani42@stu-mail.sps.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'AI Club Secretary',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-ai',
+    associatedClubName: 'Artificial Intelligence Club',
+    status: 'Active',
+    addedAt: '2026-09-01T00:00:00.000Z',
+  },
+  {
+    id: 'exec-ai-alina',
+    name: 'Alina Repin',
+    email: 'alina.repin79@login.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'AI Club Treasurer',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-ai',
+    associatedClubName: 'Artificial Intelligence Club',
+    status: 'Active',
+    addedAt: '2026-09-01T00:00:00.000Z',
+  },
+
+  // Layer 2: Club Leaders / Executives - MSA
+  {
+    id: 'exec-msa-vasilah',
+    name: 'Vasilah Siddiqui',
+    email: 'vasilah.siddiqui42@login.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'MSA President',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-msa',
+    associatedClubName: 'Muslim Students Association (MSA)',
+    status: 'Active',
+    addedAt: '2026-09-01T00:00:00.000Z',
+  },
+  {
+    id: 'exec-msa-sarosh',
+    name: 'Sarosh Karim',
+    email: 'sarosh.karim45@login.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'MSA Secretary',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-msa',
+    associatedClubName: 'Muslim Students Association (MSA)',
+    status: 'Active',
+    addedAt: '2026-09-01T00:00:00.000Z',
+  },
+  {
+    id: 'exec-msa-asma',
+    name: 'Asma Essaedi',
+    email: 'asma.essaedi89@stu-mail.sps.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'MSA Marketing Lead & Social Media Coordinator',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-msa',
+    associatedClubName: 'Muslim Students Association (MSA)',
+    status: 'Active',
+    addedAt: '2026-09-01T00:00:00.000Z',
+  },
+];
+
 export const DEFAULT_PERSONAS: EcosystemUser[] = [
   // Layer 3: Student Association & Platform Admins
   {
@@ -437,25 +551,61 @@ const INITIAL_CLUB_TASKS: ClubLeaderTask[] = [
 
 /**
  * Find all matching personas for an email (case-insensitive & trimmed).
- * Matches exact email addresses or matching CUNY login usernames across CUNY domains.
- * If a leader has multiple roles (e.g. Abdul Rahman in AI Club and MSA), returns all matching personas.
+ * Checks the live dynamic executive roster governed by Platform Admins.
+ * Only verified emails on the active executive roster receive Level 2/3 executive privileges.
  */
 export function findPersonasByEmail(email: string): EcosystemUser[] {
   if (!email) return [];
   const normalized = email.trim().toLowerCase();
 
-  // 1. Direct exact match
-  const exact = DEFAULT_PERSONAS.filter((p) => p.email.trim().toLowerCase() === normalized);
-  if (exact.length > 0) return exact;
-
-  // 2. CUNY username matching (e.g. firstname.lastname##@login.cuny.edu vs firstname.lastname##@stu-mail.sps.cuny.edu)
-  if (normalized.includes('@')) {
-    const userPart = normalized.split('@')[0];
-    const userMatches = DEFAULT_PERSONAS.filter((p) => {
-      const pUser = p.email.trim().toLowerCase().split('@')[0];
-      return pUser === userPart;
+  // 1. Live dynamic executive officers in ecosystemStore
+  try {
+    const activeOfficers = ecosystemStore.getActiveExecutiveOfficers();
+    const execMatches = activeOfficers.filter((o) => {
+      const oEmail = o.email.trim().toLowerCase();
+      if (oEmail === normalized) return true;
+      if (normalized.includes('@') && oEmail.includes('@')) {
+        return normalized.split('@')[0] === oEmail.split('@')[0];
+      }
+      return false;
     });
-    if (userMatches.length > 0) return userMatches;
+
+    if (execMatches.length > 0) {
+      return execMatches.map((o) => ({
+        userId: o.id,
+        name: o.name,
+        email: normalized,
+        roleLayer: o.roleLayer,
+        title: o.title,
+        departmentOrMajor: o.departmentOrMajor,
+        associatedClubId: o.associatedClubId,
+        associatedClubName: o.associatedClubName,
+        isPlatformAdmin: o.roleLayer === 'ADMIN',
+        avatarInitials: o.name
+          .split(' ')
+          .map((n) => n[0])
+          .join('')
+          .slice(0, 2)
+          .toUpperCase() || 'EX',
+      }));
+    }
+  } catch {
+    // fallback to initial list if store initializing
+    const execMatches = INITIAL_EXECUTIVE_OFFICERS.filter((o) => o.status === 'Active' && o.email.toLowerCase() === normalized);
+    if (execMatches.length > 0) {
+      return execMatches.map((o) => ({
+        userId: o.id,
+        name: o.name,
+        email: normalized,
+        roleLayer: o.roleLayer,
+        title: o.title,
+        departmentOrMajor: o.departmentOrMajor,
+        associatedClubId: o.associatedClubId,
+        associatedClubName: o.associatedClubName,
+        isPlatformAdmin: o.roleLayer === 'ADMIN',
+        avatarInitials: o.name.slice(0, 2).toUpperCase(),
+      }));
+    }
   }
 
   return [];
@@ -483,6 +633,7 @@ const STORAGE_KEYS = {
   BUDGET_REQUESTS: 'cuny_hub_budget_requests_v9',
   COLLAB_REQUESTS: 'cuny_hub_collab_requests_v9',
   TASKS: 'cuny_hub_tasks_v1',
+  EXECUTIVE_OFFICERS: 'cuny_hub_executive_officers_v1',
 };
 
 class EcosystemStore {
@@ -492,6 +643,7 @@ class EcosystemStore {
   private budgetRequests: BudgetRequest[] = INITIAL_BUDGET_REQUESTS;
   private collabRequests: CollaborationRequest[] = INITIAL_COLLAB_REQUESTS;
   private tasks: ClubLeaderTask[] = INITIAL_CLUB_TASKS;
+  private executiveOfficers: ExecutiveOfficerRecord[] = INITIAL_EXECUTIVE_OFFICERS;
   private listeners: Set<() => void> = new Set();
   private realtimeUnsubscribe: (() => void) | null = null;
   private isSyncingWithCloud = false;
@@ -579,6 +731,15 @@ class EcosystemStore {
 
       const savedTasks = localStorage.getItem(STORAGE_KEYS.TASKS);
       if (savedTasks) this.tasks = JSON.parse(savedTasks);
+
+      const savedExec = localStorage.getItem(STORAGE_KEYS.EXECUTIVE_OFFICERS);
+      if (savedExec) {
+        try {
+          this.executiveOfficers = JSON.parse(savedExec);
+        } catch {
+          this.executiveOfficers = INITIAL_EXECUTIVE_OFFICERS;
+        }
+      }
     } catch (e) {
       console.warn('Failed to load ecosystem data from localStorage', e);
     }
@@ -597,6 +758,7 @@ class EcosystemStore {
       localStorage.setItem(STORAGE_KEYS.BUDGET_REQUESTS, JSON.stringify(this.budgetRequests));
       localStorage.setItem(STORAGE_KEYS.COLLAB_REQUESTS, JSON.stringify(this.collabRequests));
       localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(this.tasks));
+      localStorage.setItem(STORAGE_KEYS.EXECUTIVE_OFFICERS, JSON.stringify(this.executiveOfficers));
     } catch (e) {
       console.warn('Failed to save ecosystem data to localStorage', e);
     }
@@ -637,6 +799,81 @@ class EcosystemStore {
   public logout() {
     this.currentUser = null;
     this.saveToStorage();
+  }
+
+  // ==============================================================================
+  // EXECUTIVE OFFICERS & ACCESS CONTROL (Graduation & Handover Management)
+  // ==============================================================================
+  public getExecutiveOfficers(): ExecutiveOfficerRecord[] {
+    return [...this.executiveOfficers];
+  }
+
+  public getActiveExecutiveOfficers(): ExecutiveOfficerRecord[] {
+    return this.executiveOfficers.filter((o) => o.status === 'Active');
+  }
+
+  public addExecutiveOfficer(
+    officer: Omit<ExecutiveOfficerRecord, 'id' | 'addedAt' | 'status'>
+  ): ExecutiveOfficerRecord {
+    const newOfficer: ExecutiveOfficerRecord = {
+      ...officer,
+      id: `exec-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      status: 'Active',
+      addedAt: new Date().toISOString(),
+    };
+    this.executiveOfficers = [newOfficer, ...this.executiveOfficers];
+    this.saveToStorage();
+    return newOfficer;
+  }
+
+  public removeExecutiveOfficer(officerId: string): boolean {
+    const idx = this.executiveOfficers.findIndex((o) => o.id === officerId);
+    if (idx === -1) return false;
+    this.executiveOfficers[idx] = {
+      ...this.executiveOfficers[idx],
+      status: 'Graduated',
+      graduatedAt: new Date().toISOString(),
+    };
+    this.saveToStorage();
+    return true;
+  }
+
+  public replaceExecutiveOfficer(
+    outgoingOfficerId: string,
+    incoming: { name: string; email: string; title: string; departmentOrMajor?: string }
+  ): { success: boolean; newOfficer?: ExecutiveOfficerRecord } {
+    const outgoing = this.executiveOfficers.find((o) => o.id === outgoingOfficerId);
+    if (!outgoing) return { success: false };
+
+    // 1. Mark outgoing officer as Graduated (revokes executive access)
+    this.removeExecutiveOfficer(outgoingOfficerId);
+
+    // 2. Authorize newly elected incoming officer with active access
+    const newOfficer = this.addExecutiveOfficer({
+      name: incoming.name.trim(),
+      email: incoming.email.trim().toLowerCase(),
+      title: incoming.title.trim() || outgoing.title,
+      departmentOrMajor: incoming.departmentOrMajor || outgoing.departmentOrMajor || 'CUNY SPS Student',
+      roleLayer: outgoing.roleLayer,
+      associatedClubId: outgoing.associatedClubId,
+      associatedClubName: outgoing.associatedClubName,
+    });
+
+    return { success: true, newOfficer };
+  }
+
+  public isEmailAuthorizedForExecutive(email: string): boolean {
+    if (!email) return false;
+    const normalized = email.trim().toLowerCase();
+    const active = this.getActiveExecutiveOfficers();
+    return active.some((o) => {
+      const oEmail = o.email.trim().toLowerCase();
+      if (oEmail === normalized) return true;
+      if (normalized.includes('@') && oEmail.includes('@')) {
+        return normalized.split('@')[0] === oEmail.split('@')[0];
+      }
+      return false;
+    });
   }
 
   // Members & Rosters

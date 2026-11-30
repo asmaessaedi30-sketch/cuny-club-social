@@ -10,7 +10,7 @@ import { ClubLeaderWorkspaceModal } from './components/ClubLeaderWorkspaceModal'
 import { RoleLoginModal } from './components/RoleLoginModal';
 import { CunyLoginPortalView } from './components/CunyLoginPortalView';
 import { PilotBanner } from './components/PilotBanner';
-import { SsoPendingModal } from './components/SsoPendingModal';
+import { CunyEmailOtpModal } from './components/CunyEmailOtpModal';
 import { ecosystemStore, EcosystemUser } from './data/ecosystemStore';
 import {
   enrichUserWithRbac,
@@ -27,7 +27,7 @@ export default function App() {
   const [appMode, setAppMode] = useState<'student-discovery' | 'admin-portal' | 'leader-portal' | 'cuny-login'>('student-discovery');
   const [cunyLoginEmail, setCunyLoginEmail] = useState('');
   const [showRoleModal, setShowRoleModal] = useState(false);
-  const [showSsoPendingModal, setShowSsoPendingModal] = useState(false);
+  const [showEmailOtpModal, setShowEmailOtpModal] = useState(false);
   const [rbacNotice, setRbacNotice] = useState<{
     message: string;
     type: 'success' | 'warning';
@@ -187,8 +187,7 @@ export default function App() {
   const handleRedirectToCunyLogin = (email: string) => {
     setCunyLoginEmail(email);
     setShowRoleModal(false);
-    window.location.hash = 'cuny-login';
-    setAppMode('cuny-login');
+    setShowEmailOtpModal(true);
   };
 
   // Top Global RBAC Security Banner
@@ -222,11 +221,11 @@ export default function App() {
     );
   };
 
-  // Full-page CUNY Login SSO Gateway Mode
+  // Full-page CUNY Login Gateway Mode (Plan B Email Verification)
   if (appMode === 'cuny-login') {
     return (
       <>
-        <PilotBanner onLearnMore={() => setShowSsoPendingModal(true)} />
+        <PilotBanner />
         {renderRbacBanner()}
         <CunyLoginPortalView
           initialEmail={cunyLoginEmail}
@@ -239,7 +238,7 @@ export default function App() {
             setAppMode(designated.targetRoute);
             setRbacNotice({
               type: 'success',
-              message: `CUNY SSO Verified: Welcome ${enriched.name}. Dynamic RBAC routing to ${designated.label} activated.`,
+              message: `CUNY Verified: Welcome ${enriched.name}. Dynamic RBAC routing to ${designated.label} activated.`,
             });
           }}
           onCancel={() => {
@@ -247,10 +246,11 @@ export default function App() {
             setAppMode('student-discovery');
           }}
         />
-        <SsoPendingModal
-          isOpen={showSsoPendingModal}
-          onClose={() => setShowSsoPendingModal(false)}
-          onSelectRole={(u) => {
+        <CunyEmailOtpModal
+          isOpen={showEmailOtpModal}
+          onClose={() => setShowEmailOtpModal(false)}
+          initialEmail={cunyLoginEmail}
+          onLoginSuccess={(u) => {
             const enriched = enrichUserWithRbac(u);
             ecosystemStore.setCurrentUser(enriched);
             setCurrentUser(enriched);
@@ -268,7 +268,7 @@ export default function App() {
   if (appMode === 'admin-portal' && currentUser?.roleLayer === 'ADMIN') {
     return (
       <>
-        <PilotBanner onLearnMore={() => setShowSsoPendingModal(true)} />
+        <PilotBanner />
         {renderRbacBanner()}
         <AdminPortalView
           currentAdmin={currentUser}
@@ -295,10 +295,11 @@ export default function App() {
           }}
           onRequestCunyLogin={handleRedirectToCunyLogin}
         />
-        <SsoPendingModal
-          isOpen={showSsoPendingModal}
-          onClose={() => setShowSsoPendingModal(false)}
-          onSelectRole={(u) => {
+        <CunyEmailOtpModal
+          isOpen={showEmailOtpModal}
+          onClose={() => setShowEmailOtpModal(false)}
+          initialEmail={cunyLoginEmail}
+          onLoginSuccess={(u) => {
             const enriched = enrichUserWithRbac(u);
             ecosystemStore.setCurrentUser(enriched);
             setCurrentUser(enriched);
@@ -316,7 +317,7 @@ export default function App() {
   if (appMode === 'leader-portal' && (currentUser?.roleLayer === 'LEADER' || currentUser?.roleLayer === 'ADMIN')) {
     return (
       <>
-        <PilotBanner onLearnMore={() => setShowSsoPendingModal(true)} />
+        <PilotBanner />
         {renderRbacBanner()}
         <ClubLeaderWorkspaceModal
           isOpen={true}
@@ -348,10 +349,11 @@ export default function App() {
           }}
           onRequestCunyLogin={handleRedirectToCunyLogin}
         />
-        <SsoPendingModal
-          isOpen={showSsoPendingModal}
-          onClose={() => setShowSsoPendingModal(false)}
-          onSelectRole={(u) => {
+        <CunyEmailOtpModal
+          isOpen={showEmailOtpModal}
+          onClose={() => setShowEmailOtpModal(false)}
+          initialEmail={cunyLoginEmail}
+          onLoginSuccess={(u) => {
             const enriched = enrichUserWithRbac(u);
             ecosystemStore.setCurrentUser(enriched);
             setCurrentUser(enriched);
@@ -368,7 +370,7 @@ export default function App() {
   // Student Discovery App Mode (Public Student Catalog & Community Directory)
   return (
     <>
-      <PilotBanner onLearnMore={() => setShowSsoPendingModal(true)} />
+      <PilotBanner />
       {renderRbacBanner()}
       <StudentDiscoveryApp
         currentUser={currentUser}
@@ -398,10 +400,11 @@ export default function App() {
         }}
         onRequestCunyLogin={handleRedirectToCunyLogin}
       />
-      <SsoPendingModal
-        isOpen={showSsoPendingModal}
-        onClose={() => setShowSsoPendingModal(false)}
-        onSelectRole={(u) => {
+      <CunyEmailOtpModal
+        isOpen={showEmailOtpModal}
+        onClose={() => setShowEmailOtpModal(false)}
+        initialEmail={cunyLoginEmail}
+        onLoginSuccess={(u) => {
           const enriched = enrichUserWithRbac(u);
           ecosystemStore.setCurrentUser(enriched);
           setCurrentUser(enriched);

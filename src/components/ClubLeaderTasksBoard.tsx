@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -128,6 +128,60 @@ export function ClubLeaderTasksBoard({
   };
 
   const handleDragEnd = () => {
+    setDraggingTaskId(null);
+    setDragOverColumn(null);
+  };
+
+  // Touch Drag-and-Drop Implementation for Mobile Safari & Touchscreens
+  const touchState = useRef<{
+    taskId: string | null;
+    startX: number;
+    startY: number;
+    isDragging: boolean;
+  }>({ taskId: null, startX: 0, startY: 0, isDragging: false });
+
+  const handleTouchStart = (e: React.TouchEvent, taskId: string) => {
+    const touch = e.touches[0];
+    touchState.current = {
+      taskId,
+      startX: touch.clientX,
+      startY: touch.clientY,
+      isDragging: false,
+    };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!touchState.current.taskId) return;
+    const touch = e.touches[0];
+    const dx = Math.abs(touch.clientX - touchState.current.startX);
+    const dy = Math.abs(touch.clientY - touchState.current.startY);
+
+    // Enter drag mode if moved more than 8px
+    if (dx > 8 || dy > 8) {
+      if (!touchState.current.isDragging) {
+        touchState.current.isDragging = true;
+        setDraggingTaskId(touchState.current.taskId);
+      }
+
+      // Identify column element under current finger position
+      const targetEl = document.elementFromPoint(touch.clientX, touch.clientY);
+      const colEl = targetEl?.closest('[data-column-id]');
+      if (colEl) {
+        const colId = colEl.getAttribute('data-column-id') as TaskColumnStatus | null;
+        if (colId && colId !== dragOverColumn) {
+          setDragOverColumn(colId);
+        }
+      }
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (touchState.current.isDragging && touchState.current.taskId && dragOverColumn) {
+      ecosystemStore.moveClubTask(touchState.current.taskId, dragOverColumn);
+      const colMeta = COLUMNS.find((c) => c.id === dragOverColumn);
+      onNotification?.(`Task moved to "${colMeta?.title || dragOverColumn}".`);
+    }
+    touchState.current = { taskId: null, startX: 0, startY: 0, isDragging: false };
     setDraggingTaskId(null);
     setDragOverColumn(null);
   };
@@ -300,6 +354,7 @@ export function ClubLeaderTasksBoard({
           return (
             <div
               key={column.id}
+              data-column-id={column.id}
               onDragOver={(e) => handleDragOver(e, column.id)}
               onDragLeave={handleDragLeave}
               onDrop={(e) => handleDrop(e, column.id)}
@@ -380,6 +435,9 @@ export function ClubLeaderTasksBoard({
                         draggable={true}
                         onDragStart={(e) => handleDragStart(e, task.id)}
                         onDragEnd={handleDragEnd}
+                        onTouchStart={(e) => handleTouchStart(e, task.id)}
+                        onTouchMove={handleTouchMove}
+                        onTouchEnd={handleTouchEnd}
                         className={`group bg-white rounded-xl p-3 border border-slate-200 shadow-2xs hover:shadow-md transition-all duration-150 cursor-grab active:cursor-grabbing flex flex-col gap-2 relative ${
                           isDragging
                             ? 'opacity-40 scale-95 border-dashed border-2 border-indigo-400 rotate-1'

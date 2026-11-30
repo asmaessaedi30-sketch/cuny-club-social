@@ -260,9 +260,9 @@ export function exitDemoMode(): void {
 /**
  * Determines whether the active session is running in Demo Mode.
  */
-export function isDemoMode(user: EcosystemUser | null): boolean {
+export function isDemoMode(user?: EcosystemUser | null): boolean {
   // During pilot preview, all mock sessions operate in demo mode
-  return Boolean(user);
+  return Boolean(user || ecosystemStore.getCurrentUser());
 }
 
 // ==============================================================================

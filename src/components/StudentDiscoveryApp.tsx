@@ -60,7 +60,7 @@ import { EcosystemUser, ecosystemStore } from '../data/ecosystemStore';
 import { DedicatedCalendarView } from './DedicatedCalendarView';
 import { StudentJoinClubModal } from './StudentJoinClubModal';
 import { ClubLeaderWorkspaceModal } from './ClubLeaderWorkspaceModal';
-import { SsoPendingModal } from './SsoPendingModal';
+import { CunyEmailOtpModal } from './CunyEmailOtpModal';
 
 // Recognizable Brand SVG Icons
 function WhatsAppIcon({ className = 'w-5 h-5' }: { className?: string }) {
@@ -130,7 +130,7 @@ export function StudentDiscoveryApp({
   const [joinTargetClub, setJoinTargetClub] = useState<ClubDiscoveryItem | null>(null);
   const [showLeaderWorkspace, setShowLeaderWorkspace] = useState(false);
   const [pendingRequestsCount, setPendingRequestsCount] = useState(0);
-  const [showSsoPendingModal, setShowSsoPendingModal] = useState(false);
+  const [showEmailOtpModal, setShowEmailOtpModal] = useState(false);
 
   useEffect(() => {
     const updateCount = () => {
@@ -526,7 +526,7 @@ export function StudentDiscoveryApp({
               />
               <div className="min-w-0">
                 <div className="flex items-center gap-1">
-                  <span className="font-extrabold text-slate-900 text-xs sm:text-sm tracking-tight truncate max-w-[95px] xs:max-w-none">
+                  <span className="font-extrabold text-slate-900 text-xs sm:text-sm tracking-tight whitespace-nowrap">
                     Club Social Hub
                   </span>
                   <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-xs bg-[#C4F500] shrink-0 inline-block" title="Official Hub" />
@@ -637,15 +637,13 @@ export function StudentDiscoveryApp({
 
                   <button
                     type="button"
-                    onClick={() => setShowSsoPendingModal(true)}
+                    onClick={() => setShowEmailOtpModal(true)}
                     className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer border border-[#003865] shrink-0"
-                    title="CUNY Login (Pending IT SSO Registration) - Click for explanation"
+                    title="Sign in with official CUNY email verification (Plan B)"
                   >
-                    <KeyRound className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                    <span>CUNY Login</span>
-                    <span className="px-1.5 py-0.2 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 hidden md:inline">
-                      Pending IT SSO
-                    </span>
+                    <Mail className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <span className="hidden sm:inline">Sign in with CUNY Email</span>
+                    <span className="sm:hidden">CUNY Email</span>
                   </button>
                 </div>
               ) : currentUser.roleLayer === 'ADMIN' ? (
@@ -786,7 +784,7 @@ export function StudentDiscoveryApp({
 
       {/* Executive / Admin Active Session Notification Bar */}
       {currentUser && (currentUser.roleLayer === 'LEADER' || currentUser.roleLayer === 'ADMIN') && (
-        <div className="bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-950 text-white border-b border-indigo-700/50 px-3 sm:px-4 py-1.5 sm:py-2 text-xs relative z-30 shadow-xs">
+        <div className="hidden sm:block bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-950 text-white border-b border-indigo-700/50 px-3 sm:px-4 py-1.5 sm:py-2 text-xs relative z-30 shadow-xs">
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
@@ -1888,14 +1886,21 @@ export function StudentDiscoveryApp({
                     </div>
                     <div className="flex items-center gap-2">
                       {currentUser ? (
-                        <button
-                          type="button"
-                          onClick={() => setShowLeaderWorkspace(true)}
-                          className="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border border-indigo-200 shadow-2xs"
-                        >
-                          <Users className="w-3.5 h-3.5 text-indigo-600" />
-                          <span>{currentUser.roleLayer === 'LEADER' ? 'Manage Roster & Requests' : 'Member Directory'}</span>
-                        </button>
+                        currentUser.roleLayer === 'LEADER' && currentUser.associatedClubId !== selectedClub.clubId ? (
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-200 text-xs font-medium">
+                            <Lock className="w-3.5 h-3.5 text-slate-400" />
+                            <span>Executive Clearance Restricted to {currentUser.associatedClubName || 'Assigned Club'}</span>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setShowLeaderWorkspace(true)}
+                            className="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border border-indigo-200 shadow-2xs"
+                          >
+                            <Users className="w-3.5 h-3.5 text-indigo-600" />
+                            <span>{currentUser.roleLayer === 'LEADER' ? 'Manage My Club Roster' : currentUser.roleLayer === 'ADMIN' ? 'Manage Roster (Admin)' : 'Member Directory'}</span>
+                          </button>
+                        )
                       ) : (
                         <button
                           type="button"
@@ -2823,23 +2828,12 @@ export function StudentDiscoveryApp({
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    setShowSsoPendingModal(true);
+                    setShowEmailOtpModal(true);
                   }}
-                  className="w-full py-1.5 px-3 bg-blue-50/80 border border-blue-200 hover:bg-blue-100 text-[#004B87] text-xs font-bold rounded-lg text-center flex items-center justify-center gap-1.5"
+                  className="w-full py-2 px-3 bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold rounded-lg text-center flex items-center justify-center gap-1.5 shadow-2xs"
                 >
-                  <Mail className="w-3.5 h-3.5 text-[#004B87]" />
-                  <span>Verify via CUNY Email (Plan B)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    setShowSsoPendingModal(true);
-                  }}
-                  className="w-full py-1.5 px-3 border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg text-center flex items-center justify-center gap-1.5"
-                >
-                  <KeyRound className="w-3 h-3 text-slate-500" />
-                  <span>CUNY Login (Pending IT SSO)</span>
+                  <Mail className="w-3.5 h-3.5 text-amber-300" />
+                  <span>Sign in with CUNY Email</span>
                 </button>
                 {currentUser && (
                   <button
@@ -3350,11 +3344,11 @@ export function StudentDiscoveryApp({
         />
       )}
 
-      {/* CUNY Login SSO Pending IT Registration Modal */}
-      <SsoPendingModal
-        isOpen={showSsoPendingModal}
-        onClose={() => setShowSsoPendingModal(false)}
-        onSelectRole={(user) => {
+      {/* CUNY Email Verification (Plan B) Modal */}
+      <CunyEmailOtpModal
+        isOpen={showEmailOtpModal}
+        onClose={() => setShowEmailOtpModal(false)}
+        onLoginSuccess={(user) => {
           ecosystemStore.setCurrentUser(user);
         }}
         onOpenRoleSwitcher={onOpenRoleModal}

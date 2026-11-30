@@ -324,38 +324,38 @@ export function ClubLeaderWorkspaceModal({
         <div className="flex border-b border-slate-200 bg-slate-50 shrink-0 text-xs font-semibold px-2 sm:px-6 gap-1 sm:gap-2 pt-1.5 sm:pt-2 overflow-x-auto no-scrollbar flex-nowrap scroll-smooth">
           <button
             onClick={() => setActiveTab('tasks')}
-            className={`shrink-0 whitespace-nowrap py-2.5 sm:py-3 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 sm:gap-2 rounded-t-lg ${
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${
               activeTab === 'tasks'
                 ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
                 : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <ClipboardList className="w-4 h-4 text-indigo-600 shrink-0" />
-            <span>Deliverables &amp; Tasks ({tasksCount})</span>
+            <span><span className="hidden xs:inline">Deliverables &amp; </span>Tasks ({tasksCount})</span>
           </button>
 
           <button
             onClick={() => setActiveTab('roster')}
-            className={`shrink-0 whitespace-nowrap py-2.5 sm:py-3 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 sm:gap-2 rounded-t-lg ${
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${
               activeTab === 'roster'
                 ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
                 : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <Users className="w-4 h-4 text-indigo-600 shrink-0" />
-            <span>Member Directory ({members.length})</span>
+            <span><span className="hidden xs:inline">Member </span>Directory ({members.length})</span>
           </button>
 
           <button
             onClick={() => setActiveTab('join-requests')}
-            className={`shrink-0 whitespace-nowrap py-2.5 sm:py-3 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 sm:gap-2 rounded-t-lg relative ${
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg relative ${
               activeTab === 'join-requests'
                 ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
                 : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <Shield className="w-4 h-4 text-indigo-600 shrink-0" />
-            <span>Review Join Requests</span>
+            <span>Join Requests</span>
             {pendingJoinCount > 0 && (
               <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">
                 {pendingJoinCount}
@@ -365,26 +365,26 @@ export function ClubLeaderWorkspaceModal({
 
           <button
             onClick={() => setActiveTab('budget')}
-            className={`shrink-0 whitespace-nowrap py-2.5 sm:py-3 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 sm:gap-2 rounded-t-lg ${
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${
               activeTab === 'budget'
                 ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
                 : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <DollarSign className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>Budget Requests ({budgetRequests.length})</span>
+            <span>Budgets ({budgetRequests.length})</span>
           </button>
 
           <button
             onClick={() => setActiveTab('collaborations')}
-            className={`shrink-0 whitespace-nowrap py-2.5 sm:py-3 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 sm:gap-2 rounded-t-lg ${
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${
               activeTab === 'collaborations'
                 ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
                 : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
             <Handshake className="w-4 h-4 text-purple-600 shrink-0" />
-            <span>Cross-Club Collabs ({collabRequests.length})</span>
+            <span>Collabs ({collabRequests.length})</span>
           </button>
         </div>
 

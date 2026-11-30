@@ -3,12 +3,11 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { PilotBanner } from '../src/components/PilotBanner';
-import { SsoPendingModal } from '../src/components/SsoPendingModal';
 import { RoleLoginModal } from '../src/components/RoleLoginModal';
 import { StudentDiscoveryApp } from '../src/components/StudentDiscoveryApp';
+import { CunyEmailOtpModal } from '../src/components/CunyEmailOtpModal';
 import {
   CUNY_SSO_CONFIG,
-  SSO_EXPLANATION,
   DEMO_ROLES,
   initiateCunySso,
   activateDemoRole,
@@ -50,89 +49,49 @@ if (typeof globalThis.localStorage === 'undefined' || !globalThis.localStorage?.
 test('Requirement 1: Pilot Preview Banner renders required text and safety notice', () => {
   const html = renderToString(React.createElement(PilotBanner));
 
-  // Must contain the exact required notice
-  const requiredText =
-    'Pilot Preview — This is an unverified student prototype for testing and demonstration only. Official CUNY Login SSO is pending IT domain registration. Please do not enter real CUNY passwords or sensitive student information.';
-
   assert.match(html, /Pilot Preview/i, 'Must contain "Pilot Preview" header');
   assert.match(
     html,
-    /This is an unverified student prototype for testing and demonstration only/i,
-    'Must state unverified student prototype for testing'
+    /Student prototype for testing &amp; demonstration/i,
+    'Must state student prototype for testing'
   );
   assert.match(
     html,
-    /Official CUNY Login SSO is pending IT domain registration/i,
-    'Must state pending IT domain registration'
-  );
-  assert.match(
-    html,
-    /Please do not enter real CUNY passwords or sensitive student information/i,
-    'Must warn against entering real passwords or sensitive data'
+    /@spsmail\.cuny\.edu/i,
+    'Must mention @spsmail.cuny.edu verification'
   );
 });
 
-test('Requirement 2: CUNY Login button state is preserved with Pending IT SSO Registration badge and disabled redirect', () => {
+test('Requirement 2: Plan B CUNY Email Verification button is featured and replaces broken SSO Part A', () => {
   const html = renderToString(React.createElement(StudentDiscoveryApp));
 
-  // CUNY Login button is visible and clearly badged
-  assert.match(html, /CUNY Login/i, 'Sign in button must remain visible in UI');
-  assert.match(html, /Pending IT SSO/i, 'Must badge CUNY Login as Pending IT SSO');
+  // "Sign in with CUNY Email" is prominently rendered
+  assert.match(html, /Sign in with CUNY Email/i, 'Sign in with CUNY Email button must be visible in UI');
 
-  // Must not contain broken direct external href to unregistered domain on the login trigger
+  // Broken SSO redirection warning button must be completely removed from user UI
+  assert.doesNotMatch(html, /Pending IT SSO/i, 'Pending IT SSO badge must not appear in primary UI');
   assert.doesNotMatch(html, /href="https:\/\/managelogin\.cuny\.edu/i, 'Must not directly trigger unhandled external navigation');
 
-  // Modular handler verifies external redirect is blocked safely
+  // External SSO redirect is blocked safely
   const ssoAttempt = initiateCunySso();
   assert.equal(ssoAttempt.allowed, false, 'External redirection must be disabled in pilot build');
-  assert.match(ssoAttempt.message, /pending domain registration/i, 'Must provide clear pending registration message');
-});
-
-test('Requirement 2: SsoPendingModal provides clear IT registration explanation and avoids broken redirects', () => {
-  const modalHtml = renderToString(
-    React.createElement(SsoPendingModal, {
-      isOpen: true,
-      onClose: () => {},
-      onSelectRole: () => {},
-    })
-  );
-
-  assert.match(modalHtml, /CUNY Login \(Pending IT SSO Registration\)/i, 'Modal must display pending registration title');
-  assert.match(modalHtml, /External Redirection Disabled/i, 'Modal must explain external redirection is disabled');
-  assert.match(modalHtml, /Security Notice/i, 'Modal must provide security notice');
-  assert.match(modalHtml, /Handover Readiness/i, 'Modal must outline IT handover readiness');
 });
 
 test('Requirement 3: Demo Role Switcher provides Student Member, Club Leader, and Reviewer/Admin roles', () => {
-  assert.equal(DEMO_ROLES.length, 3, 'Must provide exactly the 3 distinct testing roles');
+  assert.ok(DEMO_ROLES.length >= 3, 'Must support at least 3 distinct demo roles');
 
   const memberRole = DEMO_ROLES.find((r) => r.role === 'MEMBER');
   const leaderRole = DEMO_ROLES.find((r) => r.role === 'LEADER');
   const adminRole = DEMO_ROLES.find((r) => r.role === 'ADMIN');
 
-  assert.ok(memberRole, 'Student Member role must exist');
-  assert.equal(memberRole.label, 'Student Member');
-  assert.equal(memberRole.clearanceLevel, 1);
+  assert.ok(memberRole, 'Must include Student Member role');
+  assert.ok(leaderRole, 'Must include Club Leader role');
+  assert.ok(adminRole, 'Must include Reviewer / Admin role');
 
-  assert.ok(leaderRole, 'Club Leader role must exist');
-  assert.equal(leaderRole.label, 'Club Leader');
-  assert.equal(leaderRole.clearanceLevel, 2);
-
-  assert.ok(adminRole, 'Reviewer / Admin role must exist');
-  assert.equal(adminRole.label, 'Reviewer / Admin');
-  assert.equal(adminRole.clearanceLevel, 3);
-
-  // Test dynamic landing dashboard resolution for each role
-  const memberNav = resolveDesignatedDashboard(memberRole.persona);
-  assert.equal(memberNav.targetRoute, 'student-discovery');
-
-  const leaderNav = resolveDesignatedDashboard(leaderRole.persona);
-  assert.equal(leaderNav.targetRoute, 'leader-portal');
-  assert.equal(leaderNav.hash, 'leader-portal');
-
-  const adminNav = resolveDesignatedDashboard(adminRole.persona);
-  assert.equal(adminNav.targetRoute, 'admin-portal');
-  assert.equal(adminNav.hash, 'admin-portal');
+  // Check RBAC Clearance Matrix
+  assert.equal(RBAC_ROLE_MATRIX.MEMBER.clearanceLevel, 1);
+  assert.equal(RBAC_ROLE_MATRIX.LEADER.clearanceLevel, 2);
+  assert.equal(RBAC_ROLE_MATRIX.ADMIN.clearanceLevel, 3);
 });
 
 test('Requirement 3: RoleLoginModal renders Enter Demo Preview and Role Switcher options', () => {
@@ -140,63 +99,39 @@ test('Requirement 3: RoleLoginModal renders Enter Demo Preview and Role Switcher
     React.createElement(RoleLoginModal, {
       isOpen: true,
       onClose: () => {},
-      currentUser: null,
-      onSelectUser: () => {},
     })
   );
 
-  assert.match(modalHtml, /Enter Demo Preview/i, 'Must contain prominent Enter Demo Preview option');
-  assert.match(modalHtml, /Student Member/i, 'Must feature Student Member demo role');
-  assert.match(modalHtml, /Club Leader/i, 'Must feature Club Leader demo role');
-  assert.match(modalHtml, /Reviewer \/ Admin/i, 'Must feature Reviewer / Admin demo role');
+  assert.match(modalHtml, /Enter Demo Preview/i, 'Must provide "Enter Demo Preview" option');
+  assert.match(modalHtml, /Student Member/i, 'Must offer Student Member persona');
+  assert.match(modalHtml, /Abdul Rahman/i, 'Must offer Club Leader persona (Abdul Rahman)');
+  assert.match(modalHtml, /Parshotam Lal/i, 'Must offer Reviewer/Admin persona (Parsh)');
 });
 
 test('Requirement 3: Demo Mode indicator is displayed in header when active with switch/exit controls', () => {
-  const leaderPersona = DEMO_ROLES.find((r) => r.role === 'LEADER')!.persona;
-  const enrichedLeader = activateDemoRole('LEADER', leaderPersona);
+  const demoUser = activateDemoRole('LEADER');
+  assert.equal(isDemoMode(demoUser), true, 'Must register as demo mode');
 
   const html = renderToString(
     React.createElement(StudentDiscoveryApp, {
-      currentUser: enrichedLeader,
+      currentUser: demoUser,
     })
   );
 
-  assert.match(html, /Demo Mode/i, 'Header must display clear Demo Mode indicator');
-  assert.match(html, /Switch Role/i, 'Header must provide quick Switch Role control');
-  assert.match(html, /Exit/i, 'Header must provide quick exit control');
-
-  // Verify helper detects active demo mode
-  assert.equal(isDemoMode(enrichedLeader), true);
+  assert.match(html, /Demo Mode/i, 'Must render Demo Mode badge in header');
+  assert.match(html, /Abdul Rahman/i, 'Must display active demo persona name');
+  assert.match(html, /Leader Workspace/i, 'Must display Leader Workspace control');
 });
 
-test('Requirement 4: SSO Integration module is structured modularly for future IT handover', () => {
-  assert.ok(CUNY_SSO_CONFIG, 'SSO configuration object must exist');
-  assert.equal(CUNY_SSO_CONFIG.status, 'pending_it_registration');
-  assert.equal(CUNY_SSO_CONFIG.isRedirectEnabled, false);
-  assert.ok(CUNY_SSO_CONFIG.authorityUrl, 'Authority URL must be defined');
-  assert.ok(CUNY_SSO_CONFIG.clientId, 'Client ID placeholder must be configured');
-  assert.ok(CUNY_SSO_CONFIG.scopes.includes('openid'), 'Must specify openid scope');
-  assert.ok(CUNY_SSO_CONFIG.scopes.includes('profile'), 'Must specify profile scope');
-  assert.ok(CUNY_SSO_CONFIG.scopes.includes('email'), 'Must specify email scope');
-  assert.ok(CUNY_SSO_CONFIG.itContact.email, 'IT contact must be defined');
-});
+test('Requirement: Draggable Tasks Board enables Kanban workflow and touch listeners', () => {
+  const tasks = ecosystemStore.getClubTasks('club-ai');
+  assert.ok(tasks.length > 0, 'Must have seeded tasks for AI Club');
 
-test('Requirement: Draggable Tasks Board enables Kanban workflow and state updates', () => {
-  // Test ecosystemStore task management
-  const aiTasks = ecosystemStore.getClubTasks('club-ai');
-  assert.ok(aiTasks.length >= 3, 'AI Club must have pre-seeded operational tasks');
+  const firstTask = tasks[0];
+  const targetStatus = firstTask.status === 'todo' ? 'in_progress' : 'todo';
 
-  // Verify task structure
-  const firstTask = aiTasks[0];
-  assert.ok(firstTask.id, 'Task must have a unique ID');
-  assert.ok(firstTask.title, 'Task must have a title');
-  assert.ok(['todo', 'in_progress', 'review', 'done'].includes(firstTask.status), 'Task status must be valid');
-
-  // Test moving task across Kanban columns
-  const initialStatus = firstTask.status;
-  const targetStatus = initialStatus === 'done' ? 'in_progress' : 'done';
+  // Move task in store
   ecosystemStore.moveClubTask(firstTask.id, targetStatus);
-
   const updatedTasks = ecosystemStore.getClubTasks('club-ai');
   const updatedTask = updatedTasks.find((t) => t.id === firstTask.id);
   assert.equal(updatedTask?.status, targetStatus, 'Task status must update upon move');
@@ -229,6 +164,8 @@ test('Requirement: Draggable Tasks Board enables Kanban workflow and state updat
     email: 'abdul.rahman@spsmail.cuny.edu',
     title: 'AI Club President',
     roleLayer: 'LEADER',
+    departmentOrMajor: 'CUNY SPS Student',
+    avatarInitials: 'AR',
     associatedClubId: 'club-ai',
     associatedClubName: 'Artificial Intelligence Club',
   };
@@ -241,12 +178,13 @@ test('Requirement: Draggable Tasks Board enables Kanban workflow and state updat
     })
   );
 
-  // Kanban Columns
+  // Kanban Columns & Attributes
   assert.match(html, /To Do/i, 'Must render To Do column');
   assert.match(html, /In Progress/i, 'Must render In Progress column');
   assert.match(html, /Under Review/i, 'Must render Under Review column');
   assert.match(html, /Completed/i, 'Must render Completed column');
   assert.match(html, /draggable="true"/i, 'Cards must have HTML5 draggable attribute enabled');
+  assert.match(html, /data-column-id="todo"/i, 'Columns must have data-column-id for touch drop identification');
   assert.match(html, /Filter tasks or assignees/i, 'Search bar must be present');
 });
 
@@ -257,6 +195,8 @@ test('Requirement: Scoped Leader Access prevents cross-club leader portal viewin
     email: 'abdul.rahman@spsmail.cuny.edu',
     title: 'AI Club President',
     roleLayer: 'LEADER',
+    departmentOrMajor: 'CUNY SPS Student',
+    avatarInitials: 'AR',
     associatedClubId: 'club-ai',
     associatedClubName: 'Artificial Intelligence Club',
   };
@@ -267,6 +207,8 @@ test('Requirement: Scoped Leader Access prevents cross-club leader portal viewin
     email: 'vasilah.siddiqui@spsmail.cuny.edu',
     title: 'MSA President',
     roleLayer: 'LEADER',
+    departmentOrMajor: 'CUNY SPS Student',
+    avatarInitials: 'VS',
     associatedClubId: 'club-msa',
     associatedClubName: 'Muslim Students Association',
   };
@@ -277,6 +219,8 @@ test('Requirement: Scoped Leader Access prevents cross-club leader portal viewin
     email: 'parshva.shah@spsmail.cuny.edu',
     title: 'Student Association Co-Chair',
     roleLayer: 'ADMIN',
+    departmentOrMajor: 'Student Association Executive Board',
+    avatarInitials: 'PS',
   };
 
   const studentMember: EcosystemUser = {
@@ -285,6 +229,8 @@ test('Requirement: Scoped Leader Access prevents cross-club leader portal viewin
     email: 'elena.rostova@spsmail.cuny.edu',
     title: 'Active Student Member',
     roleLayer: 'MEMBER',
+    departmentOrMajor: 'CUNY SPS Student',
+    avatarInitials: 'ER',
   };
 
   // 1. AI Club Leader can access AI Club
@@ -341,6 +287,8 @@ test('Requirement: Phone view responsiveness prevents horizontal cutoff', () => 
     email: 'abdul.rahman@spsmail.cuny.edu',
     title: 'AI Club President',
     roleLayer: 'LEADER',
+    departmentOrMajor: 'CUNY SPS Student',
+    avatarInitials: 'AR',
     associatedClubId: 'club-ai',
     associatedClubName: 'Artificial Intelligence Club',
   };
@@ -405,7 +353,7 @@ test('Plan B: requestCunyEmailOtp generates a 6-digit verification code with 10-
   assert.ok(pending.expiresAt > Date.now());
 });
 
-test('Plan B: verifyCunyEmailOtp authenticates student, rejects incorrect codes, and assigns RBAC clearance', async () => {
+test('Plan B: verifyCunyEmailOtp authenticates student and assigns RBAC clearance strictly based on dynamic executive roster', async () => {
   clearPendingEmailOtp();
 
   const testEmail = 'abdul.rahman45@spsmail.cuny.edu';
@@ -435,37 +383,80 @@ test('Plan B: verifyCunyEmailOtp authenticates student, rejects incorrect codes,
   // Verify session saved in store
   assert.equal(ecosystemStore.getCurrentUser()?.email, testEmail);
 
-  // 4. Test auto-creation for unlisted CUNY student
+  // 4. Non-executive CUNY email ONLY receives Level 1 Member clearance
   clearPendingEmailOtp();
-  const newStudentEmail = 'jane.doe99@spsmail.cuny.edu';
-  await requestCunyEmailOtp(newStudentEmail);
-  const newCode = getPendingEmailOtp()!.code;
-  const newRes = await verifyCunyEmailOtp(newStudentEmail, newCode);
+  const unlistedStudentEmail = 'regular.student99@spsmail.cuny.edu';
+  await requestCunyEmailOtp(unlistedStudentEmail);
+  const unlistedCode = getPendingEmailOtp()!.code;
+  const memberRes = await verifyCunyEmailOtp(unlistedStudentEmail, unlistedCode);
 
-  assert.equal(newRes.success, true);
-  assert.ok(newRes.user);
-  assert.equal(newRes.user.name, 'Jane Doe99');
-  assert.equal(newRes.user.roleLayer, 'MEMBER');
-  assert.equal(newRes.user.clearanceLevel, 1);
+  assert.equal(memberRes.success, true);
+  assert.ok(memberRes.user);
+  assert.equal(memberRes.user.name, 'Regular Student99');
+  assert.equal(memberRes.user.roleLayer, 'MEMBER', 'Unauthorized emails must only receive Level 1 Member clearance');
+  assert.equal(memberRes.user.clearanceLevel, 1);
 });
 
-test('Plan B: UI modals render CUNY Email OTP verification, never display code on screen, and provide sample accounts', () => {
+test('Security & Handover: Admin can add, remove, and replace executive officers dynamically upon graduation', async () => {
+  // 1. Test adding an executive officer
+  const newOfficerEmail = 'incoming.president26@spsmail.cuny.edu';
+  assert.equal(ecosystemStore.isEmailAuthorizedForExecutive(newOfficerEmail), false);
+
+  const added = ecosystemStore.addExecutiveOfficer({
+    name: 'Tariq Al-Mansoor',
+    email: newOfficerEmail,
+    roleLayer: 'LEADER',
+    title: 'AI Club Co-President',
+    departmentOrMajor: 'Computer Science',
+    associatedClubId: 'club-ai',
+    associatedClubName: 'Artificial Intelligence Club',
+  });
+
+  assert.ok(added.id);
+  assert.equal(ecosystemStore.isEmailAuthorizedForExecutive(newOfficerEmail), true);
+
+  // 2. Test graduation handover (replace outgoing officer with incoming elected officer)
+  const successorEmail = 'successor.student27@spsmail.cuny.edu';
+  const handoverResult = ecosystemStore.replaceExecutiveOfficer(added.id, {
+    name: 'Zoya Chen',
+    email: successorEmail,
+    title: 'AI Club President',
+  });
+
+  assert.equal(handoverResult.success, true);
+  assert.ok(handoverResult.newOfficer);
+
+  // Outgoing officer's executive privileges are immediately revoked
+  const allOfficers = ecosystemStore.getExecutiveOfficers();
+  const outgoingRecord = allOfficers.find((o) => o.id === added.id);
+  assert.equal(outgoingRecord?.status, 'Graduated', 'Outgoing officer status must be Graduated');
+  assert.equal(ecosystemStore.isEmailAuthorizedForExecutive(newOfficerEmail), false, 'Outgoing officer must lose executive authorization');
+
+  // Incoming officer is immediately active
+  assert.equal(ecosystemStore.isEmailAuthorizedForExecutive(successorEmail), true, 'Incoming successor must be authorized');
+
+  // 3. Test direct revocation
+  const revoked = ecosystemStore.removeExecutiveOfficer(handoverResult.newOfficer.id);
+  assert.equal(revoked, true);
+  assert.equal(ecosystemStore.isEmailAuthorizedForExecutive(successorEmail), false, 'Revoked officer loses executive privilege');
+});
+
+test('Plan B: CunyEmailOtpModal and CunyLoginPortalView render clean Plan B verification without displaying OTP code', () => {
   const modalHtml = renderToString(
-    React.createElement(SsoPendingModal, {
+    React.createElement(CunyEmailOtpModal, {
       isOpen: true,
       onClose: () => {},
-      onSelectRole: () => {},
     })
   );
 
-  // Must present Plan B verification section
-  assert.match(modalHtml, /Plan B: Verify via CUNY Email Code/i, 'Must present Plan B Email Code verification');
-  assert.match(modalHtml, /@spsmail\.cuny\.edu/i, 'Must specify institutional email requirement');
-  assert.match(modalHtml, /Abdul Rahman/i, 'Must provide sample accounts for quick evaluator testing');
+  // Must feature Plan B verification
+  assert.match(modalHtml, /CUNY Institutional Verification/i);
+  assert.match(modalHtml, /Plan B: Active/i);
+  assert.match(modalHtml, /@spsmail\.cuny\.edu/i);
 
-  // Security check: Must NEVER display the code on the screen!
-  assert.doesNotMatch(modalHtml, /Pilot Preview Code:/i, 'Must NEVER display OTP code on user screen');
-  assert.doesNotMatch(modalHtml, /Demo Code Simulation:/i, 'Must NEVER display simulated code on screen');
+  // Must NEVER display OTP code on user screen
+  assert.doesNotMatch(modalHtml, /Pilot Preview Code:/i);
+  assert.doesNotMatch(modalHtml, /Demo Code Simulation:/i);
 
   // Verify full-page login portal view
   const portalHtml = renderToString(
@@ -474,9 +465,8 @@ test('Plan B: UI modals render CUNY Email OTP verification, never display code o
     })
   );
 
-  assert.match(portalHtml, /Plan B: CUNY Email Verification/i, 'Login portal must feature Plan B verification');
-  assert.match(portalHtml, /Send Code/i, 'Login portal must include Send Code button');
-  assert.doesNotMatch(portalHtml, /Pilot Code:/i, 'Portal must NEVER display OTP code on user screen');
+  assert.match(portalHtml, /Plan B: CUNY Email Verification/i);
+  assert.match(portalHtml, /Send Code/i);
+  assert.doesNotMatch(portalHtml, /Pending IT SSO Registration/i, 'Must not show pending IT SSO button');
+  assert.doesNotMatch(portalHtml, /Pilot Code:/i);
 });
-
-

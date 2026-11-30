@@ -47,7 +47,7 @@ export function CunyEmailOtpModal({
   onOpenRoleSwitcher,
   initialEmail = '',
 }: CunyEmailOtpModalProps) {
-  const [activeTab, setActiveTab] = useState<'email_otp' | 'demo_roles' | 'it_status'>('email_otp');
+  const [activeTab, setActiveTab] = useState<'email_otp' | 'demo_roles'>('email_otp');
   const [step, setStep] = useState<AuthStep>('email_input');
   const [email, setEmail] = useState(initialEmail);
   const [otpCode, setOtpCode] = useState('');
@@ -210,19 +210,6 @@ export function CunyEmailOtpModal({
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
             <span>1-Click Personas</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('it_status')}
-            className={`shrink-0 py-2.5 px-3 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg cursor-pointer ${
-              activeTab === 'it_status'
-                ? 'border-amber-600 text-amber-700 bg-white font-bold shadow-2xs'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Clock className="w-3.5 h-3.5 text-amber-600" />
-            <span>IT SSO Status</span>
           </button>
         </div>
 
@@ -496,44 +483,6 @@ export function CunyEmailOtpModal({
                   </button>
                 </div>
               )}
-            </div>
-          )}
-
-          {/* TAB 3: IT SSO STATUS & ARCHITECTURE */}
-          {activeTab === 'it_status' && (
-            <div className="space-y-3">
-              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 space-y-1.5 text-xs">
-                <div className="flex items-center gap-2 font-bold text-amber-900">
-                  <Clock className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span>Central IT SSO Status: Pending Domain Registration</span>
-                </div>
-                <p className="text-[11px] text-slate-700 leading-relaxed">
-                  Institutional SSO via <code>login.cuny.edu</code> / Microsoft Entra ID is pending central IT registration.
-                  To ensure the project is never blocked by university bureaucracy, **Plan B (CUNY Email Code Verification)** is deployed as our active authentication system.
-                </p>
-              </div>
-
-              <div className="space-y-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                  IT Handover Checklist:
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                  {SSO_EXPLANATION.handoverChecklist.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between"
-                    >
-                      <div className="space-y-0.5">
-                        <div className="font-bold text-slate-900 text-[11px]">{item.step}</div>
-                        <div className="text-[10px] text-slate-600 leading-tight">{item.desc}</div>
-                      </div>
-                      <div className="mt-1.5 pt-1 border-t border-slate-200 text-[9px] font-bold text-amber-700">
-                        {item.status}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </div>
           )}
         </div>

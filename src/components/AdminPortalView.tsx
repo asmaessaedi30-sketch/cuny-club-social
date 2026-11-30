@@ -20,16 +20,24 @@ import {
   Sparkles,
   ExternalLink,
   Database,
-  RefreshCw
+  RefreshCw,
+  UserPlus,
+  UserMinus,
+  GraduationCap,
+  KeyRound,
+  Check,
+  X
 } from 'lucide-react';
 import {
   ecosystemStore,
   EcosystemUser,
   BudgetRequest,
   JoinClubRequest,
-  ClubMemberRecord
+  ClubMemberRecord,
+  ExecutiveOfficerRecord
 } from '../data/ecosystemStore';
 import { CLUBS_DATA } from '../data/clubDiscoveryData';
+import { isValidCunyEmail } from '../lib/cunyAuth';
 
 interface AdminPortalViewProps {
   currentAdmin: EcosystemUser;
@@ -40,15 +48,36 @@ export function AdminPortalView({
   currentAdmin,
   onExitToStudentView,
 }: AdminPortalViewProps) {
-  const [activeTab, setActiveTab] = useState<'requests' | 'rosters' | 'reports'>('requests');
+  const [activeTab, setActiveTab] = useState<'requests' | 'executives' | 'rosters' | 'reports'>('requests');
   const [requestFilter, setRequestFilter] = useState<'all' | 'budget' | 'joins'>('all');
   const [selectedClubRoster, setSelectedClubRoster] = useState<string>('all');
+  const [selectedExecClub, setSelectedExecClub] = useState<string>('all');
   const [searchMemberQuery, setSearchMemberQuery] = useState('');
+  const [searchExecQuery, setSearchExecQuery] = useState('');
 
   // Local state synced with store
   const [budgetRequests, setBudgetRequests] = useState<BudgetRequest[]>([]);
   const [joinRequests, setJoinRequests] = useState<JoinClubRequest[]>([]);
   const [allMembers, setAllMembers] = useState<ClubMemberRecord[]>([]);
+  const [executiveOfficers, setExecutiveOfficers] = useState<ExecutiveOfficerRecord[]>([]);
+
+  // Modals for Add / Replace Officer
+  const [showAddOfficerModal, setShowAddOfficerModal] = useState(false);
+  const [replacingOfficer, setReplacingOfficer] = useState<ExecutiveOfficerRecord | null>(null);
+
+  // New Officer Form State
+  const [newOfficerName, setNewOfficerName] = useState('');
+  const [newOfficerEmail, setNewOfficerEmail] = useState('');
+  const [newOfficerClubId, setNewOfficerClubId] = useState('club-ai');
+  const [newOfficerTitle, setNewOfficerTitle] = useState('Club President');
+  const [newOfficerLayer, setNewOfficerLayer] = useState<'LEADER' | 'ADMIN'>('LEADER');
+  const [addOfficerError, setAddOfficerError] = useState<string | null>(null);
+
+  // Replacement Form State
+  const [replacementName, setReplacementName] = useState('');
+  const [replacementEmail, setReplacementEmail] = useState('');
+  const [replacementTitle, setReplacementTitle] = useState('');
+  const [replaceError, setReplaceError] = useState<string | null>(null);
 
   // Action status / toasts
   const [statusToast, setStatusToast] = useState<string | null>(null);
@@ -58,6 +87,7 @@ export function AdminPortalView({
     setBudgetRequests(ecosystemStore.getBudgetRequests());
     setJoinRequests(ecosystemStore.getJoinRequests());
     setAllMembers(ecosystemStore.getMembers());
+    setExecutiveOfficers(ecosystemStore.getExecutiveOfficers());
   };
 
   useEffect(() => {
@@ -114,6 +144,86 @@ export function AdminPortalView({
     link.click();
     document.body.removeChild(link);
     showToast('Downloaded membership roster CSV for CUNY Central reporting.');
+  };
+
+  // Add Officer Submit Handler
+  const handleAddOfficerSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setAddOfficerError(null);
+
+    const name = newOfficerName.trim();
+    const email = newOfficerEmail.trim().toLowerCase();
+    const title = newOfficerTitle.trim();
+
+    if (!name) {
+      setAddOfficerError('Please enter the officer full name.');
+      return;
+    }
+
+    if (!isValidCunyEmail(email)) {
+      setAddOfficerError('Officer email must be an authentic CUNY email (@spsmail.cuny.edu, @login.cuny.edu, or @cuny.edu).');
+      return;
+    }
+
+    if (!title) {
+      setAddOfficerError('Please provide an official executive title.');
+      return;
+    }
+
+    const club = CLUBS_DATA.find((c) => c.clubId === newOfficerClubId);
+
+    ecosystemStore.addExecutiveOfficer({
+      name,
+      email,
+      roleLayer: newOfficerLayer,
+      title,
+      departmentOrMajor: 'CUNY SPS Student',
+      associatedClubId: newOfficerLayer === 'LEADER' ? newOfficerClubId : undefined,
+      associatedClubName: newOfficerLayer === 'LEADER' ? (club?.name || 'Student Club') : undefined,
+    });
+
+    showToast(`Executive clearance granted to ${name} (${email}).`);
+    setShowAddOfficerModal(false);
+    setNewOfficerName('');
+    setNewOfficerEmail('');
+    setNewOfficerTitle('Club President');
+  };
+
+  // Replace Officer (Graduation Handover) Submit Handler
+  const handleReplaceOfficerSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!replacingOfficer) return;
+    setReplaceError(null);
+
+    const name = replacementName.trim();
+    const email = replacementEmail.trim().toLowerCase();
+    const title = replacementTitle.trim();
+
+    if (!name) {
+      setReplaceError('Please enter incoming successor name.');
+      return;
+    }
+
+    if (!isValidCunyEmail(email)) {
+      setReplaceError('Successor email must be an authentic CUNY email (@spsmail.cuny.edu, @login.cuny.edu, or @cuny.edu).');
+      return;
+    }
+
+    const result = ecosystemStore.replaceExecutiveOfficer(replacingOfficer.id, {
+      name,
+      email,
+      title: title || replacingOfficer.title,
+    });
+
+    if (result.success) {
+      showToast(`Handover successful: ${replacingOfficer.name} archived (Graduated). Executive clearance transferred to ${name} (${email}).`);
+      setReplacingOfficer(null);
+      setReplacementName('');
+      setReplacementEmail('');
+      setReplacementTitle('');
+    } else {
+      setReplaceError('Failed to complete handover. Please try again.');
+    }
   };
 
   // Filtered members for roster tab
@@ -210,6 +320,18 @@ export function AdminPortalView({
           >
             <Clock className="w-4 h-4 text-amber-400" />
             <span>Requests &amp; Approvals ({totalPending} Pending)</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('executives')}
+            className={`py-3 px-4 border-b-2 flex items-center gap-2 transition-all ${
+              activeTab === 'executives'
+                ? 'border-amber-500 text-amber-400 bg-white/5 rounded-t-lg font-bold'
+                : 'border-transparent text-slate-400 hover:text-white'
+            }`}
+          >
+            <KeyRound className="w-4 h-4 text-amber-300" />
+            <span>Executive Officers &amp; Handover ({executiveOfficers.filter((o) => o.status === 'Active').length})</span>
           </button>
 
           <button
@@ -465,6 +587,194 @@ export function AdminPortalView({
           </div>
         )}
 
+        {/* TAB: Executive Leadership & Officer Access Control (Graduation Handover) */}
+        {activeTab === 'executives' && (
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 mb-2">
+                  <Shield className="w-3.5 h-3.5 text-amber-700" />
+                  <span>Executive Access Control &amp; Handover</span>
+                </div>
+                <h3 className="text-lg font-bold text-slate-900">Official Club Executive Roster</h3>
+                <p className="text-xs text-slate-500 max-w-2xl leading-relaxed mt-0.5">
+                  Only email addresses listed on this active executive roster receive Level 2 (Leader) or Level 3 (Admin) clearance upon email verification. When student leaders graduate, replace or remove their emails below to seamlessly transfer club authority.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setNewOfficerName('');
+                  setNewOfficerEmail('');
+                  setNewOfficerTitle('Club President');
+                  setNewOfficerClubId('club-ai');
+                  setNewOfficerLayer('LEADER');
+                  setAddOfficerError(null);
+                  setShowAddOfficerModal(true);
+                }}
+                className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-2 transition-colors shadow-sm cursor-pointer shrink-0"
+              >
+                <UserPlus className="w-4 h-4" />
+                <span>+ Add Executive Member</span>
+              </button>
+            </div>
+
+            {/* Filter and Search Bar */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex-1 relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchExecQuery}
+                  onChange={(e) => setSearchExecQuery(e.target.value)}
+                  placeholder="Search executive by name, title, or email..."
+                  className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Filter className="w-4 h-4 text-slate-400 shrink-0" />
+                <select
+                  value={selectedExecClub}
+                  onChange={(e) => setSelectedExecClub(e.target.value)}
+                  className="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  aria-label="Filter executives by club"
+                >
+                  <option value="all">All Charters &amp; Teams</option>
+                  <option value="admin">Platform Administrators</option>
+                  {CLUBS_DATA.map((club) => (
+                    <option key={club.clubId} value={club.clubId}>
+                      {club.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Executives Table / Card List */}
+            <div className="overflow-x-auto border border-slate-200 rounded-2xl">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+                  <tr>
+                    <th className="px-4 py-3">Executive Officer</th>
+                    <th className="px-4 py-3">Official CUNY Email</th>
+                    <th className="px-4 py-3">Charter / Organization</th>
+                    <th className="px-4 py-3">RBAC Clearance</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {executiveOfficers
+                    .filter((exec) => {
+                      if (selectedExecClub === 'admin' && exec.roleLayer !== 'ADMIN') return false;
+                      if (selectedExecClub !== 'all' && selectedExecClub !== 'admin' && exec.associatedClubId !== selectedExecClub) return false;
+                      if (searchExecQuery) {
+                        const q = searchExecQuery.toLowerCase();
+                        return (
+                          exec.name.toLowerCase().includes(q) ||
+                          exec.email.toLowerCase().includes(q) ||
+                          exec.title.toLowerCase().includes(q) ||
+                          (exec.associatedClubName && exec.associatedClubName.toLowerCase().includes(q))
+                        );
+                      }
+                      return true;
+                    })
+                    .map((officer) => (
+                      <tr key={officer.id} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-full bg-slate-900 text-amber-300 font-bold flex items-center justify-center text-xs shrink-0 shadow-2xs">
+                              {officer.name.slice(0, 2).toUpperCase()}
+                            </div>
+                            <div>
+                              <div className="font-bold text-slate-900">{officer.name}</div>
+                              <div className="text-[11px] text-slate-500">{officer.title}</div>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="px-4 py-3 font-mono text-slate-700">
+                          {officer.email}
+                        </td>
+
+                        <td className="px-4 py-3">
+                          {officer.associatedClubName || (officer.roleLayer === 'ADMIN' ? 'Student Association / Platform' : 'Independent')}
+                        </td>
+
+                        <td className="px-4 py-3">
+                          {officer.roleLayer === 'ADMIN' ? (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                              Level 3 Admin
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-900 border border-blue-200">
+                              Level 2 Leader
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="px-4 py-3">
+                          {officer.status === 'Active' ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                              Active
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-300">
+                              Graduated (Revoked)
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="px-4 py-3 text-right">
+                          {officer.status === 'Active' ? (
+                            <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setReplacingOfficer(officer);
+                                  setReplacementName('');
+                                  setReplacementEmail('');
+                                  setReplacementTitle(officer.title);
+                                  setReplaceError(null);
+                                }}
+                                className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold border border-indigo-200 text-[11px] transition-colors cursor-pointer flex items-center gap-1"
+                                title="Transfer office to incoming student upon graduation"
+                              >
+                                <GraduationCap className="w-3.5 h-3.5" />
+                                <span>Replace (Graduation)</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (confirm(`Revoke executive privileges from ${officer.name} (${officer.email})?`)) {
+                                    ecosystemStore.removeExecutiveOfficer(officer.id);
+                                    setStatusToast(`Executive privileges revoked from ${officer.name}.`);
+                                    setTimeout(() => setStatusToast(null), 3500);
+                                  }
+                                }}
+                                className="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                title="Revoke officer privileges"
+                                aria-label="Revoke officer privileges"
+                              >
+                                <UserMinus className="w-4 h-4" />
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-[10px] text-slate-400 font-medium">Archived</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         {/* TAB 2: Member Rosters & Email List Puller */}
         {activeTab === 'rosters' && (
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
@@ -673,6 +983,279 @@ export function AdminPortalView({
           </div>
         )}
       </main>
+
+      {/* MODAL: Add New Executive Officer */}
+      {showAddOfficerModal && (
+        <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+            <div className="p-4 sm:p-5 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300">
+                  <UserPlus className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-base text-white">Authorize Executive Officer</h3>
+                  <p className="text-xs text-slate-300">Grant Level 2 or Level 3 executive clearance</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAddOfficerModal(false);
+                  setAddOfficerError(null);
+                }}
+                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddOfficerSubmit} className="p-5 space-y-4 text-xs">
+              <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-blue-900 space-y-1">
+                <span className="font-bold flex items-center gap-1.5 text-blue-950">
+                  <KeyRound className="w-3.5 h-3.5 text-blue-600" />
+                  <span>Security Rule: Verified CUNY Email Required</span>
+                </span>
+                <p className="text-[11px] text-blue-800 leading-relaxed">
+                  Only emails registered on this roster can receive executive privileges upon entering their CUNY email verification code.
+                </p>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Officer Full Name:</label>
+                <input
+                  type="text"
+                  required
+                  value={newOfficerName}
+                  onChange={(e) => setNewOfficerName(e.target.value)}
+                  placeholder="e.g. Jane Doe"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">CUNY Institutional Email:</label>
+                <input
+                  type="email"
+                  required
+                  value={newOfficerEmail}
+                  onChange={(e) => {
+                    setNewOfficerEmail(e.target.value);
+                    setAddOfficerError(null);
+                  }}
+                  placeholder="e.g. jane.doe42@spsmail.cuny.edu"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 font-mono"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Clearance Tier:</label>
+                  <select
+                    value={newOfficerLayer}
+                    onChange={(e) => setNewOfficerLayer(e.target.value as 'LEADER' | 'ADMIN')}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold"
+                  >
+                    <option value="LEADER">Level 2: Club Executive</option>
+                    <option value="ADMIN">Level 3: Platform Admin</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Office / Title:</label>
+                  <input
+                    type="text"
+                    required
+                    value={newOfficerTitle}
+                    onChange={(e) => setNewOfficerTitle(e.target.value)}
+                    placeholder="e.g. Club President, Treasurer"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 font-medium"
+                  />
+                </div>
+              </div>
+
+              {newOfficerLayer === 'LEADER' && (
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Chartered Student Club:</label>
+                  <select
+                    value={newOfficerClubId}
+                    onChange={(e) => setNewOfficerClubId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium"
+                  >
+                    {CLUBS_DATA.map((c) => (
+                      <option key={c.clubId} value={c.clubId}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {addOfficerError && (
+                <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 font-medium text-[11px] flex items-center gap-1.5">
+                  <X className="w-4 h-4 text-red-500 shrink-0" />
+                  <span>{addOfficerError}</span>
+                </div>
+              )}
+
+              <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAddOfficerModal(false);
+                    setAddOfficerError(null);
+                  }}
+                  className="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
+                >
+                  <Check className="w-4 h-4" />
+                  <span>Grant Executive Clearance</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: Replace Officer (Graduation Handover) */}
+      {replacingOfficer && (
+        <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+            <div className="p-4 sm:p-5 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
+                  <GraduationCap className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-base text-white">Officer Graduation Handover</h3>
+                  <p className="text-xs text-slate-300">Transfer chartered office to incoming elected successor</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setReplacingOfficer(null);
+                  setReplaceError(null);
+                }}
+                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleReplaceOfficerSubmit} className="p-5 space-y-4 text-xs">
+              {/* Outgoing Officer Summary */}
+              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-amber-900 flex items-center gap-1">
+                    <GraduationCap className="w-3.5 h-3.5 text-amber-600" />
+                    <span>Graduating / Outgoing Officer:</span>
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 text-amber-900">
+                    Will Be Revoked &amp; Archived
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[11px] font-medium pt-1 border-t border-amber-200/60">
+                  <div>
+                    <span className="text-slate-500 block text-[10px]">Name:</span>
+                    <strong className="text-slate-900">{replacingOfficer.name}</strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block text-[10px]">Current Office:</span>
+                    <span className="text-indigo-900 font-bold">{replacingOfficer.title}</span>
+                  </div>
+                  <div className="col-span-2">
+                    <span className="text-slate-500 block text-[10px]">CUNY Email (Revoking):</span>
+                    <span className="font-mono text-slate-700">{replacingOfficer.email}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Incoming Successor Fields */}
+              <div className="space-y-3 pt-1">
+                <h4 className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
+                  <UserPlus className="w-3.5 h-3.5 text-indigo-600" />
+                  <span>Incoming Successor Details:</span>
+                </h4>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Incoming Student Name:</label>
+                  <input
+                    type="text"
+                    required
+                    value={replacementName}
+                    onChange={(e) => setReplacementName(e.target.value)}
+                    placeholder="e.g. Alex Rivera"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 font-medium"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Incoming CUNY Institutional Email:</label>
+                  <input
+                    type="email"
+                    required
+                    value={replacementEmail}
+                    onChange={(e) => {
+                      setReplacementEmail(e.target.value);
+                      setReplaceError(null);
+                    }}
+                    placeholder="e.g. alex.rivera12@spsmail.cuny.edu"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 font-mono"
+                  />
+                  <p className="text-[10px] text-slate-500 mt-1">
+                    Must be @spsmail.cuny.edu, @login.cuny.edu, or @cuny.edu.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Assigned Title / Office:</label>
+                  <input
+                    type="text"
+                    required
+                    value={replacementTitle}
+                    onChange={(e) => setReplacementTitle(e.target.value)}
+                    placeholder="e.g. AI Club President"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 font-medium"
+                  />
+                </div>
+              </div>
+
+              {replaceError && (
+                <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 font-medium text-[11px] flex items-center gap-1.5">
+                  <X className="w-4 h-4 text-red-500 shrink-0" />
+                  <span>{replaceError}</span>
+                </div>
+              )}
+
+              <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReplacingOfficer(null);
+                    setReplaceError(null);
+                  }}
+                  className="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
+                >
+                  <GraduationCap className="w-4 h-4" />
+                  <span>Complete Graduation Handover</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -270,60 +270,31 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel, initialEmail = '
           )}
         </div>
 
-        {/* Informational Pilot Alert */}
-        <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-left text-xs text-amber-200/90 space-y-1.5">
-          <div className="flex items-center gap-2 font-bold text-amber-300">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-            <span>External Redirection Disabled</span>
-          </div>
-          <p className="text-[11px] leading-relaxed text-slate-300">
-            To prevent unregistered domain errors during pilot testing, external redirection to CUNY's identity provider is disabled. Please verify via CUNY Email Code above or use Demo Mode below.
-          </p>
-        </div>
-
-        {/* Disabled Redirect Notice Popup */}
-        {showRedirectNotice && (
-          <div className="p-3.5 rounded-xl bg-blue-500/20 border border-blue-400/40 text-blue-200 text-xs text-left space-y-1.5 animate-in fade-in">
-            <div className="font-bold flex items-center gap-1.5 text-white">
-              <Info className="w-4 h-4 text-amber-300" />
-              <span>External SSO Redirect Intercepted</span>
-            </div>
-            <p className="text-[11px] text-blue-100">
-              The production domain whitelist request is pending with CUNY Central IT. Real credentials are not accepted in this pilot build. Enter your CUNY email code above or launch in Demo Mode below.
-            </p>
-          </div>
-        )}
-
         {/* 1-Click Demo Personas */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-left">
-          {DEMO_ROLES.map((d) => (
-            <button
-              key={d.role}
-              type="button"
-              onClick={() => handleLaunchDemoUser(d.persona)}
-              className="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-indigo-400 text-xs transition-all cursor-pointer flex flex-col justify-between"
-            >
-              <div>
-                <div className="text-[10px] font-bold text-indigo-300 uppercase">{d.label}</div>
-                <div className="font-bold text-white text-xs mt-1">{d.persona.name}</div>
-              </div>
-              <div className="mt-2 text-[10px] text-slate-400 font-medium">Test Role →</div>
-            </button>
-          ))}
+        <div className="space-y-1.5 text-left">
+          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            Explore with Preloaded Personas (Demo Mode):
+          </span>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {DEMO_ROLES.map((d) => (
+              <button
+                key={d.role}
+                type="button"
+                onClick={() => handleLaunchDemoUser(d.persona)}
+                className="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-indigo-400 text-xs transition-all cursor-pointer flex flex-col justify-between"
+              >
+                <div>
+                  <div className="text-[10px] font-bold text-indigo-300 uppercase">{d.label}</div>
+                  <div className="font-bold text-white text-xs mt-1">{d.persona.name}</div>
+                </div>
+                <div className="mt-2 text-[10px] text-slate-400 font-medium">Test Role →</div>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Action Buttons */}
         <div className="space-y-2 pt-1">
-          {/* Institutional SSO button (disabled external redirect with explanation) */}
-          <button
-            type="button"
-            onClick={handleDisabledRedirect}
-            className="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition-colors cursor-pointer flex items-center justify-center gap-2"
-          >
-            <Shield className="w-4 h-4 text-amber-400" />
-            <span>Sign in with CUNY Login (Pending IT SSO Registration)</span>
-          </button>
-
           {onCancel && (
             <button
               type="button"
