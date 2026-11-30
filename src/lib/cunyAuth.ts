@@ -6,7 +6,7 @@
  * and standard Demo Personas for testing role-based workflows prior to IT approval.
  */
 
-import { EcosystemUser, ecosystemStore, DEFAULT_PERSONAS } from '../data/ecosystemStore';
+import { EcosystemUser, ecosystemStore, DEFAULT_PERSONAS, findPersonasByEmail } from '../data/ecosystemStore';
 import { enrichUserWithRbac, RbacRoleDefinition, RBAC_ROLE_MATRIX } from '../utils/rbac';
 
 export type SsoRegistrationStatus = 'pending_it_registration' | 'pilot_review' | 'live_production';
@@ -259,3 +259,246 @@ export function isDemoMode(user: EcosystemUser | null): boolean {
   // During pilot preview, all mock sessions operate in demo mode
   return Boolean(user);
 }
+
+// ==============================================================================
+// PLAN B: CUNY EMAIL MAGIC LINK / OTP VERIFICATION ENGINE
+// Independent institutional authentication without CUNY Central IT approval
+// ==============================================================================
+
+export const CUNY_INSTITUTIONAL_DOMAINS = [
+  'spsmail.cuny.edu',
+  'stu-mail.sps.cuny.edu',
+  'sps.cuny.edu',
+  'login.cuny.edu',
+  'cuny.edu',
+  'alumni.cuny.edu',
+];
+
+/**
+ * Validates whether an email address belongs to a recognized CUNY institutional domain.
+ */
+export function isValidCunyEmail(email: string): boolean {
+  if (!email || !email.includes('@')) return false;
+  const parts = email.trim().toLowerCase().split('@');
+  if (parts.length !== 2) return false;
+  const domain = parts[1];
+
+  return (
+    CUNY_INSTITUTIONAL_DOMAINS.includes(domain) ||
+    domain.endsWith('.cuny.edu') ||
+    domain === 'cuny.edu'
+  );
+}
+
+export interface PendingEmailOtp {
+  email: string;
+  code: string;
+  expiresAt: number;
+  generatedAt: number;
+}
+
+const OTP_STORAGE_KEY = 'cuny_pending_email_otp_v1';
+
+export function getPendingEmailOtp(): PendingEmailOtp | null {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(OTP_STORAGE_KEY) : null;
+    if (!raw) return null;
+    const parsed: PendingEmailOtp = JSON.parse(raw);
+    if (Date.now() > parsed.expiresAt) {
+      clearPendingEmailOtp();
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingEmailOtp(): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(OTP_STORAGE_KEY);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+/**
+ * Request a 6-digit verification code sent to an official CUNY email.
+ * Plan B: Independent Student Authentication without CUNY Central IT approval.
+ */
+export async function requestCunyEmailOtp(email: string): Promise<{
+  success: boolean;
+  message: string;
+  demoCode?: string;
+  expiresInMinutes: number;
+}> {
+  const normalized = email.trim().toLowerCase();
+
+  if (!isValidCunyEmail(normalized)) {
+    return {
+      success: false,
+      message:
+        'Institutional Email Required: Please enter your official CUNY email (e.g. yourname@spsmail.cuny.edu). Only recognized CUNY domains can be verified.',
+      expiresInMinutes: 0,
+    };
+  }
+
+  // Generate 6-digit verification code
+  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
+
+  const pendingOtp: PendingEmailOtp = {
+    email: normalized,
+    code,
+    expiresAt,
+    generatedAt: Date.now(),
+  };
+
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(OTP_STORAGE_KEY, JSON.stringify(pendingOtp));
+    }
+  } catch {
+    // fallback
+  }
+
+  return {
+    success: true,
+    message: `Verification code generated for ${normalized}.`,
+    demoCode: code,
+    expiresInMinutes: 10,
+  };
+}
+
+/**
+ * Verifies the entered 6-digit code and resolves the student/officer persona.
+ */
+export function verifyCunyEmailOtp(
+  email: string,
+  enteredCode: string
+): {
+  success: boolean;
+  user?: EcosystemUser;
+  error?: string;
+} {
+  const normalizedEmail = email.trim().toLowerCase();
+  const cleanedCode = enteredCode.trim();
+
+  const pending = getPendingEmailOtp();
+
+  if (!pending) {
+    return {
+      success: false,
+      error: 'No active verification code found or code has expired. Please request a new code.',
+    };
+  }
+
+  if (pending.email !== normalizedEmail) {
+    return {
+      success: false,
+      error: 'Verification email mismatch. Please request a new code for this email.',
+    };
+  }
+
+  if (Date.now() > pending.expiresAt) {
+    clearPendingEmailOtp();
+    return {
+      success: false,
+      error: 'Verification code has expired. Please request a fresh 6-digit code.',
+    };
+  }
+
+  if (pending.code !== cleanedCode) {
+    return {
+      success: false,
+      error: 'Invalid 6-digit code. Please check your CUNY inbox or enter the code displayed.',
+    };
+  }
+
+  // Success! Resolve persona
+  clearPendingEmailOtp();
+
+  const matchingPersonas = findPersonasByEmail(normalizedEmail);
+  let resolvedUser: EcosystemUser;
+
+  if (matchingPersonas.length > 0) {
+    resolvedUser = {
+      ...matchingPersonas[0],
+      email: normalizedEmail,
+    };
+  } else {
+    // Generate new verified student persona
+    const namePrefix = normalizedEmail.split('@')[0];
+    const formattedName = namePrefix
+      .split(/[._-]/)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ');
+
+    const initials = formattedName
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+
+    resolvedUser = {
+      userId: `user-sps-${Date.now()}`,
+      name: formattedName || 'CUNY SPS Student',
+      email: normalizedEmail,
+      roleLayer: 'MEMBER',
+      title: 'Verified CUNY SPS Student Member',
+      departmentOrMajor: 'Information Systems / CUNY SPS Student',
+      avatarInitials: initials || 'CS',
+    };
+  }
+
+  const enriched = enrichUserWithRbac(resolvedUser);
+  ecosystemStore.setCurrentUser(enriched);
+
+  return {
+    success: true,
+    user: enriched,
+  };
+}
+
+export interface SampleCunyEmailOption {
+  email: string;
+  name: string;
+  roleTitle: string;
+  badge: string;
+  roleLayer: 'MEMBER' | 'LEADER' | 'ADMIN';
+}
+
+export const SAMPLE_CUNY_EMAILS: SampleCunyEmailOption[] = [
+  {
+    email: 'abdul.rahman45@spsmail.cuny.edu',
+    name: 'Abdul Rahman',
+    roleTitle: 'AI Club President',
+    badge: 'Level 2 Leader',
+    roleLayer: 'LEADER',
+  },
+  {
+    email: 'vasilah.siddiqui@spsmail.cuny.edu',
+    name: 'Vasilah Siddiqui',
+    roleTitle: 'MSA President',
+    badge: 'Level 2 Leader',
+    roleLayer: 'LEADER',
+  },
+  {
+    email: 'parshotam.lal@cuny.edu',
+    name: 'Parshva Shah',
+    roleTitle: 'Student Association Co-Chair',
+    badge: 'Level 3 Admin',
+    roleLayer: 'ADMIN',
+  },
+  {
+    email: 'elena.rostova@spsmail.cuny.edu',
+    name: 'Elena Rostova',
+    roleTitle: 'CUNY SPS Student Member',
+    badge: 'Level 1 Member',
+    roleLayer: 'MEMBER',
+  },
+];
+

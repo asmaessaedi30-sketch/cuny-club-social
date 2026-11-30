@@ -13,11 +13,39 @@ import {
   initiateCunySso,
   activateDemoRole,
   isDemoMode,
+  isValidCunyEmail,
+  requestCunyEmailOtp,
+  verifyCunyEmailOtp,
+  getPendingEmailOtp,
+  clearPendingEmailOtp,
+  SAMPLE_CUNY_EMAILS,
 } from '../src/lib/cunyAuth';
 import { resolveDesignatedDashboard, RBAC_ROLE_MATRIX, canLeaderAccessClub } from '../src/utils/rbac';
 import { ecosystemStore, EcosystemUser } from '../src/data/ecosystemStore';
 import { ClubLeaderTasksBoard } from '../src/components/ClubLeaderTasksBoard';
 import { ClubLeaderWorkspaceModal } from '../src/components/ClubLeaderWorkspaceModal';
+import { CunyLoginPortalView } from '../src/components/CunyLoginPortalView';
+
+// Ensure in-memory localStorage for Node test runner
+if (typeof globalThis.localStorage === 'undefined' || !globalThis.localStorage?.getItem) {
+  const store = new Map<string, string>();
+  globalThis.localStorage = {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      store.set(key, String(value));
+    },
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
+    clear: () => {
+      store.clear();
+    },
+    key: (index: number) => Array.from(store.keys())[index] ?? null,
+    get length() {
+      return store.size;
+    },
+  } as any;
+}
 
 test('Requirement 1: Pilot Preview Banner renders required text and safety notice', () => {
   const html = renderToString(React.createElement(PilotBanner));
@@ -335,4 +363,116 @@ test('Requirement: Phone view responsiveness prevents horizontal cutoff', () => 
   assert.match(html, /p-0 sm:p-4 md:p-6/i, 'Page mode container must be full-bleed on mobile');
   assert.match(html, /rounded-none sm:rounded-2xl/i, 'Card must be edge-to-edge on mobile phones to maximize width');
 });
+
+test('Plan B: CUNY institutional email domain validation restricts access to authentic CUNY domains', () => {
+  // Accepted institutional domains
+  assert.equal(isValidCunyEmail('student.name@spsmail.cuny.edu'), true, 'Must accept @spsmail.cuny.edu');
+  assert.equal(isValidCunyEmail('student.name@stu-mail.sps.cuny.edu'), true, 'Must accept @stu-mail.sps.cuny.edu');
+  assert.equal(isValidCunyEmail('faculty@sps.cuny.edu'), true, 'Must accept @sps.cuny.edu');
+  assert.equal(isValidCunyEmail('admin@login.cuny.edu'), true, 'Must accept @login.cuny.edu');
+  assert.equal(isValidCunyEmail('parshotam.lal@cuny.edu'), true, 'Must accept @cuny.edu');
+  assert.equal(isValidCunyEmail('student@baruch.cuny.edu'), true, 'Must accept CUNY college subdomains');
+  assert.equal(isValidCunyEmail('alumni.test@alumni.cuny.edu'), true, 'Must accept @alumni.cuny.edu');
+
+  // Rejected personal and non-CUNY domains
+  assert.equal(isValidCunyEmail('student@gmail.com'), false, 'Must reject @gmail.com');
+  assert.equal(isValidCunyEmail('student@yahoo.com'), false, 'Must reject @yahoo.com');
+  assert.equal(isValidCunyEmail('student@outlook.com'), false, 'Must reject @outlook.com');
+  assert.equal(isValidCunyEmail(''), false, 'Must reject empty string');
+  assert.equal(isValidCunyEmail('invalid-string'), false, 'Must reject invalid string');
+});
+
+test('Plan B: requestCunyEmailOtp generates a 6-digit verification code with 10-minute expiry', async () => {
+  clearPendingEmailOtp();
+
+  // Non-institutional email is rejected immediately
+  const rejectRes = await requestCunyEmailOtp('impostor@gmail.com');
+  assert.equal(rejectRes.success, false);
+  assert.match(rejectRes.message, /Institutional Email Required/i);
+
+  // Valid CUNY student email succeeds
+  const testEmail = 'abdul.rahman45@spsmail.cuny.edu';
+  const res = await requestCunyEmailOtp(testEmail);
+
+  assert.equal(res.success, true);
+  assert.equal(res.expiresInMinutes, 10);
+  assert.ok(res.demoCode);
+  assert.match(res.demoCode, /^\d{6}$/, 'Code must be exactly 6 digits');
+
+  // Verify storage
+  const pending = getPendingEmailOtp();
+  assert.ok(pending);
+  assert.equal(pending.email, testEmail);
+  assert.equal(pending.code, res.demoCode);
+  assert.ok(pending.expiresAt > Date.now());
+});
+
+test('Plan B: verifyCunyEmailOtp authenticates student, rejects incorrect codes, and assigns RBAC clearance', async () => {
+  clearPendingEmailOtp();
+
+  const testEmail = 'abdul.rahman45@spsmail.cuny.edu';
+  const reqRes = await requestCunyEmailOtp(testEmail);
+  const correctCode = reqRes.demoCode!;
+
+  // 1. Rejects wrong code
+  const wrongCodeRes = verifyCunyEmailOtp(testEmail, '000000');
+  assert.equal(wrongCodeRes.success, false);
+  assert.match(wrongCodeRes.error!, /Invalid 6-digit code/i);
+
+  // 2. Rejects email mismatch
+  const wrongEmailRes = verifyCunyEmailOtp('other.student@spsmail.cuny.edu', correctCode);
+  assert.equal(wrongEmailRes.success, false);
+  assert.match(wrongEmailRes.error!, /email mismatch/i);
+
+  // 3. Validates correct code and resolves known leader persona (Abdul Rahman)
+  const successRes = verifyCunyEmailOtp(testEmail, correctCode);
+  assert.equal(successRes.success, true);
+  assert.ok(successRes.user);
+  assert.equal(successRes.user.email, testEmail);
+  assert.equal(successRes.user.name, 'Abdul Rahman');
+  assert.equal(successRes.user.roleLayer, 'LEADER');
+  assert.equal(successRes.user.clearanceLevel, 2);
+  assert.equal(successRes.user.associatedClubId, 'club-ai');
+
+  // Verify session saved in store
+  assert.equal(ecosystemStore.getCurrentUser()?.email, testEmail);
+
+  // 4. Test auto-creation for unlisted CUNY student
+  clearPendingEmailOtp();
+  const newStudentEmail = 'jane.doe99@spsmail.cuny.edu';
+  const newReq = await requestCunyEmailOtp(newStudentEmail);
+  const newRes = verifyCunyEmailOtp(newStudentEmail, newReq.demoCode!);
+
+  assert.equal(newRes.success, true);
+  assert.ok(newRes.user);
+  assert.equal(newRes.user.name, 'Jane Doe99');
+  assert.equal(newRes.user.roleLayer, 'MEMBER');
+  assert.equal(newRes.user.clearanceLevel, 1);
+});
+
+test('Plan B: UI modals render CUNY Email OTP verification and quick sample accounts', () => {
+  const modalHtml = renderToString(
+    React.createElement(SsoPendingModal, {
+      isOpen: true,
+      onClose: () => {},
+      onSelectRole: () => {},
+    })
+  );
+
+  // Must render Plan B verification section
+  assert.match(modalHtml, /Plan B: Verify via CUNY Email Code/i, 'Must present Plan B Email Code verification');
+  assert.match(modalHtml, /@spsmail\.cuny\.edu/i, 'Must specify institutional email requirement');
+  assert.match(modalHtml, /Abdul Rahman/i, 'Must provide sample accounts for quick evaluator testing');
+
+  // Verify full-page login portal view
+  const portalHtml = renderToString(
+    React.createElement(CunyLoginPortalView, {
+      initialEmail: 'abdul.rahman45@spsmail.cuny.edu',
+    })
+  );
+
+  assert.match(portalHtml, /Plan B: CUNY Email Verification/i, 'Login portal must feature Plan B verification');
+  assert.match(portalHtml, /Send Code/i, 'Login portal must include Send Code button');
+});
+
 
