@@ -5,7 +5,7 @@
  * dynamic post-SSO dashboard resolution, and strict route guards.
  */
 
-import { UserRoleLayer, EcosystemUser } from '../data/ecosystemStore';
+import { UserRoleLayer, EcosystemUser, ecosystemStore } from '../data/ecosystemStore';
 
 export type PermissionKey =
   // Level 3: Platform Governance & Staff Admin
@@ -231,7 +231,27 @@ export function canLeaderAccessClub(user: EcosystemUser | null, clubId: string):
   if (!user) return false;
   if (user.roleLayer === 'ADMIN') return true;
   if (user.roleLayer === 'LEADER') {
-    return !!user.associatedClubId && user.associatedClubId === clubId;
+    if (user.associatedClubId && user.associatedClubId === clubId) return true;
+    if (user.associatedClubIds && user.associatedClubIds.includes(clubId)) return true;
+    // Check dynamic executive officer registry in ecosystemStore
+    try {
+      const activeOfficers = ecosystemStore.getActiveExecutiveOfficers();
+      const normUser = (user.email || '').trim().toLowerCase();
+      const normUserPrefix = normUser.split('@')[0].replace(/\d+$/, '');
+      return activeOfficers.some((o) => {
+        if (o.status !== 'Active') return false;
+        if (o.associatedClubId !== clubId) return false;
+        const oEmail = (o.email || '').trim().toLowerCase();
+        if (oEmail === normUser) return true;
+        if (normUser.includes('@') && oEmail.includes('@')) {
+          const oPrefix = oEmail.split('@')[0].replace(/\d+$/, '');
+          return normUserPrefix === oPrefix;
+        }
+        return false;
+      });
+    } catch {
+      // fallback
+    }
   }
   return false;
 }

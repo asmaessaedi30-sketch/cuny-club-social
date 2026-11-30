@@ -28,6 +28,7 @@ import { ecosystemStore, EcosystemUser } from '../src/data/ecosystemStore';
 import { ClubLeaderTasksBoard } from '../src/components/ClubLeaderTasksBoard';
 import { ClubLeaderWorkspaceModal } from '../src/components/ClubLeaderWorkspaceModal';
 import { CunyLoginPortalView } from '../src/components/CunyLoginPortalView';
+import { AdminPortalView } from '../src/components/AdminPortalView';
 
 // Ensure in-memory localStorage for Node test runner
 if (typeof globalThis.localStorage === 'undefined' || !globalThis.localStorage?.getItem) {
@@ -192,78 +193,122 @@ test('Requirement: Draggable Tasks Board enables Kanban workflow and touch liste
   assert.match(html, /Filter tasks or assignees/i, 'Search bar must be present');
 });
 
-test('Strict Executive Level Access: MSA executive members have access to MSA leader page but NOT admin page or AI club page', () => {
+test('Strict Executive Level Access: Single-club and multi-club leaders have strictly scoped club workspace access', () => {
   const msaLeader: EcosystemUser = {
     userId: 'user-vasilah-msa',
     name: 'Vasilah Siddiqui',
-    email: 'vasilah.siddiqui@login.cuny.edu',
-    title: 'MSA President',
+    email: 'vasilah.siddiqui42@login.cuny.edu',
+    title: 'MSA Vice President',
     roleLayer: 'LEADER',
     departmentOrMajor: 'CUNY SPS Student',
     avatarInitials: 'VS',
     associatedClubId: 'club-msa',
+    associatedClubIds: ['club-msa'],
     associatedClubName: 'Muslim Students Association (MSA)',
   };
 
-  const aiLeader: EcosystemUser = {
-    userId: 'user-abdul-ai',
-    name: 'Abdul Rahman',
-    email: 'abdul.rahman@login.cuny.edu',
-    title: 'AI Club President',
+  const aiLeaderOnly: EcosystemUser = {
+    userId: 'user-alina-ai',
+    name: 'Alina Repin',
+    email: 'alina.repin79@login.cuny.edu',
+    title: 'AI Club Treasurer',
     roleLayer: 'LEADER',
     departmentOrMajor: 'CUNY SPS Student',
     avatarInitials: 'AR',
     associatedClubId: 'club-ai',
+    associatedClubIds: ['club-ai'],
     associatedClubName: 'Artificial Intelligence Club',
+  };
+
+  const multiClubPresident: EcosystemUser = {
+    userId: 'user-abdul-multi',
+    name: 'Abdul Rahman',
+    email: 'abdul.rahman45@login.cuny.edu',
+    title: 'AI Club President & MSA President',
+    roleLayer: 'LEADER',
+    departmentOrMajor: 'CUNY SPS Student',
+    avatarInitials: 'AR',
+    associatedClubId: 'club-ai',
+    associatedClubIds: ['club-ai', 'club-msa'],
+    associatedClubName: 'AI Club & MSA',
+  };
+
+  const multiClubMehreen: EcosystemUser = {
+    userId: 'user-mehreen-multi',
+    name: 'Mehreen Gillani',
+    email: 'mehreen.gillani42@login.cuny.edu',
+    title: 'AI Club Secretary & MSA Treasurer',
+    roleLayer: 'LEADER',
+    departmentOrMajor: 'CUNY SPS Student',
+    avatarInitials: 'MG',
+    associatedClubId: 'club-ai',
+    associatedClubIds: ['club-ai', 'club-msa'],
+    associatedClubName: 'AI Club & MSA',
   };
 
   const platformAdmin: EcosystemUser = {
     userId: 'user-parsh-admin',
     name: 'Parshotam Lal (Parsh)',
-    email: 'parshotam.lal@cuny.edu',
+    email: 'parshotam.lal@login.cuny.edu',
     title: 'Student Association Co-Chair',
     roleLayer: 'ADMIN',
     departmentOrMajor: 'Student Association Executive Board',
     avatarInitials: 'PL',
   };
 
-  // 1. MSA Leader can access MSA leader portal
+  // 1. Single-club MSA Leader can access MSA leader portal, CANNOT access AI Club or Gaming Club
   assert.equal(canLeaderAccessClub(msaLeader, 'club-msa'), true, 'MSA Leader must have access to MSA leader workspace');
-
-  // 2. MSA Leader CANNOT access Admin Portal (#admin-portal)
-  const msaAdminAccess = verifyRouteAccess('#admin-portal', msaLeader);
-  assert.equal(msaAdminAccess.allowed, false, 'MSA Leader MUST NOT have access to Admin Portal');
-  assert.match(msaAdminAccess.reason || '', /Level 3 Platform Governance administrator credentials/i);
-
-  // 3. MSA Leader CANNOT access AI Club leader portal
   assert.equal(canLeaderAccessClub(msaLeader, 'club-ai'), false, 'MSA Leader MUST NOT access AI Club workspace');
   assert.equal(canLeaderAccessClub(msaLeader, 'club-gaming'), false, 'MSA Leader MUST NOT access Gaming Club workspace');
 
-  // 4. AI Club Leader can access AI Club leader portal
-  assert.equal(canLeaderAccessClub(aiLeader, 'club-ai'), true, 'AI Club Leader must have access to AI Club');
+  // 2. Single-club AI Leader can access AI Club leader portal, CANNOT access MSA
+  assert.equal(canLeaderAccessClub(aiLeaderOnly, 'club-ai'), true, 'AI Club Leader must have access to AI Club');
+  assert.equal(canLeaderAccessClub(aiLeaderOnly, 'club-msa'), false, 'AI-only Leader MUST NOT access MSA workspace');
+  assert.equal(canLeaderAccessClub(aiLeaderOnly, 'club-gaming'), false, 'AI-only Leader MUST NOT access Gaming Club workspace');
 
-  // 5. AI Club Leader CANNOT access Admin Portal (#admin-portal)
-  const aiAdminAccess = verifyRouteAccess('#admin-portal', aiLeader);
-  assert.equal(aiAdminAccess.allowed, false, 'AI Club Leader MUST NOT have access to Admin Portal');
+  // 3. Multi-club President Abdul Rahman can access BOTH AI Club AND MSA
+  assert.equal(canLeaderAccessClub(multiClubPresident, 'club-ai'), true, 'Abdul Rahman must have access to AI Club');
+  assert.equal(canLeaderAccessClub(multiClubPresident, 'club-msa'), true, 'Abdul Rahman must have access to MSA as President');
+  assert.equal(canLeaderAccessClub(multiClubPresident, 'club-gaming'), false, 'Abdul Rahman MUST NOT access Gaming Club');
+  assert.equal(canLeaderAccessClub(multiClubPresident, 'club-finance'), false, 'Abdul Rahman MUST NOT access Finance Club');
 
-  // 6. AI Club Leader CANNOT access MSA leader portal
-  assert.equal(canLeaderAccessClub(aiLeader, 'club-msa'), false, 'AI Club Leader MUST NOT access MSA workspace');
+  // 4. Multi-club Executive Mehreen Gillani can access BOTH AI Club (Secretary) AND MSA (Treasurer)
+  assert.equal(canLeaderAccessClub(multiClubMehreen, 'club-ai'), true, 'Mehreen Gillani must have access to AI Club');
+  assert.equal(canLeaderAccessClub(multiClubMehreen, 'club-msa'), true, 'Mehreen Gillani must have access to MSA as Treasurer');
+  assert.equal(canLeaderAccessClub(multiClubMehreen, 'club-gaming'), false, 'Mehreen Gillani MUST NOT access Gaming Club');
 
-  // 7. Platform Admin (Level 3) has access to Admin Portal and oversight of all clubs
+  // 5. Leaders CANNOT access Admin Portal (#admin-portal)
+  const msaAdminAccess = verifyRouteAccess('#admin-portal', msaLeader);
+  assert.equal(msaAdminAccess.allowed, false, 'MSA Leader MUST NOT have access to Admin Portal');
+  const abdulAdminAccess = verifyRouteAccess('#admin-portal', multiClubPresident);
+  assert.equal(abdulAdminAccess.allowed, false, 'Club President MUST NOT have access to Admin Portal');
+
+  // 6. Platform Admin (Level 3) has access to Admin Portal and oversight of all clubs
   const adminAccess = verifyRouteAccess('#admin-portal', platformAdmin);
   assert.equal(adminAccess.allowed, true, 'Platform Admin must have access to Admin Portal');
   assert.equal(canLeaderAccessClub(platformAdmin, 'club-msa'), true, 'Admin can oversee MSA');
+  assert.equal(canLeaderAccessClub(platformAdmin, 'club-ai'), true, 'Admin can oversee AI Club');
 
-  // 8. Verify @login.cuny.edu persona resolution
+  // 7. Verify dynamic @login.cuny.edu executive officers roster resolution
   const resolvedMsa = ecosystemStore.findPersonasByEmail('vasilah.siddiqui42@login.cuny.edu');
   assert.ok(resolvedMsa.length > 0, 'Must find Vasilah with @login.cuny.edu');
   assert.equal(resolvedMsa[0].associatedClubId, 'club-msa');
-  assert.equal(resolvedMsa[0].roleLayer, 'LEADER');
+
+  const resolvedAbdul = ecosystemStore.findPersonasByEmail('abdul.rahman45@login.cuny.edu');
+  assert.ok(resolvedAbdul.length >= 2, 'Abdul Rahman must have executive officer records for AI Club and MSA');
+  const abdulClubs = resolvedAbdul.map((a) => a.associatedClubId);
+  assert.ok(abdulClubs.includes('club-ai'), 'Must include club-ai');
+  assert.ok(abdulClubs.includes('club-msa'), 'Must include club-msa');
+
+  const resolvedMehreen = ecosystemStore.findPersonasByEmail('mehreen.gillani42@login.cuny.edu');
+  assert.ok(resolvedMehreen.length >= 2, 'Mehreen Gillani must have executive officer records for AI Club and MSA');
+  const mehreenClubs = resolvedMehreen.map((m) => m.associatedClubId);
+  assert.ok(mehreenClubs.includes('club-ai'), 'Must include club-ai');
+  assert.ok(mehreenClubs.includes('club-msa'), 'Must include club-msa');
 
   const resolvedAdmin = ecosystemStore.findPersonasByEmail('parshotam.lal@login.cuny.edu');
   assert.ok(resolvedAdmin.length > 0, 'Must find Parsh with @login.cuny.edu');
   assert.equal(resolvedAdmin[0].roleLayer, 'ADMIN');
-  assert.equal(canLeaderAccessClub(platformAdmin, 'club-ai'), true, 'Admin can oversee AI Club');
 });
 
 test('Privacy: Student and officer emails are NOT visibly printed on login modals or public rosters', () => {
@@ -295,6 +340,27 @@ test('Privacy: Student and officer emails are NOT visibly printed on login modal
   );
 
   assert.doesNotMatch(discoveryHtml, /mailto:ABDUL\.RAHMAN45/i, 'Public club directory must not expose officer mailto links');
+
+  // 4. AdminPortalView must NOT display speculative compliance reports, fake co-chair counts, or roster count columns
+  const adminPortalHtml = renderToString(
+    React.createElement(AdminPortalView, {
+      currentUser: {
+        userId: 'admin-parsh',
+        name: 'Parsh',
+        email: 'parshotam.lal@login.cuny.edu',
+        roleLayer: 'ADMIN',
+        title: 'Platform Admin',
+        departmentOrMajor: 'Student Life',
+        avatarInitials: 'PL',
+      },
+    })
+  );
+
+  assert.doesNotMatch(adminPortalHtml, /CUNY Central Compliance & Reports/i, 'Must not render compliance reports tab');
+  assert.doesNotMatch(adminPortalHtml, /68.*Co-Chairs/i, 'Must not render fake 68 co-chairs metric');
+  assert.doesNotMatch(adminPortalHtml, /Roster Count/i, 'Must not render unmaintainable roster count column');
+  assert.doesNotMatch(adminPortalHtml, /Verified Leaders/i, 'Must not render unmaintainable verified leaders column');
+  assert.match(adminPortalHtml, /Authorized Officers/i, 'Must render dynamic authorized officers card');
 });
 
 test('Requirement: Phone view responsiveness prevents horizontal cutoff', () => {

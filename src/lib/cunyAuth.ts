@@ -470,9 +470,17 @@ export async function verifyCunyEmailOtp(
   let resolvedUser: EcosystemUser;
 
   if (matchingPersonas.length > 0) {
+    const allClubIds = Array.from(new Set(matchingPersonas.flatMap((p) => p.associatedClubIds || (p.associatedClubId ? [p.associatedClubId] : []))));
+    const allClubNames = Array.from(new Set(matchingPersonas.map((p) => p.associatedClubName).filter(Boolean) as string[]));
+    const combinedTitles = Array.from(new Set(matchingPersonas.map((p) => p.title).filter(Boolean))).join(' & ');
+
     resolvedUser = {
       ...matchingPersonas[0],
       email: normalizedEmail,
+      title: matchingPersonas.length > 1 ? combinedTitles : matchingPersonas[0].title,
+      associatedClubId: matchingPersonas[0].associatedClubId,
+      associatedClubIds: allClubIds.length > 0 ? allClubIds : (matchingPersonas[0].associatedClubId ? [matchingPersonas[0].associatedClubId] : undefined),
+      associatedClubName: allClubNames.join(' & ') || matchingPersonas[0].associatedClubName,
     };
   } else {
     // Generate new verified student persona

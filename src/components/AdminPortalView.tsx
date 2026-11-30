@@ -12,7 +12,6 @@ import {
   ArrowLeft,
   Building2,
   Filter,
-  BarChart3,
   Mail,
   Search,
   AlertTriangle,
@@ -40,15 +39,18 @@ import { CLUBS_DATA } from '../data/clubDiscoveryData';
 import { isValidCunyEmail } from '../lib/cunyAuth';
 
 interface AdminPortalViewProps {
-  currentAdmin: EcosystemUser;
-  onExitToStudentView: () => void;
+  currentAdmin?: EcosystemUser;
+  currentUser?: EcosystemUser;
+  onExitToStudentView?: () => void;
 }
 
 export function AdminPortalView({
   currentAdmin,
+  currentUser,
   onExitToStudentView,
 }: AdminPortalViewProps) {
-  const [activeTab, setActiveTab] = useState<'requests' | 'executives' | 'rosters' | 'reports'>('requests');
+  const adminUser = currentAdmin || currentUser || DEFAULT_PERSONAS[0];
+  const [activeTab, setActiveTab] = useState<'requests' | 'executives' | 'rosters'>('requests');
   const [requestFilter, setRequestFilter] = useState<'all' | 'budget' | 'joins'>('all');
   const [selectedClubRoster, setSelectedClubRoster] = useState<string>('all');
   const [selectedExecClub, setSelectedExecClub] = useState<string>('all');
@@ -106,13 +108,13 @@ export function AdminPortalView({
   // Budget Decision Handler
   const handleBudgetDecision = (id: string, status: 'Approved' | 'Rejected' | 'Under Review') => {
     const notes = decisionNotesInput[id] || (status === 'Approved' ? 'Approved in full by Student Association Admin.' : 'Needs revision.');
-    ecosystemStore.reviewBudgetRequest(id, status, currentAdmin.name, notes);
+    ecosystemStore.reviewBudgetRequest(id, status, adminUser.name, notes);
     showToast(`Budget request ${id} marked as ${status}.`);
   };
 
   // Join Request Decision Handler
   const handleJoinDecision = (id: string, status: 'Approved' | 'Rejected', studentName: string) => {
-    ecosystemStore.reviewJoinRequest(id, status, `${currentAdmin.name} (Platform Admin)`);
+    ecosystemStore.reviewJoinRequest(id, status, `${adminUser.name} (Platform Admin)`);
     showToast(`Join request for ${studentName} ${status.toLowerCase()}.`);
   };
 
@@ -258,7 +260,7 @@ export function AdminPortalView({
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
                   Platform Governance Portal • Full Admin Clearance
                 </span>
-                <span className="text-xs text-slate-400">Authenticated: {currentAdmin.name}</span>
+                <span className="text-xs text-slate-400">Authenticated: {adminUser.name}</span>
               </div>
               <h1 className="text-lg sm:text-xl font-bold tracking-tight">
                 CUNY SPS Student Association &amp; Platform Governance
@@ -345,18 +347,6 @@ export function AdminPortalView({
             <Users className="w-4 h-4 text-blue-400" />
             <span>Member Rosters &amp; Email Lists</span>
           </button>
-
-          <button
-            onClick={() => setActiveTab('reports')}
-            className={`py-3 px-4 border-b-2 flex items-center gap-2 transition-all ${
-              activeTab === 'reports'
-                ? 'border-amber-500 text-amber-400 bg-white/5 rounded-t-lg'
-                : 'border-transparent text-slate-400 hover:text-white'
-            }`}
-          >
-            <BarChart3 className="w-4 h-4 text-emerald-400" />
-            <span>CUNY Central Compliance &amp; Reports</span>
-          </button>
         </div>
       </header>
 
@@ -371,13 +361,15 @@ export function AdminPortalView({
           </div>
 
           <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Active Club Leaders</span>
-            <div className="text-2xl font-black text-slate-900 mt-1">68</div>
-            <span className="text-[11px] text-slate-500 font-medium">Co-Chairs &amp; Officers</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Authorized Officers</span>
+            <div className="text-2xl font-black text-slate-900 mt-1">
+              {executiveOfficers.filter((o) => o.status === 'Active').length}
+            </div>
+            <span className="text-[11px] text-indigo-600 font-semibold">Dynamic executive charters</span>
           </div>
 
           <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Student Members</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Registered Student Inboxes</span>
             <div className="text-2xl font-black text-blue-700 mt-1">{allMembers.length}</div>
             <span className="text-[11px] text-blue-600 font-semibold">Verified roster entries</span>
           </div>
@@ -890,95 +882,6 @@ export function AdminPortalView({
                   )}
                 </tbody>
               </table>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: Institutional & Analytical Reports */}
-        {activeTab === 'reports' && (
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">Institutional &amp; CUNY Central Analytical Reports</h3>
-                <p className="text-xs text-slate-500">
-                  Automated institutional metrics and documentation generated for the CUNY Central Board and Student Life accreditation.
-                </p>
-              </div>
-
-              <button
-                onClick={handleDownloadCsv}
-                className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors self-start"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Export CUNY Central Data Pack (.csv)</span>
-              </button>
-            </div>
-
-            {/* Compliance Matrix */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                <span className="text-xs font-bold text-slate-900 uppercase tracking-wider block">
-                  Club Governance Quota
-                </span>
-                <div className="text-2xl font-black text-slate-900">{CLUBS_DATA.length} / {CLUBS_DATA.length}</div>
-                <p className="text-[11px] text-slate-600">
-                  All {CLUBS_DATA.length} student organizations maintain verified officer contacts and active advisor charters.
-                </p>
-              </div>
-
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                <span className="text-xs font-bold text-slate-900 uppercase tracking-wider block">
-                  CUNY Central In-App Workflows
-                </span>
-                <div className="text-2xl font-black text-emerald-600">Active &amp; Centralized</div>
-                <p className="text-[11px] text-slate-600">
-                  Paper forms and emails successfully migrated to role-based digital approvals.
-                </p>
-              </div>
-
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                <span className="text-xs font-bold text-slate-900 uppercase tracking-wider block">
-                  Student Verification Tier
-                </span>
-                <div className="text-2xl font-black text-blue-600">Tier 1 Compliance</div>
-                <p className="text-[11px] text-slate-600">
-                  Student membership rosters tied directly to institutional `@login.cuny.edu` identities.
-                </p>
-              </div>
-            </div>
-
-            {/* Club Breakdown Table */}
-            <div className="space-y-3">
-              <h4 className="text-sm font-bold text-slate-900">Club Membership Directory Summary</h4>
-              <div className="overflow-x-auto border border-slate-200 rounded-xl">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
-                    <tr>
-                      <th className="p-3">Organization Code</th>
-                      <th className="p-3">Club Name</th>
-                      <th className="p-3">Category</th>
-                      <th className="p-3">Verified Leaders</th>
-                      <th className="p-3">Roster Count</th>
-                      <th className="p-3">Official Email</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-700">
-                    {CLUBS_DATA.map((c) => {
-                      const count = allMembers.filter((m) => m.clubId === c.clubId).length;
-                      return (
-                        <tr key={c.clubId} className="hover:bg-slate-50">
-                          <td className="p-3 font-mono text-[11px] font-bold text-slate-600">{c.shortCode}</td>
-                          <td className="p-3 font-bold text-slate-900">{c.name}</td>
-                          <td className="p-3 text-slate-500">{c.category}</td>
-                          <td className="p-3 font-semibold text-indigo-700">2 Co-Chairs</td>
-                          <td className="p-3 font-bold text-emerald-700">{count > 0 ? count : 4} Members</td>
-                          <td className="p-3 text-blue-600 font-mono text-[11px]">{c.contactEmail}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
             </div>
           </div>
         )}

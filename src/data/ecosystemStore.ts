@@ -33,6 +33,7 @@ export interface EcosystemUser {
   departmentOrMajor: string;
   associatedClubId?: string;
   associatedClubName?: string;
+  associatedClubIds?: string[];
   isPlatformAdmin?: boolean;
   avatarInitials: string;
   permissions?: string[];
@@ -197,11 +198,35 @@ export const INITIAL_EXECUTIVE_OFFICERS: ExecutiveOfficerRecord[] = [
 
   // Layer 2: Club Leaders / Executives - MSA
   {
+    id: 'exec-msa-abdul',
+    name: 'Abdul Rahman',
+    email: 'abdul.rahman45@login.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'MSA President',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-msa',
+    associatedClubName: 'Muslim Students Association (MSA)',
+    status: 'Active',
+    addedAt: '2026-09-01T00:00:00.000Z',
+  },
+  {
+    id: 'exec-msa-mehreen',
+    name: 'Mehreen Gillani',
+    email: 'mehreen.gillani42@login.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'MSA Treasurer',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-msa',
+    associatedClubName: 'Muslim Students Association (MSA)',
+    status: 'Active',
+    addedAt: '2026-09-01T00:00:00.000Z',
+  },
+  {
     id: 'exec-msa-vasilah',
     name: 'Vasilah Siddiqui',
     email: 'vasilah.siddiqui42@login.cuny.edu',
     roleLayer: 'LEADER',
-    title: 'MSA President',
+    title: 'MSA Vice President',
     departmentOrMajor: 'CUNY SPS Student',
     associatedClubId: 'club-msa',
     associatedClubName: 'Muslim Students Association (MSA)',
@@ -266,6 +291,7 @@ export const DEFAULT_PERSONAS: EcosystemUser[] = [
     title: 'AI Club President',
     departmentOrMajor: 'CUNY SPS Student',
     associatedClubId: 'club-ai',
+    associatedClubIds: ['club-ai', 'club-msa'],
     associatedClubName: 'AI Club',
     avatarInitials: 'AR',
   },
@@ -277,6 +303,7 @@ export const DEFAULT_PERSONAS: EcosystemUser[] = [
     title: 'AI Club Secretary',
     departmentOrMajor: 'CUNY SPS Student',
     associatedClubId: 'club-ai',
+    associatedClubIds: ['club-ai', 'club-msa'],
     associatedClubName: 'AI Club',
     avatarInitials: 'MG',
   },
@@ -288,6 +315,7 @@ export const DEFAULT_PERSONAS: EcosystemUser[] = [
     title: 'AI Club Treasurer',
     departmentOrMajor: 'CUNY SPS Student',
     associatedClubId: 'club-ai',
+    associatedClubIds: ['club-ai'],
     associatedClubName: 'AI Club',
     avatarInitials: 'AR',
   },
@@ -301,8 +329,21 @@ export const DEFAULT_PERSONAS: EcosystemUser[] = [
     title: 'MSA President',
     departmentOrMajor: 'CUNY SPS Student',
     associatedClubId: 'club-msa',
+    associatedClubIds: ['club-msa', 'club-ai'],
     associatedClubName: 'Muslim Students Association (MSA)',
     avatarInitials: 'AR',
+  },
+  {
+    userId: 'lead-msa-mehreen',
+    name: 'Mehreen Gillani',
+    email: 'mehreen.gillani42@login.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'MSA Treasurer',
+    departmentOrMajor: 'CUNY SPS Student',
+    associatedClubId: 'club-msa',
+    associatedClubIds: ['club-msa', 'club-ai'],
+    associatedClubName: 'Muslim Students Association (MSA)',
+    avatarInitials: 'MG',
   },
   {
     userId: 'lead-msa-vasilah',
@@ -575,6 +616,9 @@ export function findPersonasByEmail(email: string): EcosystemUser[] {
     });
 
     if (execMatches.length > 0) {
+      const allClubIds = Array.from(new Set(execMatches.map((o) => o.associatedClubId).filter(Boolean) as string[]));
+      const allClubNames = Array.from(new Set(execMatches.map((o) => o.associatedClubName).filter(Boolean) as string[]));
+
       return execMatches.map((o) => ({
         userId: o.id,
         name: o.name,
@@ -583,6 +627,7 @@ export function findPersonasByEmail(email: string): EcosystemUser[] {
         title: o.title,
         departmentOrMajor: o.departmentOrMajor,
         associatedClubId: o.associatedClubId,
+        associatedClubIds: allClubIds,
         associatedClubName: o.associatedClubName,
         isPlatformAdmin: o.roleLayer === 'ADMIN',
         avatarInitials: o.name
@@ -597,6 +642,7 @@ export function findPersonasByEmail(email: string): EcosystemUser[] {
     // fallback to initial list if store initializing
     const execMatches = INITIAL_EXECUTIVE_OFFICERS.filter((o) => o.status === 'Active' && o.email.toLowerCase() === normalized);
     if (execMatches.length > 0) {
+      const allClubIds = Array.from(new Set(execMatches.map((o) => o.associatedClubId).filter(Boolean) as string[]));
       return execMatches.map((o) => ({
         userId: o.id,
         name: o.name,
@@ -605,6 +651,7 @@ export function findPersonasByEmail(email: string): EcosystemUser[] {
         title: o.title,
         departmentOrMajor: o.departmentOrMajor,
         associatedClubId: o.associatedClubId,
+        associatedClubIds: allClubIds,
         associatedClubName: o.associatedClubName,
         isPlatformAdmin: o.roleLayer === 'ADMIN',
         avatarInitials: o.name.slice(0, 2).toUpperCase(),
@@ -631,13 +678,13 @@ export function isCunyEmailAddress(email: string): boolean {
 }
 
 const STORAGE_KEYS = {
-  CURRENT_USER: 'cuny_hub_current_user_v12',
+  CURRENT_USER: 'cuny_hub_current_user_v13',
   MEMBERS: 'cuny_hub_members_v12',
   JOIN_REQUESTS: 'cuny_hub_join_requests_v9',
   BUDGET_REQUESTS: 'cuny_hub_budget_requests_v9',
   COLLAB_REQUESTS: 'cuny_hub_collab_requests_v9',
   TASKS: 'cuny_hub_tasks_v1',
-  EXECUTIVE_OFFICERS: 'cuny_hub_executive_officers_v2',
+  EXECUTIVE_OFFICERS: 'cuny_hub_executive_officers_v3',
 };
 
 class EcosystemStore {

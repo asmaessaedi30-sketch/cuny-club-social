@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Users,
   Shield,
@@ -55,12 +55,33 @@ export function ClubLeaderWorkspaceModal({
   const isOfficer = currentUser.roleLayer === 'LEADER';
   const isAdmin = currentUser.roleLayer === 'ADMIN';
   const isLeader = isOfficer || isAdmin;
-  const assignedClubId = currentUser.associatedClubId || 'club-ai';
 
-  // Security Rule: Officers can only access their assigned club
-  const [activeClubId, setActiveClubId] = useState<string>(
-    isOfficer ? assignedClubId : (currentUser.associatedClubId || 'club-ai')
-  );
+  // Compute clubs this user is authorized to manage
+  const authorizedClubs = useMemo(() => {
+    if (isAdmin) return CLUBS_DATA.map((c) => c.clubId);
+    const clubs = new Set<string>();
+    if (currentUser.associatedClubId) clubs.add(currentUser.associatedClubId);
+    if (currentUser.associatedClubIds) currentUser.associatedClubIds.forEach((id) => clubs.add(id));
+    try {
+      const activeOfficers = ecosystemStore.getActiveExecutiveOfficers();
+      const normUser = (currentUser.email || '').trim().toLowerCase();
+      const normUserPrefix = normUser.split('@')[0].replace(/\d+$/, '');
+      activeOfficers.forEach((o) => {
+        if (o.status !== 'Active' || !o.associatedClubId) return;
+        const oEmail = (o.email || '').trim().toLowerCase();
+        if (oEmail === normUser || (normUser.includes('@') && oEmail.includes('@') && normUserPrefix === oEmail.split('@')[0].replace(/\d+$/, ''))) {
+          clubs.add(o.associatedClubId);
+        }
+      });
+    } catch {
+      // fallback
+    }
+    return Array.from(clubs);
+  }, [currentUser, isAdmin]);
+
+  const assignedClubId = authorizedClubs[0] || currentUser.associatedClubId || 'club-ai';
+
+  const [activeClubId, setActiveClubId] = useState<string>(assignedClubId);
   const [activeTab, setActiveTab] = useState<'tasks' | 'roster' | 'join-requests' | 'budget' | 'collaborations'>('tasks');
 
   // Local state subscribed to ecosystemStore
@@ -88,8 +109,13 @@ export function ClubLeaderWorkspaceModal({
 
   const [actionSuccessNotice, setActionSuccessNotice] = useState<string | null>(null);
 
-  // Effective club scoping: non-admins are strictly pinned to their assigned club
-  const effectiveClubId = isOfficer ? assignedClubId : activeClubId;
+  // Effective club scoping
+  const effectiveClubId = isAdmin
+    ? activeClubId
+    : authorizedClubs.includes(activeClubId)
+    ? activeClubId
+    : (authorizedClubs[0] || assignedClubId);
+
   const isAccessDenied = !canLeaderAccessClub(currentUser, effectiveClubId);
 
   const refreshData = () => {
@@ -101,12 +127,10 @@ export function ClubLeaderWorkspaceModal({
   };
 
   useEffect(() => {
-    if (isOfficer && assignedClubId) {
-      setActiveClubId(assignedClubId);
-    } else if (currentUser.associatedClubId) {
-      setActiveClubId(currentUser.associatedClubId);
+    if (authorizedClubs.length > 0 && !authorizedClubs.includes(activeClubId)) {
+      setActiveClubId(authorizedClubs[0]);
     }
-  }, [currentUser.associatedClubId, isOfficer, assignedClubId, isOpen]);
+  }, [authorizedClubs, activeClubId, isOpen]);
 
   useEffect(() => {
     refreshData();
@@ -297,6 +321,28 @@ export function ClubLeaderWorkspaceModal({
                         {c.name}
                       </option>
                     ))}
+                  </select>
+                </div>
+              ) : authorizedClubs.length > 1 ? (
+                <div className="flex items-center gap-1.5 pl-1">
+                  <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 hidden sm:inline">
+                    Multi-Club Leader
+                  </span>
+                  <label className="text-xs text-slate-300 font-semibold hidden md:inline">Club:</label>
+                  <select
+                    value={effectiveClubId}
+                    onChange={(e) => setActiveClubId(e.target.value)}
+                    className="px-2.5 py-1.5 rounded-xl bg-indigo-950/90 text-white border border-indigo-400/40 text-xs font-semibold focus:ring-2 focus:ring-indigo-400 focus:outline-none cursor-pointer"
+                    aria-label="Switch between your authorized clubs"
+                  >
+                    {authorizedClubs.map((cId) => {
+                      const clubObj = CLUBS_DATA.find((c) => c.clubId === cId);
+                      return (
+                        <option key={cId} value={cId} className="text-slate-900 bg-white font-medium">
+                          {clubObj ? clubObj.name : cId}
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
               ) : (
