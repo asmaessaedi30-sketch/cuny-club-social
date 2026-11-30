@@ -173,7 +173,7 @@ export function CunyEmailOtpModal({
                   CUNY Institutional Verification
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-400 text-slate-950">
-                  Plan B: Active
+                  Institutional Verification
                 </span>
               </div>
               <p className="text-[11px] sm:text-xs text-slate-200 truncate">
@@ -195,7 +195,7 @@ export function CunyEmailOtpModal({
             }`}
           >
             <Mail className="w-3.5 h-3.5 text-[#004B87]" />
-            <span>CUNY Email Code (Plan B)</span>
+            <span>CUNY Email Verification</span>
           </button>
 
           <button
@@ -214,7 +214,7 @@ export function CunyEmailOtpModal({
 
         {/* Modal Body */}
         <div className="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1 text-slate-800 overscroll-contain">
-          {/* TAB 1: CUNY EMAIL OTP (PLAN B) */}
+          {/* TAB 1: CUNY EMAIL OTP */}
           {activeTab === 'email_otp' && (
             <div className="space-y-4">
               {/* STEP 1: Email Input */}
@@ -345,7 +345,7 @@ export function CunyEmailOtpModal({
                         <span>{countdown > 0 ? `Resend in ${countdown}s` : 'Resend Code'}</span>
                       </button>
 
-                      <span className="text-[11px] text-slate-400 font-medium">Secured by Plan B</span>
+                      <span className="text-[11px] text-slate-400 font-medium">Official CUNY SPS Service</span>
                     </div>
 
                     <button
@@ -422,9 +422,6 @@ export function CunyEmailOtpModal({
                       </div>
                       <div className="text-xs font-bold text-slate-900 group-hover:text-indigo-950">
                         {demo.label}
-                      </div>
-                      <div className="text-[10px] text-slate-500 mt-0.5 line-clamp-2">
-                        {demo.persona.name}
                       </div>
                     </div>
 

@@ -259,9 +259,6 @@ export function RoleLoginModal({
                           >
                             Level {demo.clearanceLevel} Clearance
                           </span>
-                          <span className="text-xs font-bold text-slate-500">
-                            Persona: {demo.persona.name}
-                          </span>
                         </div>
 
                         <div className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
@@ -387,25 +384,53 @@ export function RoleLoginModal({
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                         <span>Matching Executive Board Profile Detected:</span>
                       </div>
-                      <div className="pl-6 text-xs">
-                        <span className="font-bold text-slate-900">{matchingPersonas[0].name}</span> —{' '}
-                        <span className="text-indigo-800 font-semibold">{matchingPersonas[0].title}</span>{' '}
-                        {matchingPersonas[0].associatedClubName && (
-                          <span className="text-slate-600">({matchingPersonas[0].associatedClubName})</span>
-                        )}
+                      <div className="pl-6 text-xs space-y-1">
+                        {matchingPersonas.map((persona, idx) => (
+                          <div key={idx} className="flex items-center justify-between">
+                            <div>
+                              <span className="font-bold text-slate-900">{persona.name}</span> —{' '}
+                              <span className="text-indigo-800 font-semibold">{persona.title}</span>{' '}
+                              {persona.associatedClubName && (
+                                <span className="text-slate-600">({persona.associatedClubName})</span>
+                              )}
+                            </div>
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0 ml-2">
+                              Level {persona.roleLayer === 'ADMIN' ? 3 : 2}
+                            </span>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   )}
 
-                  <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                    <button
-                      type="submit"
-                      className="flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <Sparkles className="w-4 h-4 text-amber-300" />
-                      <span>Launch in Demo Mode as {isRecognizedEmail ? matchingPersonas[0].name : 'Student Member'}</span>
-                    </button>
-                  </div>
+                  {matchingPersonas.length > 1 ? (
+                    <div className="space-y-1.5 pt-1">
+                      <span className="text-[11px] font-bold text-slate-600 block">Select Access Level to Launch:</span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {matchingPersonas.map((persona, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => handleSelectDemoRole(persona.roleLayer as 'MEMBER' | 'LEADER' | 'ADMIN', persona)}
+                            className="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                          >
+                            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                            <span>Launch as {persona.roleLayer === 'ADMIN' ? 'Admin (Level 3)' : 'Leader (Level 2)'}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                      <button
+                        type="submit"
+                        className="flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <Sparkles className="w-4 h-4 text-amber-300" />
+                        <span>Launch in Demo Mode as {isRecognizedEmail ? matchingPersonas[0].name : 'Student Member'}</span>
+                      </button>
+                    </div>
+                  )}
                 </form>
               </div>
 

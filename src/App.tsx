@@ -221,7 +221,7 @@ export default function App() {
     );
   };
 
-  // Full-page CUNY Login Gateway Mode (Plan B Email Verification)
+  // Full-page CUNY Login Gateway Mode (Institutional Email Verification)
   if (appMode === 'cuny-login') {
     return (
       <>

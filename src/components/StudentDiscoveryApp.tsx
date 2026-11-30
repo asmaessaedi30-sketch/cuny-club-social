@@ -630,7 +630,7 @@ export function StudentDiscoveryApp({
                     type="button"
                     onClick={() => setShowEmailOtpModal(true)}
                     className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer border border-[#003865] shrink-0"
-                    title="Sign in with official CUNY email verification (Plan B)"
+                    title="Sign in with official CUNY email verification"
                   >
                     <Mail className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span className="hidden sm:inline">Sign in with CUNY Email</span>
@@ -3314,7 +3314,7 @@ export function StudentDiscoveryApp({
         />
       )}
 
-      {/* CUNY Email Verification (Plan B) Modal */}
+      {/* CUNY Email Verification Modal */}
       <CunyEmailOtpModal
         isOpen={showEmailOtpModal}
         onClose={() => setShowEmailOtpModal(false)}

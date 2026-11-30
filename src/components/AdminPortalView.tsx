@@ -49,7 +49,9 @@ export function AdminPortalView({
   currentUser,
   onExitToStudentView,
 }: AdminPortalViewProps) {
-  const adminUser = currentAdmin || currentUser || DEFAULT_PERSONAS[0];
+  const adminUser = currentAdmin || currentUser;
+  const isAuthorizedAdmin = adminUser && adminUser.roleLayer === 'ADMIN';
+
   const [activeTab, setActiveTab] = useState<'requests' | 'executives' | 'rosters'>('requests');
   const [requestFilter, setRequestFilter] = useState<'all' | 'budget' | 'joins'>('all');
   const [selectedClubRoster, setSelectedClubRoster] = useState<string>('all');
@@ -242,6 +244,29 @@ export function AdminPortalView({
   const pendingBudgetCount = budgetRequests.filter((b) => b.status === 'Submitted' || b.status === 'Under Review').length;
   const pendingJoinCount = joinRequests.filter((j) => j.status === 'Pending').length;
   const totalPending = pendingBudgetCount + pendingJoinCount;
+
+  if (!isAuthorizedAdmin || !adminUser) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-slate-800 border border-red-500/30 rounded-2xl p-6 text-center text-white space-y-4 shadow-xl">
+          <div className="w-12 h-12 rounded-full bg-red-500/20 text-red-400 mx-auto flex items-center justify-center border border-red-500/30">
+            <Shield className="w-6 h-6" />
+          </div>
+          <h2 className="text-xl font-bold">Access Restricted</h2>
+          <p className="text-xs text-slate-300 leading-relaxed">
+            The CUNY SPS Administrative Governance Portal is strictly restricted to Level 3 Platform Administrators.
+          </p>
+          <button
+            type="button"
+            onClick={onExitToStudentView}
+            className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-xs transition-colors cursor-pointer shadow-md"
+          >
+            Return to Student Hub
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col font-sans">

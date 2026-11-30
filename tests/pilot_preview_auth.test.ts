@@ -108,9 +108,9 @@ test('Requirement 3: RoleLoginModal renders Enter Demo Preview and Role Switcher
   );
 
   assert.match(modalHtml, /Enter Demo Preview/i, 'Must provide "Enter Demo Preview" option');
-  assert.match(modalHtml, /Student Member/i, 'Must offer Student Member persona');
-  assert.match(modalHtml, /Abdul Rahman/i, 'Must offer Club Leader persona (Abdul Rahman)');
-  assert.match(modalHtml, /Parshotam Lal/i, 'Must offer Reviewer/Admin persona (Parsh)');
+  assert.match(modalHtml, /Student Member/i, 'Must offer Student Member clearance');
+  assert.match(modalHtml, /Club Leader/i, 'Must offer Club Leader clearance');
+  assert.match(modalHtml, /Reviewer \/ Admin/i, 'Must offer Reviewer/Admin clearance');
 });
 
 test('Requirement 3: Demo Mode indicator is displayed in header when active with switch/exit controls', () => {
@@ -124,7 +124,7 @@ test('Requirement 3: Demo Mode indicator is displayed in header when active with
   );
 
   assert.match(html, /Demo Mode/i, 'Must render Demo Mode badge in header');
-  assert.match(html, /Abdul Rahman/i, 'Must display active demo persona name');
+  assert.match(html, /Club Executive Leader/i, 'Must display active demo persona name');
   assert.match(html, /Leader/i, 'Must display Leader Workspace control');
 });
 
@@ -522,4 +522,90 @@ test('Security & Handover: Admin can add, remove, and replace executive officers
   const revoked = ecosystemStore.removeExecutiveOfficer(handoverResult.newOfficer.id);
   assert.equal(revoked, true);
   assert.equal(ecosystemStore.isEmailAuthorizedForExecutive(successorEmail), false, 'Revoked officer loses executive privilege');
+});
+
+test('RBAC Isolation & Dual Role Testing: Asma Essaedi has configured Leader and Admin access', () => {
+  const asmaPersonas = ecosystemStore.findPersonasByEmail('asma.essaedi89@login.cuny.edu');
+  assert.ok(asmaPersonas.length >= 2, 'Asma Essaedi must have records for both Leader and Admin');
+  const roles = asmaPersonas.map((p) => p.roleLayer);
+  assert.ok(roles.includes('ADMIN'), 'Must include Level 3 Admin');
+  assert.ok(roles.includes('LEADER'), 'Must include Level 2 Leader');
+
+  const adminPersona = asmaPersonas.find((p) => p.roleLayer === 'ADMIN')!;
+  const leaderPersona = asmaPersonas.find((p) => p.roleLayer === 'LEADER')!;
+
+  // Admin access validation
+  assert.equal(verifyRouteAccess('#admin-portal', adminPersona).allowed, true, 'Admin access allowed for admin persona');
+  // Leader access validation
+  assert.equal(canLeaderAccessClub(leaderPersona, 'club-msa'), true, 'Leader access allowed for MSA');
+  assert.equal(canLeaderAccessClub(leaderPersona, 'club-ai'), false, 'Leader access isolated from unassigned clubs (AI Club)');
+  assert.equal(verifyRouteAccess('#admin-portal', leaderPersona).allowed, false, 'Leader-only persona cannot enter Admin Portal');
+});
+
+test('Dynamic Officer Access: Emails added by admins receive leader page access restricted to their club', () => {
+  const dynamicLeaderEmail = 'dynamic.leader2026@login.cuny.edu';
+  ecosystemStore.addExecutiveOfficer({
+    name: 'Dynamic Elected Officer',
+    email: dynamicLeaderEmail,
+    roleLayer: 'LEADER',
+    title: 'MSA Vice President',
+    associatedClubId: 'club-msa',
+    associatedClubName: 'Muslim Students Association (MSA)',
+  });
+
+  const matched = ecosystemStore.findPersonasByEmail(dynamicLeaderEmail);
+  assert.ok(matched.length > 0, 'Must resolve dynamically added officer by email');
+  assert.equal(matched[0].associatedClubId, 'club-msa');
+
+  // Can access assigned club
+  assert.equal(canLeaderAccessClub(matched[0], 'club-msa'), true, 'Must have access to assigned club workspace');
+  // Denied access to other clubs
+  assert.equal(canLeaderAccessClub(matched[0], 'club-ai'), false, 'Must be denied access to unassigned club workspace');
+  // Denied access to admin view
+  assert.equal(verifyRouteAccess('#admin-portal', matched[0]).allowed, false, 'Leader cannot access Admin Portal');
+});
+
+test('Strict Admin View: AdminPortalView blocks non-admin users from viewing admin governance', () => {
+  const nonAdminLeader: EcosystemUser = {
+    userId: 'test-leader',
+    name: 'Test Leader',
+    email: 'leader.test@login.cuny.edu',
+    roleLayer: 'LEADER',
+    title: 'Club Leader',
+    departmentOrMajor: 'CUNY SPS',
+    avatarInitials: 'TL',
+  };
+
+  const restrictedHtml = renderToString(
+    React.createElement(AdminPortalView, {
+      currentUser: nonAdminLeader,
+    })
+  );
+
+  assert.match(restrictedHtml, /Access Restricted/i, 'Must display Access Restricted screen for non-admins');
+  assert.match(restrictedHtml, /strictly restricted to Level 3 Platform Administrators/i);
+  assert.doesNotMatch(restrictedHtml, /Platform Governance Portal • Full Admin Clearance/i, 'Must not render governance dashboard');
+});
+
+test('Clean Production UI: Modals do not contain Plan B artifacts or hardcoded persona names next to clearance levels', () => {
+  const otpModalHtml = renderToString(
+    React.createElement(CunyEmailOtpModal, {
+      isOpen: true,
+      onClose: () => {},
+    })
+  );
+
+  assert.doesNotMatch(otpModalHtml, /Plan B/i, 'Must not render "Plan B" in OTP modal');
+  assert.match(otpModalHtml, /Institutional Verification/i, 'Must render institutional badge');
+
+  const roleModalHtml = renderToString(
+    React.createElement(RoleLoginModal, {
+      isOpen: true,
+      onClose: () => {},
+    })
+  );
+
+  assert.doesNotMatch(roleModalHtml, /Persona:\s*Taylor Jordan/i, 'Must not display persona name next to clearance level');
+  assert.doesNotMatch(roleModalHtml, /Persona:\s*Abdul Rahman/i, 'Must not display persona name next to clearance level');
+  assert.doesNotMatch(roleModalHtml, /Persona:\s*Parshotam Lal/i, 'Must not display persona name next to clearance level');
 });

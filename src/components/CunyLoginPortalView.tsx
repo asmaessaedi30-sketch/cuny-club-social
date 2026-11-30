@@ -124,7 +124,7 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel, initialEmail = '
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-xs font-semibold text-emerald-300">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Plan B: CUNY Email Verification Active</span>
+            <span>Official CUNY Email Verification Active</span>
           </div>
 
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
@@ -132,11 +132,11 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel, initialEmail = '
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-300">
-            Direct institutional authentication without waiting for Central IT server approval.
+            Direct institutional authentication via your official CUNY inbox.
           </p>
         </div>
 
-        {/* Plan B Email OTP Card */}
+        {/* Institutional Email OTP Card */}
         <div className="p-4 rounded-2xl bg-slate-900 border border-blue-500/30 text-left space-y-3 shadow-inner">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -261,7 +261,7 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel, initialEmail = '
               >
                 <div>
                   <div className="text-[10px] font-bold text-indigo-300 uppercase">{d.label}</div>
-                  <div className="font-bold text-white text-xs mt-1">{d.persona.name}</div>
+                  <div className="text-[11px] text-slate-300 mt-0.5 font-medium">Level {d.clearanceLevel} Access</div>
                 </div>
                 <div className="mt-2 text-[10px] text-slate-400 font-medium">Test Role →</div>
               </button>

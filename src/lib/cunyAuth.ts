@@ -143,13 +143,13 @@ export const DEMO_ROLES: DemoRoleOption[] = [
     role: 'MEMBER',
     label: 'Student Member',
     persona: {
-      userId: 'demo-student-taylor',
-      name: 'Taylor Jordan',
-      email: 'taylor.jordan@stu-mail.sps.cuny.edu',
+      userId: 'demo-student-generic',
+      name: 'CUNY Student Member',
+      email: 'student.member@login.cuny.edu',
       roleLayer: 'MEMBER',
       title: 'Authenticated CUNY Student Member',
       departmentOrMajor: 'Information Systems, B.S.',
-      avatarInitials: 'TJ',
+      avatarInitials: 'SM',
     },
     clearanceLevel: 1,
     description: 'Explore recognized student clubs, RSVP to campus events, submit join requests, and view member directory.',
@@ -163,16 +163,16 @@ export const DEMO_ROLES: DemoRoleOption[] = [
   {
     role: 'LEADER',
     label: 'Club Leader',
-    persona: DEFAULT_PERSONAS.find((p) => p.userId === 'lead-ai-abdul') || {
-      userId: 'lead-ai-abdul',
-      name: 'Abdul Rahman',
-      email: 'ABDUL.RAHMAN45@stu-mail.sps.cuny.edu',
+    persona: {
+      userId: 'demo-leader-executive',
+      name: 'Club Executive Leader',
+      email: 'club.leader@login.cuny.edu',
       roleLayer: 'LEADER',
-      title: 'AI Club President',
+      title: 'Club Executive Leader',
       departmentOrMajor: 'CUNY SPS Student',
       associatedClubId: 'club-ai',
       associatedClubName: 'Artificial Intelligence Club',
-      avatarInitials: 'AR',
+      avatarInitials: 'CL',
     },
     clearanceLevel: 2,
     description: 'Lead an organization with the Executive Workspace: review member applications, submit budget requests, and pitch cross-club collaborations.',
@@ -187,15 +187,15 @@ export const DEMO_ROLES: DemoRoleOption[] = [
   {
     role: 'ADMIN',
     label: 'Reviewer / Admin',
-    persona: DEFAULT_PERSONAS.find((p) => p.userId === 'admin-parsh') || {
-      userId: 'admin-parsh',
-      name: 'Parshotam Lal (Parsh)',
-      email: 'Parshotam.Lal@cuny.edu',
+    persona: {
+      userId: 'demo-admin-governance',
+      name: 'Platform Administrator',
+      email: 'admin.governance@login.cuny.edu',
       roleLayer: 'ADMIN',
-      title: 'Student Association Co-Chair / Platform Admin',
+      title: 'Platform Governance Administrator',
       departmentOrMajor: 'Student Association Executive Board',
       isPlatformAdmin: true,
-      avatarInitials: 'PL',
+      avatarInitials: 'PA',
     },
     clearanceLevel: 3,
     description: 'Institutional administration: review club funding requests, audit membership rosters, and manage student governance across recognized student clubs.',
@@ -266,8 +266,8 @@ export function isDemoMode(user?: EcosystemUser | null): boolean {
 }
 
 // ==============================================================================
-// PLAN B: CUNY EMAIL MAGIC LINK / OTP VERIFICATION ENGINE
-// Independent institutional authentication without CUNY Central IT approval
+// CUNY INSTITUTIONAL EMAIL OTP VERIFICATION ENGINE
+// Direct institutional authentication via official CUNY email inbox
 // ==============================================================================
 
 export const CUNY_INSTITUTIONAL_DOMAINS = [
@@ -331,7 +331,7 @@ export function clearPendingEmailOtp(): void {
 
 /**
  * Request a 6-digit verification code sent to an official CUNY email.
- * Plan B: Independent Student Authentication without CUNY Central IT approval.
+ * Production Institutional Student Authentication via direct inbox dispatch.
  */
 export async function requestCunyEmailOtp(email: string): Promise<{
   success: boolean;
@@ -474,13 +474,19 @@ export async function verifyCunyEmailOtp(
     const allClubNames = Array.from(new Set(matchingPersonas.map((p) => p.associatedClubName).filter(Boolean) as string[]));
     const combinedTitles = Array.from(new Set(matchingPersonas.map((p) => p.title).filter(Boolean))).join(' & ');
 
+    const isAdmin = matchingPersonas.some((p) => p.roleLayer === 'ADMIN');
+    const isLeader = matchingPersonas.some((p) => p.roleLayer === 'LEADER');
+    const primaryPersona = matchingPersonas.find((p) => p.roleLayer === 'ADMIN') || matchingPersonas[0];
+
     resolvedUser = {
-      ...matchingPersonas[0],
+      ...primaryPersona,
+      roleLayer: isAdmin ? 'ADMIN' : (isLeader ? 'LEADER' : primaryPersona.roleLayer),
       email: normalizedEmail,
-      title: matchingPersonas.length > 1 ? combinedTitles : matchingPersonas[0].title,
-      associatedClubId: matchingPersonas[0].associatedClubId,
-      associatedClubIds: allClubIds.length > 0 ? allClubIds : (matchingPersonas[0].associatedClubId ? [matchingPersonas[0].associatedClubId] : undefined),
-      associatedClubName: allClubNames.join(' & ') || matchingPersonas[0].associatedClubName,
+      title: matchingPersonas.length > 1 ? combinedTitles : primaryPersona.title,
+      associatedClubId: primaryPersona.associatedClubId || matchingPersonas.find((p) => p.associatedClubId)?.associatedClubId,
+      associatedClubIds: allClubIds.length > 0 ? allClubIds : (primaryPersona.associatedClubId ? [primaryPersona.associatedClubId] : undefined),
+      associatedClubName: allClubNames.join(' & ') || primaryPersona.associatedClubName,
+      isPlatformAdmin: isAdmin,
     };
   } else {
     // Generate new verified student persona

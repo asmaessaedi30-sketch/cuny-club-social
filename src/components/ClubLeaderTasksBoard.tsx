@@ -102,7 +102,7 @@ export function ClubLeaderTasksBoard({
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskDescription, setNewTaskDescription] = useState('');
-  const [newTaskAssignee, setNewTaskAssignee] = useState(currentUser.name || 'Abdul Rahman');
+  const [newTaskAssignee, setNewTaskAssignee] = useState(currentUser?.name || '');
   const [newTaskPriority, setNewTaskPriority] = useState<'Low' | 'Medium' | 'High'>('Medium');
   const [newTaskCategory, setNewTaskCategory] = useState<ClubLeaderTask['category']>('Event Operations');
   const [newTaskDueDate, setNewTaskDueDate] = useState('2026-12-10');
@@ -245,7 +245,7 @@ export function ClubLeaderTasksBoard({
       clubId,
       title: newTaskTitle.trim(),
       description: newTaskDescription.trim(),
-      assigneeName: newTaskAssignee.trim(),
+      assigneeName: newTaskAssignee.trim() || currentUser?.name || 'Executive Officer',
       priority: newTaskPriority,
       category: newTaskCategory,
       dueDate: newTaskDueDate || '2026-12-15',
@@ -632,6 +632,7 @@ export function ClubLeaderTasksBoard({
                     type="text"
                     value={newTaskAssignee}
                     onChange={(e) => setNewTaskAssignee(e.target.value)}
+                    placeholder="e.g. Executive Officer"
                     className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
