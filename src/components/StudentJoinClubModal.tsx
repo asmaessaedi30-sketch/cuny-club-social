@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Users,
   CheckCircle2,
@@ -27,12 +27,26 @@ export function StudentJoinClubModal({
   currentUser,
 }: StudentJoinClubModalProps) {
   const [selectedClubId, setSelectedClubId] = useState<string>(club?.clubId || CLUBS_DATA[0].clubId);
-  const [studentName, setStudentName] = useState(currentUser?.name || '');
-  const [studentEmail, setStudentEmail] = useState(currentUser?.email || '');
-  const [major, setMajor] = useState(currentUser?.departmentOrMajor || '');
+  const [studentName, setStudentName] = useState('');
+  const [studentEmail, setStudentEmail] = useState('');
+  const [major, setMajor] = useState('');
   const [interestReason, setInterestReason] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [errorNotice, setErrorNotice] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setStudentName('');
+      setStudentEmail('');
+      setMajor('');
+      setInterestReason('');
+      setErrorNotice('');
+      setSubmitted(false);
+      if (club?.clubId) {
+        setSelectedClubId(club.clubId);
+      }
+    }
+  }, [isOpen, club]);
 
   if (!isOpen) return null;
 
@@ -155,7 +169,6 @@ export function StudentJoinClubModal({
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name:</label>
                 <input
                   type="text"
-                  placeholder="e.g. Alex Rivera"
                   value={studentName}
                   onChange={(e) => setStudentName(e.target.value)}
                   className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
@@ -168,13 +181,12 @@ export function StudentJoinClubModal({
                 <label className="block text-xs font-semibold text-slate-700 mb-1">CUNY Institutional Email:</label>
                 <input
                   type="email"
-                  placeholder="student@spsmail.cuny.edu"
                   value={studentEmail}
                   onChange={(e) => setStudentEmail(e.target.value)}
                   className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   required
                 />
-                <span className="text-[10px] text-slate-400 mt-0.5 block">Use your @spsmail.cuny.edu or @sps.cuny.edu address</span>
+                <span className="text-[10px] text-slate-400 mt-0.5 block">Use your official @login.cuny.edu address</span>
               </div>
 
               {/* Major */}
@@ -182,7 +194,6 @@ export function StudentJoinClubModal({
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Degree Program / Major:</label>
                 <input
                   type="text"
-                  placeholder="e.g. B.S. in Information Systems, M.S. in Data Science"
                   value={major}
                   onChange={(e) => setMajor(e.target.value)}
                   className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
@@ -195,7 +206,6 @@ export function StudentJoinClubModal({
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Why do you want to join? (Optional):</label>
                 <textarea
                   rows={2}
-                  placeholder="Tell the officers a little about your interests, goals, or what events you want to see..."
                   value={interestReason}
                   onChange={(e) => setInterestReason(e.target.value)}
                   className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
