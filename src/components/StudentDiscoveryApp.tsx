@@ -134,6 +134,7 @@ export function StudentDiscoveryApp({
 
   useEffect(() => {
     const updateCount = () => {
+      setCustomEvents(loadCustomEvents());
       const user = ecosystemStore.getCurrentUser();
       if (user?.roleLayer === 'ADMIN') {
         const budgets = ecosystemStore.getBudgetRequests().filter((b) => b.status === 'Submitted').length;

@@ -218,18 +218,20 @@ export function getEventDateBadge(ev: DiscoveryEvent, currentCampusDate: string)
   };
 }
 
+let memoryCustomEvents: DiscoveryEvent[] = [];
+
 /**
- * Loads custom user-submitted events from local storage.
+ * Loads custom user-submitted events from local storage (or in-memory cache).
  */
 export function loadCustomEvents(): DiscoveryEvent[] {
-  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return [];
+  if (typeof localStorage === 'undefined') return memoryCustomEvents;
   try {
     const raw = localStorage.getItem(CUSTOM_EVENTS_STORAGE_KEY);
-    if (!raw) return [];
+    if (!raw) return memoryCustomEvents;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed : memoryCustomEvents;
   } catch {
-    return [];
+    return memoryCustomEvents;
   }
 }
 
@@ -237,13 +239,28 @@ export function loadCustomEvents(): DiscoveryEvent[] {
  * Saves a new event to local storage so it immediately persists and joins the school calendar.
  */
 export function saveCustomEvent(newEvent: DiscoveryEvent): DiscoveryEvent[] {
-  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return [newEvent];
-  try {
-    const existing = loadCustomEvents().filter((e) => e.eventId !== newEvent.eventId);
-    const updated = [newEvent, ...existing];
-    localStorage.setItem(CUSTOM_EVENTS_STORAGE_KEY, JSON.stringify(updated));
-    return updated;
-  } catch {
-    return [newEvent];
+  memoryCustomEvents = [newEvent, ...memoryCustomEvents.filter((e) => e.eventId !== newEvent.eventId)];
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(CUSTOM_EVENTS_STORAGE_KEY, JSON.stringify(memoryCustomEvents));
+    } catch {
+      // ignore
+    }
   }
+  return memoryCustomEvents;
+}
+
+/**
+ * Deletes a custom event from local storage by event ID.
+ */
+export function deleteCustomEvent(eventId: string): DiscoveryEvent[] {
+  memoryCustomEvents = memoryCustomEvents.filter((e) => e.eventId !== eventId);
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(CUSTOM_EVENTS_STORAGE_KEY, JSON.stringify(memoryCustomEvents));
+    } catch {
+      // ignore
+    }
+  }
+  return memoryCustomEvents;
 }

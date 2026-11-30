@@ -25,7 +25,15 @@ import {
   GraduationCap,
   KeyRound,
   Check,
-  X
+  X,
+  Share2,
+  Globe,
+  MessageCircle,
+  Instagram,
+  Calendar,
+  CalendarCheck,
+  Trash2,
+  Plus
 } from 'lucide-react';
 import {
   ecosystemStore,
@@ -35,7 +43,7 @@ import {
   ClubMemberRecord,
   ExecutiveOfficerRecord
 } from '../data/ecosystemStore';
-import { CLUBS_DATA } from '../data/clubDiscoveryData';
+import { CLUBS_DATA, DiscoveryEvent } from '../data/clubDiscoveryData';
 import { isValidCunyEmail } from '../lib/cunyAuth';
 
 interface AdminPortalViewProps {
@@ -52,7 +60,7 @@ export function AdminPortalView({
   const adminUser = currentAdmin || currentUser;
   const isAuthorizedAdmin = adminUser && adminUser.roleLayer === 'ADMIN';
 
-  const [activeTab, setActiveTab] = useState<'requests' | 'executives' | 'rosters'>('requests');
+  const [activeTab, setActiveTab] = useState<'requests' | 'executives' | 'rosters' | 'clubs'>('requests');
   const [requestFilter, setRequestFilter] = useState<'all' | 'budget' | 'joins'>('all');
   const [selectedClubRoster, setSelectedClubRoster] = useState<string>('all');
   const [selectedExecClub, setSelectedExecClub] = useState<string>('all');
@@ -64,6 +72,21 @@ export function AdminPortalView({
   const [joinRequests, setJoinRequests] = useState<JoinClubRequest[]>([]);
   const [allMembers, setAllMembers] = useState<ClubMemberRecord[]>([]);
   const [executiveOfficers, setExecutiveOfficers] = useState<ExecutiveOfficerRecord[]>([]);
+
+  // Club & Channels Management State (Admin Platform-Wide Control)
+  const [selectedManageClubId, setSelectedManageClubId] = useState<string>('club-ai');
+  const [adminWhatsappInput, setAdminWhatsappInput] = useState('');
+  const [adminInstagramInput, setAdminInstagramInput] = useState('');
+  const [adminWebsiteInput, setAdminWebsiteInput] = useState('');
+  const [adminEvents, setAdminEvents] = useState<DiscoveryEvent[]>([]);
+  const [showAdminAddEventForm, setShowAdminAddEventForm] = useState(false);
+  const [adminEventTitle, setAdminEventTitle] = useState('');
+  const [adminEventDate, setAdminEventDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [adminEventTime, setAdminEventTime] = useState('7:00 PM');
+  const [adminEventFormat, setAdminEventFormat] = useState('Virtual');
+  const [adminEventLocation, setAdminEventLocation] = useState('Zoom (Virtual)');
+  const [adminEventUrl, setAdminEventUrl] = useState('');
+  const [adminEventDescription, setAdminEventDescription] = useState('');
 
   // Modals for Add / Replace Officer
   const [showAddOfficerModal, setShowAddOfficerModal] = useState(false);
@@ -87,11 +110,20 @@ export function AdminPortalView({
   const [statusToast, setStatusToast] = useState<string | null>(null);
   const [decisionNotesInput, setDecisionNotesInput] = useState<{ [id: string]: string }>({});
 
+  const refreshManageClub = (clubId: string) => {
+    const socials = ecosystemStore.getClubSocials(clubId);
+    setAdminWhatsappInput(socials.whatsapp || '');
+    setAdminInstagramInput(socials.instagram || '');
+    setAdminWebsiteInput(socials.website || '');
+    setAdminEvents(ecosystemStore.getClubEvents(clubId));
+  };
+
   const refreshData = () => {
     setBudgetRequests(ecosystemStore.getBudgetRequests());
     setJoinRequests(ecosystemStore.getJoinRequests());
     setAllMembers(ecosystemStore.getMembers());
     setExecutiveOfficers(ecosystemStore.getExecutiveOfficers());
+    refreshManageClub(selectedManageClubId);
   };
 
   useEffect(() => {
@@ -100,7 +132,7 @@ export function AdminPortalView({
       refreshData();
     });
     return () => unsub();
-  }, []);
+  }, [selectedManageClubId]);
 
   const showToast = (msg: string) => {
     setStatusToast(msg);
@@ -148,6 +180,49 @@ export function AdminPortalView({
     link.click();
     document.body.removeChild(link);
     showToast('Downloaded membership roster CSV for CUNY Central reporting.');
+  };
+
+  // Admin Club Channels & Events Handlers
+  const handleAdminSocialsSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetClub = CLUBS_DATA.find((c) => c.clubId === selectedManageClubId);
+    ecosystemStore.updateClubSocials(selectedManageClubId, {
+      whatsapp: adminWhatsappInput.trim(),
+      instagram: adminInstagramInput.trim(),
+      website: adminWebsiteInput.trim(),
+    });
+    showToast(`Updated social accounts for ${targetClub?.name || selectedManageClubId}!`);
+  };
+
+  const handleAdminAddEventSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adminEventTitle.trim() || !adminEventDate) return;
+    const targetClub = CLUBS_DATA.find((c) => c.clubId === selectedManageClubId) || CLUBS_DATA[0];
+
+    const newEvent: DiscoveryEvent = {
+      eventId: `event-custom-${Date.now()}`,
+      clubId: targetClub.clubId,
+      clubName: targetClub.name,
+      title: adminEventTitle.trim(),
+      description: adminEventDescription.trim() || `Official meeting for ${targetClub.name} on CUNY SPS Campus.`,
+      date: adminEventDate,
+      time: adminEventTime.trim() || '7:00 PM',
+      format: adminEventFormat,
+      location: adminEventLocation.trim() || 'Zoom (Virtual)',
+      url: adminEventUrl.trim() || undefined,
+    };
+
+    ecosystemStore.addEvent(newEvent);
+    setShowAdminAddEventForm(false);
+    setAdminEventTitle('');
+    setAdminEventDescription('');
+    setAdminEventUrl('');
+    showToast(`Published "${newEvent.title}" for ${targetClub.name} to campus calendar!`);
+  };
+
+  const handleAdminDeleteEvent = (eventId: string, title: string) => {
+    ecosystemStore.deleteEvent(eventId);
+    showToast(`Deleted event "${title}".`);
   };
 
   // Add Officer Submit Handler
@@ -244,6 +319,7 @@ export function AdminPortalView({
   const pendingBudgetCount = budgetRequests.filter((b) => b.status === 'Submitted' || b.status === 'Under Review').length;
   const pendingJoinCount = joinRequests.filter((j) => j.status === 'Pending').length;
   const totalPending = pendingBudgetCount + pendingJoinCount;
+  const selectedManageClubObj = CLUBS_DATA.find((c) => c.clubId === selectedManageClubId) || CLUBS_DATA[0];
 
   if (!isAuthorizedAdmin || !adminUser) {
     return (
@@ -371,6 +447,18 @@ export function AdminPortalView({
           >
             <Users className="w-4 h-4 text-blue-400" />
             <span>Member Rosters &amp; Email Lists</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('clubs')}
+            className={`py-3 px-4 border-b-2 flex items-center gap-2 transition-all ${
+              activeTab === 'clubs'
+                ? 'border-amber-500 text-amber-400 bg-white/5 rounded-t-lg font-bold'
+                : 'border-transparent text-slate-400 hover:text-white'
+            }`}
+          >
+            <Building2 className="w-4 h-4 text-emerald-400" />
+            <span>Clubs, Channels &amp; Events</span>
           </button>
         </div>
       </header>
@@ -907,6 +995,329 @@ export function AdminPortalView({
                   )}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: Manage Clubs, Channels & Events (Platform-wide Admin Access) */}
+        {activeTab === 'clubs' && (
+          <div className="space-y-6 animate-in fade-in duration-200">
+            {/* Top Control Bar: Select any club */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-600 block mb-1">
+                  Platform Administration (Level 3)
+                </span>
+                <h3 className="text-lg font-extrabold text-slate-900">Manage Club Channels &amp; Calendar</h3>
+                <p className="text-xs text-slate-500">
+                  Select any recognized CUNY SPS student organization to update its WhatsApp, Instagram, and Website channels or publish campus calendar events.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <label className="text-xs font-bold text-slate-700 shrink-0">Select Club:</label>
+                <select
+                  value={selectedManageClubId}
+                  onChange={(e) => {
+                    setSelectedManageClubId(e.target.value);
+                    refreshManageClub(e.target.value);
+                  }}
+                  className="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 max-w-xs truncate cursor-pointer shadow-xs"
+                >
+                  {CLUBS_DATA.map((c) => (
+                    <option key={c.clubId} value={c.clubId}>
+                      {c.name} ({c.shortCode})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Two Column Layout: Social Media on Left, Events on Right */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Card 1: Official Social Accounts (WhatsApp, Instagram, Website) */}
+              <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                      <Share2 className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="font-extrabold text-slate-900 text-sm">Official Social Accounts</h4>
+                      <p className="text-[11px] text-slate-500">
+                        {selectedManageClubObj.name}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">
+                    Admin Access: All Clubs
+                  </span>
+                </div>
+
+                <form onSubmit={handleAdminSocialsSubmit} className="space-y-4">
+                  {/* WhatsApp */}
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                      <MessageCircle className="w-4 h-4 text-[#25D366]" />
+                      <span>WhatsApp Group Invite URL</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={adminWhatsappInput}
+                      onChange={(e) => setAdminWhatsappInput(e.target.value)}
+                      placeholder="https://chat.whatsapp.com/..."
+                      className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-slate-50 font-mono"
+                    />
+                    <div className="text-[10px] text-slate-400">Example: https://chat.whatsapp.com/LiEAv8DRlII7pMqN60PGj6</div>
+                  </div>
+
+                  {/* Instagram */}
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                      <Instagram className="w-4 h-4 text-pink-600" />
+                      <span>Instagram Profile or Handle</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={adminInstagramInput}
+                      onChange={(e) => setAdminInstagramInput(e.target.value)}
+                      placeholder="@cuny_sps_ai_club or https://www.instagram.com/..."
+                      className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-pink-500 focus:outline-none bg-slate-50 font-mono"
+                    />
+                    <div className="text-[10px] text-slate-400">Example: @cuny_sps_ai_club or https://www.instagram.com/cuny_sps_ai_club/</div>
+                  </div>
+
+                  {/* Website */}
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                      <Globe className="w-4 h-4 text-blue-600" />
+                      <span>Official Website or OpenLab Hub</span>
+                    </label>
+                    <input
+                      type="url"
+                      value={adminWebsiteInput}
+                      onChange={(e) => setAdminWebsiteInput(e.target.value)}
+                      placeholder="https://openlab.sps.cuny.edu/..."
+                      className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-slate-50 font-mono"
+                    />
+                    <div className="text-[10px] text-slate-400">Example: https://openlab.sps.cuny.edu/ai-club/</div>
+                  </div>
+
+                  <div className="pt-2 flex items-center justify-between">
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                      <span>Save Social Links</span>
+                    </button>
+                    <span className="text-[10px] text-slate-400">Live updates apply across all student directories</span>
+                  </div>
+                </form>
+
+                {/* Preview */}
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                  <span className="text-[11px] font-bold text-slate-700 block">Configured Channels on Public Directory:</span>
+                  <div className="flex flex-wrap gap-2">
+                    {adminWhatsappInput.trim() && (
+                      <span className="px-2.5 py-1 rounded-lg bg-[#25D366] text-white text-[11px] font-bold flex items-center gap-1">
+                        <MessageCircle className="w-3 h-3" /> WhatsApp
+                      </span>
+                    )}
+                    {adminInstagramInput.trim() && (
+                      <span className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] text-white text-[11px] font-bold flex items-center gap-1">
+                        <Instagram className="w-3 h-3" /> Instagram
+                      </span>
+                    )}
+                    {adminWebsiteInput.trim() && (
+                      <span className="px-2.5 py-1 rounded-lg bg-[#0B0B0F] text-white text-[11px] font-bold flex items-center gap-1">
+                        <Globe className="w-3 h-3" /> Website
+                      </span>
+                    )}
+                    {!adminWhatsappInput.trim() && !adminInstagramInput.trim() && !adminWebsiteInput.trim() && (
+                      <span className="text-[11px] text-slate-400 italic">No social media links active yet.</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 2: Club Events & Campus Calendar */}
+              <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                      <Calendar className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="font-extrabold text-slate-900 text-sm">Club Events &amp; Schedule</h4>
+                      <p className="text-[11px] text-slate-500">
+                        {adminEvents.length} meeting(s) for {selectedManageClubObj.name}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowAdminAddEventForm(!showAdminAddEventForm)}
+                    className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{showAdminAddEventForm ? 'Cancel' : 'Add Event'}</span>
+                  </button>
+                </div>
+
+                {/* Form to add event */}
+                {showAdminAddEventForm && (
+                  <form onSubmit={handleAdminAddEventSubmit} className="p-4 rounded-xl border border-amber-300 bg-amber-50/60 space-y-3 text-xs">
+                    <span className="font-bold text-slate-900 block flex items-center gap-1.5">
+                      <CalendarCheck className="w-4 h-4 text-amber-700" />
+                      <span>Add Event for {selectedManageClubObj.name}</span>
+                    </span>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block font-semibold text-slate-700 mb-1">Event Title *</label>
+                        <input
+                          type="text"
+                          required
+                          value={adminEventTitle}
+                          onChange={(e) => setAdminEventTitle(e.target.value)}
+                          placeholder="e.g. Student Leadership Symposium"
+                          className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-semibold text-slate-700 mb-1">Date *</label>
+                        <input
+                          type="date"
+                          required
+                          value={adminEventDate}
+                          onChange={(e) => setAdminEventDate(e.target.value)}
+                          className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div>
+                        <label className="block font-semibold text-slate-700 mb-1">Time (EST) *</label>
+                        <input
+                          type="text"
+                          required
+                          value={adminEventTime}
+                          onChange={(e) => setAdminEventTime(e.target.value)}
+                          placeholder="7:00 PM"
+                          className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-semibold text-slate-700 mb-1">Format *</label>
+                        <select
+                          value={adminEventFormat}
+                          onChange={(e) => setAdminEventFormat(e.target.value)}
+                          className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white font-medium"
+                        >
+                          <option value="Virtual">Virtual (Zoom / Teams)</option>
+                          <option value="In-Person">In-Person</option>
+                          <option value="Hybrid">Hybrid</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block font-semibold text-slate-700 mb-1">Location</label>
+                        <input
+                          type="text"
+                          value={adminEventLocation}
+                          onChange={(e) => setAdminEventLocation(e.target.value)}
+                          placeholder="Zoom link or room"
+                          className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Link (Optional)</label>
+                      <input
+                        type="url"
+                        value={adminEventUrl}
+                        onChange={(e) => setAdminEventUrl(e.target.value)}
+                        placeholder="https://openlab.sps.cuny.edu/..."
+                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Description (Optional)</label>
+                      <textarea
+                        rows={2}
+                        value={adminEventDescription}
+                        onChange={(e) => setAdminEventDescription(e.target.value)}
+                        placeholder="Meeting agenda, topics, or speaker info..."
+                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                      />
+                    </div>
+
+                    <div className="flex justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setShowAdminAddEventForm(false)}
+                        className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-200/50 rounded-lg cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="px-4 py-1.5 bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] font-bold text-xs rounded-lg shadow-xs flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <CalendarCheck className="w-3.5 h-3.5" />
+                        <span>Publish Event</span>
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {/* Event list */}
+                <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+                  {adminEvents.length === 0 ? (
+                    <div className="p-6 text-center bg-slate-50 border border-slate-200 rounded-xl text-slate-500 text-xs">
+                      No events currently scheduled for {selectedManageClubObj.name}.
+                    </div>
+                  ) : (
+                    adminEvents.map((ev) => (
+                      <div
+                        key={ev.eventId}
+                        className="p-3 rounded-xl border border-slate-200 bg-slate-50/50 flex items-start justify-between gap-3 text-xs"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-slate-900">{ev.title}</span>
+                            <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-indigo-100 text-indigo-800">
+                              {ev.format}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-slate-500 flex flex-wrap gap-2">
+                            <span>📅 {ev.date}</span>
+                            <span>⏰ {ev.time}</span>
+                            <span>📍 {ev.location}</span>
+                          </div>
+                          {ev.description && (
+                            <p className="text-[11px] text-slate-600 line-clamp-1">{ev.description}</p>
+                          )}
+                        </div>
+
+                        {ev.eventId.startsWith('event-custom-') && (
+                          <button
+                            type="button"
+                            onClick={() => handleAdminDeleteEvent(ev.eventId, ev.title)}
+                            className="p-1 rounded text-red-500 hover:bg-red-50 cursor-pointer shrink-0"
+                            title="Delete custom event"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         )}

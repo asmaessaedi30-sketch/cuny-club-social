@@ -25,6 +25,7 @@ import {
   verifyRouteAccess,
 } from '../src/utils/rbac';
 import { ecosystemStore, EcosystemUser } from '../src/data/ecosystemStore';
+import { CLUBS_DATA, DiscoveryEvent } from '../src/data/clubDiscoveryData';
 import { ClubLeaderTasksBoard } from '../src/components/ClubLeaderTasksBoard';
 import { ClubLeaderWorkspaceModal } from '../src/components/ClubLeaderWorkspaceModal';
 import { CunyLoginPortalView } from '../src/components/CunyLoginPortalView';
@@ -611,4 +612,83 @@ test('Clean Production UI: Modals do not contain Plan B artifacts or hardcoded p
   assert.doesNotMatch(roleModalHtml, /Persona:\s*Taylor Jordan/i, 'Must not display persona name next to clearance level');
   assert.doesNotMatch(roleModalHtml, /Persona:\s*Abdul Rahman/i, 'Must not display persona name next to clearance level');
   assert.doesNotMatch(roleModalHtml, /Persona:\s*Parshotam Lal/i, 'Must not display persona name next to clearance level');
+});
+
+test('Feature: Club Leader and Admin Social Media Management (WhatsApp, Instagram, Website)', () => {
+  // 1. Leader updating their own club's social media
+  const aiClubId = 'club-ai';
+  ecosystemStore.updateClubSocials(aiClubId, {
+    whatsapp: 'https://chat.whatsapp.com/TestAiChat123',
+    instagram: '@cuny_sps_ai_club',
+    website: 'https://openlab.sps.cuny.edu/ai-club/',
+  });
+
+  const aiSocials = ecosystemStore.getClubSocials(aiClubId);
+  assert.equal(aiSocials.whatsapp, 'https://chat.whatsapp.com/TestAiChat123');
+  assert.equal(aiSocials.instagram, 'https://www.instagram.com/cuny_sps_ai_club/');
+  assert.equal(aiSocials.website, 'https://openlab.sps.cuny.edu/ai-club/');
+
+  // Verify in-catalog channels reflect the updated social channels
+  const updatedAiClub = CLUBS_DATA.find((c) => c.clubId === aiClubId)!;
+  const whatsappChannel = updatedAiClub.channels.find((ch) => ch.platform === 'whatsapp');
+  const instagramChannel = updatedAiClub.channels.find((ch) => ch.platform === 'instagram');
+  const websiteChannel = updatedAiClub.channels.find((ch) => ch.platform === 'website');
+
+  assert.ok(whatsappChannel, 'Must have WhatsApp channel');
+  assert.equal(whatsappChannel?.url, 'https://chat.whatsapp.com/TestAiChat123');
+  assert.ok(instagramChannel, 'Must have Instagram channel');
+  assert.equal(instagramChannel?.url, 'https://www.instagram.com/cuny_sps_ai_club/');
+  assert.ok(websiteChannel, 'Must have Website channel');
+  assert.equal(websiteChannel?.url, 'https://openlab.sps.cuny.edu/ai-club/');
+
+  // 2. Admin updating ANY club's social media (e.g. Disability Access Club)
+  const dacClubId = 'club-disability-access';
+  ecosystemStore.updateClubSocials(dacClubId, {
+    whatsapp: 'https://chat.whatsapp.com/DacCommunityRoom',
+    instagram: 'dac_cunysps',
+    website: 'https://openlab.sps.cuny.edu/dac/',
+  });
+
+  const dacSocials = ecosystemStore.getClubSocials(dacClubId);
+  assert.equal(dacSocials.whatsapp, 'https://chat.whatsapp.com/DacCommunityRoom');
+  assert.equal(dacSocials.instagram, 'https://www.instagram.com/dac_cunysps/');
+  assert.equal(dacSocials.website, 'https://openlab.sps.cuny.edu/dac/');
+
+  // 3. Clear/remove a channel
+  ecosystemStore.updateClubSocials(dacClubId, {
+    whatsapp: '',
+  });
+  const updatedDacClub = CLUBS_DATA.find((c) => c.clubId === dacClubId)!;
+  assert.equal(updatedDacClub.channels.some((ch) => ch.platform === 'whatsapp'), false, 'Empty string must remove channel');
+});
+
+test('Feature: Club Leader and Admin Event Creation and Calendar Publishing', () => {
+  const customEventId = `event-custom-unit-test-${Date.now()}`;
+  const testEvent: DiscoveryEvent = {
+    eventId: customEventId,
+    clubId: 'club-ai',
+    clubName: 'Artificial Intelligence Club',
+    title: 'Executive AI Prompt Hackathon',
+    description: 'Hands-on session for CUNY SPS student developers.',
+    date: '2026-12-15',
+    time: '6:30 PM',
+    format: 'Virtual',
+    location: 'Zoom (Virtual)',
+    url: 'https://openlab.sps.cuny.edu/ai-club/event/hackathon',
+  };
+
+  // Add event
+  ecosystemStore.addEvent(testEvent);
+
+  // Check event exists in all events and club events
+  const aiEvents = ecosystemStore.getClubEvents('club-ai');
+  const found = aiEvents.find((e) => e.eventId === customEventId);
+  assert.ok(found, 'Must find newly created event in club events list');
+  assert.equal(found?.title, 'Executive AI Prompt Hackathon');
+  assert.equal(found?.time, '6:30 PM');
+
+  // Delete event
+  ecosystemStore.deleteEvent(customEventId);
+  const aiEventsAfterDelete = ecosystemStore.getClubEvents('club-ai');
+  assert.equal(aiEventsAfterDelete.some((e) => e.eventId === customEventId), false, 'Deleted event must be removed');
 });

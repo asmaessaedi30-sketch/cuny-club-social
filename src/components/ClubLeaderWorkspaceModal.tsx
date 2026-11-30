@@ -23,7 +23,13 @@ import {
   LogOut,
   ClipboardList,
   Lock,
-  ShieldAlert
+  ShieldAlert,
+  Share2,
+  Globe,
+  MessageCircle,
+  Instagram,
+  CalendarCheck,
+  Trash2
 } from 'lucide-react';
 import {
   ecosystemStore,
@@ -33,7 +39,7 @@ import {
   BudgetRequest,
   CollaborationRequest
 } from '../data/ecosystemStore';
-import { CLUBS_DATA } from '../data/clubDiscoveryData';
+import { CLUBS_DATA, DiscoveryEvent } from '../data/clubDiscoveryData';
 import { ClubLeaderTasksBoard } from './ClubLeaderTasksBoard';
 import { canLeaderAccessClub } from '../utils/rbac';
 
@@ -82,7 +88,7 @@ export function ClubLeaderWorkspaceModal({
   const assignedClubId = authorizedClubs[0] || currentUser.associatedClubId || 'club-ai';
 
   const [activeClubId, setActiveClubId] = useState<string>(assignedClubId);
-  const [activeTab, setActiveTab] = useState<'tasks' | 'roster' | 'join-requests' | 'budget' | 'collaborations'>('tasks');
+  const [activeTab, setActiveTab] = useState<'tasks' | 'roster' | 'join-requests' | 'budget' | 'collaborations' | 'events' | 'socials'>('tasks');
 
   // Local state subscribed to ecosystemStore
   const [members, setMembers] = useState<ClubMemberRecord[]>([]);
@@ -90,6 +96,7 @@ export function ClubLeaderWorkspaceModal({
   const [budgetRequests, setBudgetRequests] = useState<BudgetRequest[]>([]);
   const [collabRequests, setCollabRequests] = useState<CollaborationRequest[]>([]);
   const [tasksCount, setTasksCount] = useState<number>(0);
+  const [events, setEvents] = useState<DiscoveryEvent[]>([]);
 
   // Form states for new requests
   const [showBudgetForm, setShowBudgetForm] = useState(false);
@@ -106,6 +113,21 @@ export function ClubLeaderWorkspaceModal({
   const [collabFormat, setCollabFormat] = useState<'Virtual (Zoom)' | 'In-Person (Manhattan Campus)' | 'Hybrid'>('Virtual (Zoom)');
   const [collabPitch, setCollabPitch] = useState('');
   const [collabAttendees, setCollabAttendees] = useState(35);
+
+  // Event creation form state
+  const [showAddEventForm, setShowAddEventForm] = useState(false);
+  const [newEventTitle, setNewEventTitle] = useState('');
+  const [newEventDate, setNewEventDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [newEventTime, setNewEventTime] = useState('7:00 PM');
+  const [newEventFormat, setNewEventFormat] = useState('Virtual');
+  const [newEventLocation, setNewEventLocation] = useState('Zoom (Virtual)');
+  const [newEventUrl, setNewEventUrl] = useState('');
+  const [newEventDescription, setNewEventDescription] = useState('');
+
+  // Social accounts state (WhatsApp, Instagram, Website)
+  const [whatsappInput, setWhatsappInput] = useState('');
+  const [instagramInput, setInstagramInput] = useState('');
+  const [websiteInput, setWebsiteInput] = useState('');
 
   const [actionSuccessNotice, setActionSuccessNotice] = useState<string | null>(null);
 
@@ -124,6 +146,12 @@ export function ClubLeaderWorkspaceModal({
     setBudgetRequests(ecosystemStore.getBudgetRequests(effectiveClubId));
     setCollabRequests(ecosystemStore.getCollaborationRequests(effectiveClubId));
     setTasksCount(ecosystemStore.getClubTasks(effectiveClubId).length);
+    setEvents(ecosystemStore.getClubEvents(effectiveClubId));
+
+    const socials = ecosystemStore.getClubSocials(effectiveClubId);
+    setWhatsappInput(socials.whatsapp || '');
+    setInstagramInput(socials.instagram || '');
+    setWebsiteInput(socials.website || '');
   };
 
   useEffect(() => {
@@ -214,6 +242,54 @@ export function ClubLeaderWorkspaceModal({
     setCollabTitle('');
     setCollabPitch('');
     setActionSuccessNotice(`Cross-club collaboration invitation dispatched to ${targetClubObj.name}.`);
+    setTimeout(() => setActionSuccessNotice(null), 4000);
+  };
+
+  const handleEventSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isAccessDenied) return;
+    if (!newEventTitle.trim() || !newEventDate) return;
+
+    const newEvent: DiscoveryEvent = {
+      eventId: `event-custom-${Date.now()}`,
+      clubId: currentClub.clubId,
+      clubName: currentClub.name,
+      title: newEventTitle.trim(),
+      description: newEventDescription.trim() || `Official meeting for ${currentClub.name} on CUNY SPS Campus.`,
+      date: newEventDate,
+      time: newEventTime.trim() || '7:00 PM',
+      format: newEventFormat,
+      location: newEventLocation.trim() || 'Zoom (Virtual)',
+      url: newEventUrl.trim() || undefined,
+    };
+
+    ecosystemStore.addEvent(newEvent);
+    setShowAddEventForm(false);
+    setNewEventTitle('');
+    setNewEventDescription('');
+    setNewEventUrl('');
+    setActionSuccessNotice(`Published "${newEvent.title}" to campus calendar and club schedule!`);
+    setTimeout(() => setActionSuccessNotice(null), 4000);
+  };
+
+  const handleDeleteEvent = (eventId: string, title: string) => {
+    if (isAccessDenied) return;
+    ecosystemStore.deleteEvent(eventId);
+    setActionSuccessNotice(`Removed "${title}" from club schedule.`);
+    setTimeout(() => setActionSuccessNotice(null), 3000);
+  };
+
+  const handleSocialsSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isAccessDenied) return;
+
+    ecosystemStore.updateClubSocials(effectiveClubId, {
+      whatsapp: whatsappInput.trim(),
+      instagram: instagramInput.trim(),
+      website: websiteInput.trim(),
+    });
+
+    setActionSuccessNotice(`Social media accounts updated for ${currentClub.name}! Public directory buttons refreshed.`);
     setTimeout(() => setActionSuccessNotice(null), 4000);
   };
 
@@ -431,6 +507,30 @@ export function ClubLeaderWorkspaceModal({
           >
             <Handshake className="w-4 h-4 text-purple-600 shrink-0" />
             <span>Collabs ({collabRequests.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('events')}
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${
+              activeTab === 'events'
+                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Calendar className="w-4 h-4 text-amber-500 shrink-0" />
+            <span>Events ({events.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('socials')}
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${
+              activeTab === 'socials'
+                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Share2 className="w-4 h-4 text-emerald-500 shrink-0" />
+            <span>Socials &amp; Channels</span>
           </button>
         </div>
 
@@ -902,9 +1002,324 @@ export function ClubLeaderWorkspaceModal({
               </div>
             </div>
           )}
-          </>
+
+          {/* TAB 5: Club Events & Campus Calendar */}
+          {activeTab === 'events' && (
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
+                <div>
+                  <h4 className="text-base font-bold text-slate-900">Club Meetings &amp; Campus Events</h4>
+                  <p className="text-xs text-slate-500">
+                    Publish meetings, workshops, and watch parties for {currentClub.name}. Live synced with campus calendar.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddEventForm(!showAddEventForm)}
+                  className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors self-start sm:self-auto cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{showAddEventForm ? 'Close Event Form' : 'Add New Event'}</span>
+                </button>
+              </div>
+
+              {showAddEventForm && (
+                <form
+                  onSubmit={handleEventSubmit}
+                  className="p-4 rounded-xl border border-amber-300 bg-amber-50/50 space-y-3.5 animate-in fade-in duration-200"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <CalendarCheck className="w-4 h-4 text-amber-600" />
+                      Add Event for {currentClub.name}
+                    </span>
+                    <span className="text-[10px] text-amber-800 font-semibold px-2 py-0.5 rounded-full bg-amber-200/70">
+                      Scoped to {currentClub.name}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Event Title *</label>
+                      <input
+                        type="text"
+                        required
+                        value={newEventTitle}
+                        onChange={(e) => setNewEventTitle(e.target.value)}
+                        placeholder="e.g. AI Prompt Engineering & Hack Night"
+                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Date *</label>
+                      <input
+                        type="date"
+                        required
+                        value={newEventDate}
+                        onChange={(e) => setNewEventDate(e.target.value)}
+                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Time (EST) *</label>
+                      <input
+                        type="text"
+                        required
+                        value={newEventTime}
+                        onChange={(e) => setNewEventTime(e.target.value)}
+                        placeholder="e.g. 7:00 PM"
+                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Format *</label>
+                      <select
+                        value={newEventFormat}
+                        onChange={(e) => setNewEventFormat(e.target.value)}
+                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white font-medium"
+                      >
+                        <option value="Virtual">Virtual (Zoom / Teams)</option>
+                        <option value="In-Person">In-Person</option>
+                        <option value="Hybrid">Hybrid</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Location Details</label>
+                      <input
+                        type="text"
+                        value={newEventLocation}
+                        onChange={(e) => setNewEventLocation(e.target.value)}
+                        placeholder="Zoom link or campus room"
+                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">Registration / OpenLab Link (Optional)</label>
+                    <input
+                      type="url"
+                      value={newEventUrl}
+                      onChange={(e) => setNewEventUrl(e.target.value)}
+                      placeholder="https://openlab.sps.cuny.edu/events/..."
+                      className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">Description (Optional)</label>
+                    <textarea
+                      rows={2}
+                      value={newEventDescription}
+                      onChange={(e) => setNewEventDescription(e.target.value)}
+                      placeholder="Brief overview of meeting agenda, guest speakers, or materials..."
+                      className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowAddEventForm(false)}
+                      className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-200/50 rounded-lg transition-colors cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-4 py-1.5 rounded-lg bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <CalendarCheck className="w-3.5 h-3.5" />
+                      <span>Publish Event</span>
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {/* Event Cards List */}
+              <div className="space-y-3">
+                {events.length === 0 ? (
+                  <div className="p-8 text-center bg-slate-50 border border-slate-200 rounded-xl text-slate-500 text-xs">
+                    No events scheduled yet for {currentClub.name}. Click &quot;Add New Event&quot; above to schedule a meeting!
+                  </div>
+                ) : (
+                  events.map((ev) => (
+                    <div
+                      key={ev.eventId}
+                      className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-indigo-300 transition-all"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-bold text-slate-900">{ev.title}</span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">
+                            {ev.format}
+                          </span>
+                        </div>
+                        <div className="text-xs text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <span>📅 {ev.date}</span>
+                          <span>⏰ {ev.time}</span>
+                          <span>📍 {ev.location}</span>
+                        </div>
+                        {ev.description && (
+                          <p className="text-xs text-slate-500 line-clamp-2 pt-1">{ev.description}</p>
+                        )}
+                        {ev.url && (
+                          <a
+                            href={ev.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] text-indigo-600 hover:text-indigo-800 font-semibold pt-1"
+                          >
+                            <span>Open Meeting Link</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
+
+                      {ev.eventId.startsWith('event-custom-') && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteEvent(ev.eventId, ev.title)}
+                          className="px-2.5 py-1.5 rounded-lg text-red-600 hover:bg-red-50 border border-red-200 text-xs font-semibold flex items-center gap-1 self-end sm:self-center transition-colors cursor-pointer shrink-0"
+                          title="Delete this custom event"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Delete</span>
+                        </button>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
           )}
-        </div>
+
+          {/* TAB 6: Official Social Media Accounts & Channels */}
+          {activeTab === 'socials' && (
+            <div className="space-y-6">
+              <div className="pb-2 border-b border-slate-200">
+                <h4 className="text-base font-bold text-slate-900">Official Social Media &amp; Communication Channels</h4>
+                <p className="text-xs text-slate-500">
+                  Configure WhatsApp community invite, Instagram profile, and official website / OpenLab portal for {currentClub.name}. Changes immediately reflect on the public student directory.
+                </p>
+              </div>
+
+              <form onSubmit={handleSocialsSubmit} className="space-y-4 max-w-2xl">
+                {/* WhatsApp */}
+                <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-lg bg-[#25D366]/15 flex items-center justify-center text-[#25D366]">
+                      <MessageCircle className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-900 block">WhatsApp Group Invite URL</label>
+                      <span className="text-[11px] text-slate-500">Official group chat invite link for peer discussions &amp; build alerts</span>
+                    </div>
+                  </div>
+                  <input
+                    type="text"
+                    value={whatsappInput}
+                    onChange={(e) => setWhatsappInput(e.target.value)}
+                    placeholder="https://chat.whatsapp.com/..."
+                    className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white font-mono"
+                  />
+                  <div className="text-[10px] text-slate-400">Example: https://chat.whatsapp.com/LiEAv8DRlII7pMqN60PGj6</div>
+                </div>
+
+                {/* Instagram */}
+                <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-lg bg-pink-100 flex items-center justify-center text-pink-600">
+                      <Instagram className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-900 block">Instagram Profile or Handle</label>
+                      <span className="text-[11px] text-slate-500">Promote meeting flyers, photo recaps, and stories to CUNY SPS students</span>
+                    </div>
+                  </div>
+                  <input
+                    type="text"
+                    value={instagramInput}
+                    onChange={(e) => setInstagramInput(e.target.value)}
+                    placeholder="@cuny_sps_ai_club or https://www.instagram.com/..."
+                    className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-pink-500 focus:outline-none bg-white font-mono"
+                  />
+                  <div className="text-[10px] text-slate-400">Example: @cuny_sps_ai_club or https://www.instagram.com/cuny_sps_ai_club/</div>
+                </div>
+
+                {/* Website / OpenLab */}
+                <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">
+                      <Globe className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-900 block">Official Website or OpenLab Project Hub</label>
+                      <span className="text-[11px] text-slate-500">Central website or OpenLab site where students learn more</span>
+                    </div>
+                  </div>
+                  <input
+                    type="url"
+                    value={websiteInput}
+                    onChange={(e) => setWebsiteInput(e.target.value)}
+                    placeholder="https://openlab.sps.cuny.edu/... or https://..."
+                    className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white font-mono"
+                  />
+                  <div className="text-[10px] text-slate-400">Example: https://openlab.sps.cuny.edu/ai-club/</div>
+                </div>
+
+                <div className="pt-2 flex items-center gap-3">
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Save Social Media Accounts</span>
+                  </button>
+                  <span className="text-[11px] text-slate-500">
+                    Live updates apply across all student directories immediately.
+                  </span>
+                </div>
+              </form>
+
+              {/* Preview of Public Channels */}
+              <div className="p-4 rounded-xl border border-indigo-100 bg-indigo-50/50 space-y-2 max-w-2xl">
+                <span className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
+                  <Share2 className="w-3.5 h-3.5 text-indigo-600" />
+                  Live Preview of Public Channels
+                </span>
+                <p className="text-[11px] text-indigo-800">
+                  Students visiting {currentClub.name}&apos;s profile on the public directory will see direct action buttons for:
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {whatsappInput.trim() && (
+                    <span className="px-2.5 py-1 rounded-lg bg-[#25D366] text-white text-xs font-bold flex items-center gap-1">
+                      <MessageCircle className="w-3 h-3" /> WhatsApp
+                    </span>
+                  )}
+                  {instagramInput.trim() && (
+                    <span className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] text-white text-xs font-bold flex items-center gap-1">
+                      <Instagram className="w-3 h-3" /> Instagram
+                    </span>
+                  )}
+                  {websiteInput.trim() && (
+                    <span className="px-2.5 py-1 rounded-lg bg-[#0B0B0F] text-white text-xs font-bold flex items-center gap-1">
+                      <Globe className="w-3 h-3" /> Website
+                    </span>
+                  )}
+                  {!whatsappInput.trim() && !instagramInput.trim() && !websiteInput.trim() && (
+                    <span className="text-xs text-slate-400 italic">No channels configured yet.</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+        )}
+      </div>
 
         {/* Footer */}
         <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 flex-shrink-0">

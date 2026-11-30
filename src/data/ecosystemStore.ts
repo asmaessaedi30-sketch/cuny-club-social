@@ -18,6 +18,18 @@ import {
   upsertMemberToSupabase,
   subscribeToRealtimeEcosystem,
 } from '../lib/supabaseClient';
+import {
+  CLUBS_DATA,
+  EVENTS_DATA,
+  ClubDiscoveryItem,
+  ClubChannel,
+  DiscoveryEvent,
+} from './clubDiscoveryData';
+import {
+  loadCustomEvents,
+  saveCustomEvent,
+  deleteCustomEvent,
+} from '../utils/schoolCalendarSync';
 
 // Official CUNY Login account management entry point.
 export const CUNY_SSO_LOGIN_URL = 'https://managelogin.cuny.edu/OIMSelfService/manageAuthentication';
@@ -685,6 +697,7 @@ const STORAGE_KEYS = {
   COLLAB_REQUESTS: 'cuny_hub_collab_requests_v9',
   TASKS: 'cuny_hub_tasks_v1',
   EXECUTIVE_OFFICERS: 'cuny_hub_executive_officers_v5',
+  CLUB_SOCIALS: 'cuny_hub_club_socials_v2',
 };
 
 class EcosystemStore {
@@ -695,6 +708,7 @@ class EcosystemStore {
   private collabRequests: CollaborationRequest[] = INITIAL_COLLAB_REQUESTS;
   private tasks: ClubLeaderTask[] = INITIAL_CLUB_TASKS;
   private executiveOfficers: ExecutiveOfficerRecord[] = INITIAL_EXECUTIVE_OFFICERS;
+  private clubSocials: Record<string, { whatsapp?: string; instagram?: string; website?: string }> = {};
   private listeners: Set<() => void> = new Set();
   private realtimeUnsubscribe: (() => void) | null = null;
   private isSyncingWithCloud = false;
@@ -791,9 +805,96 @@ class EcosystemStore {
           this.executiveOfficers = INITIAL_EXECUTIVE_OFFICERS;
         }
       }
+
+      const savedSocials = localStorage.getItem(STORAGE_KEYS.CLUB_SOCIALS);
+      if (savedSocials) {
+        try {
+          this.clubSocials = JSON.parse(savedSocials);
+          this.applyClubSocialsToCatalog();
+        } catch {
+          this.clubSocials = {};
+        }
+      }
     } catch (e) {
       console.warn('Failed to load ecosystem data from localStorage', e);
     }
+  }
+
+  private formatSocialUrl(platform: 'whatsapp' | 'instagram' | 'website', input: string): string {
+    const trimmed = input.trim();
+    if (!trimmed) return '';
+    if (platform === 'whatsapp') {
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
+      if (trimmed.startsWith('chat.whatsapp.com/')) return `https://${trimmed}`;
+      return `https://${trimmed}`;
+    }
+    if (platform === 'instagram') {
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
+      const cleanHandle = trimmed.replace(/^@/, '').replace(/\/$/, '');
+      if (cleanHandle.includes('instagram.com/')) return `https://${cleanHandle}`;
+      return `https://www.instagram.com/${cleanHandle}/`;
+    }
+    if (platform === 'website') {
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
+      return `https://${trimmed}`;
+    }
+    return trimmed;
+  }
+
+  private applyClubSocialsToCatalog() {
+    Object.entries(this.clubSocials).forEach(([clubId, socials]) => {
+      const club = CLUBS_DATA.find((c) => c.clubId === clubId);
+      if (!club) return;
+
+      let updatedChannels: ClubChannel[] = club.channels ? [...club.channels] : [];
+
+      // WhatsApp
+      if (socials.whatsapp !== undefined) {
+        updatedChannels = updatedChannels.filter((ch) => ch.platform !== 'whatsapp');
+        const formatted = this.formatSocialUrl('whatsapp', socials.whatsapp);
+        if (formatted) {
+          updatedChannels.push({
+            platform: 'whatsapp',
+            actionLabel: 'Join WhatsApp',
+            url: formatted,
+            badge: 'Verified Official Link',
+            description: 'Official club community chat for meeting alerts and peer collaboration.',
+          });
+        }
+      }
+
+      // Instagram
+      if (socials.instagram !== undefined) {
+        updatedChannels = updatedChannels.filter((ch) => ch.platform !== 'instagram');
+        const formatted = this.formatSocialUrl('instagram', socials.instagram);
+        if (formatted) {
+          updatedChannels.push({
+            platform: 'instagram',
+            actionLabel: 'Follow on Instagram',
+            url: formatted,
+            badge: 'Verified Official Link',
+            description: 'Official club Instagram profile for watch parties and event announcements.',
+          });
+        }
+      }
+
+      // Website
+      if (socials.website !== undefined) {
+        updatedChannels = updatedChannels.filter((ch) => ch.platform !== 'website');
+        const formatted = this.formatSocialUrl('website', socials.website);
+        if (formatted) {
+          updatedChannels.push({
+            platform: 'website',
+            actionLabel: 'Visit Official Website',
+            url: formatted,
+            badge: 'Verified Official Link',
+            description: 'Official club website or OpenLab student community portal.',
+          });
+        }
+      }
+
+      club.channels = updatedChannels;
+    });
   }
 
   private saveToStorage() {
@@ -810,6 +911,7 @@ class EcosystemStore {
       localStorage.setItem(STORAGE_KEYS.COLLAB_REQUESTS, JSON.stringify(this.collabRequests));
       localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(this.tasks));
       localStorage.setItem(STORAGE_KEYS.EXECUTIVE_OFFICERS, JSON.stringify(this.executiveOfficers));
+      localStorage.setItem(STORAGE_KEYS.CLUB_SOCIALS, JSON.stringify(this.clubSocials));
     } catch (e) {
       console.warn('Failed to save ecosystem data to localStorage', e);
     }
@@ -1184,6 +1286,67 @@ class EcosystemStore {
   public deleteClubTask(id: string): void {
     this.tasks = this.tasks.filter((t) => t.id !== id);
     this.saveToStorage();
+  }
+
+  // ============================================================================
+  // Club Social Accounts & Communication Channels
+  // ============================================================================
+  public getClubSocials(clubId: string): { whatsapp: string; instagram: string; website: string } {
+    const club = CLUBS_DATA.find((c) => c.clubId === clubId);
+    const existing = this.clubSocials[clubId] || {};
+
+    const findChannelUrl = (platform: 'whatsapp' | 'instagram' | 'website') => {
+      return club?.channels?.find((ch) => ch.platform === platform)?.url || '';
+    };
+
+    return {
+      whatsapp: existing.whatsapp !== undefined ? existing.whatsapp : findChannelUrl('whatsapp'),
+      instagram: existing.instagram !== undefined ? existing.instagram : findChannelUrl('instagram'),
+      website: existing.website !== undefined ? existing.website : findChannelUrl('website'),
+    };
+  }
+
+  public updateClubSocials(
+    clubId: string,
+    socials: { whatsapp?: string; instagram?: string; website?: string }
+  ): { success: boolean; club?: ClubDiscoveryItem } {
+    const club = CLUBS_DATA.find((c) => c.clubId === clubId);
+    if (!club) return { success: false };
+
+    this.clubSocials[clubId] = {
+      ...(this.clubSocials[clubId] || {}),
+      whatsapp: socials.whatsapp !== undefined ? this.formatSocialUrl('whatsapp', socials.whatsapp) : this.clubSocials[clubId]?.whatsapp,
+      instagram: socials.instagram !== undefined ? this.formatSocialUrl('instagram', socials.instagram) : this.clubSocials[clubId]?.instagram,
+      website: socials.website !== undefined ? this.formatSocialUrl('website', socials.website) : this.clubSocials[clubId]?.website,
+    };
+
+    this.applyClubSocialsToCatalog();
+    this.saveToStorage();
+    return { success: true, club };
+  }
+
+  // ============================================================================
+  // School Calendar & Events Management
+  // ============================================================================
+  public getAllEvents(): DiscoveryEvent[] {
+    const custom = loadCustomEvents();
+    return [...custom, ...EVENTS_DATA];
+  }
+
+  public getClubEvents(clubId: string): DiscoveryEvent[] {
+    return this.getAllEvents().filter((e) => e.clubId === clubId);
+  }
+
+  public addEvent(event: DiscoveryEvent): DiscoveryEvent[] {
+    const updated = saveCustomEvent(event);
+    this.notify();
+    return updated;
+  }
+
+  public deleteEvent(eventId: string): DiscoveryEvent[] {
+    const updated = deleteCustomEvent(eventId);
+    this.notify();
+    return updated;
   }
 }
 
