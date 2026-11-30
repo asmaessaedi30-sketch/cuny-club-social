@@ -39,8 +39,6 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel, initialEmail = '
   const [email, setEmail] = useState(initialEmail);
   const [otpCode, setOtpCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
-  const [demoCode, setDemoCode] = useState<string | null>(null);
-  const [codeCopied, setCodeCopied] = useState(false);
   const [otpError, setOtpError] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
   const [verifiedNotice, setVerifiedNotice] = useState<string | null>(null);
@@ -82,7 +80,6 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel, initialEmail = '
     const res = await requestCunyEmailOtp(cleanEmail);
     if (res.success) {
       setEmail(cleanEmail);
-      setDemoCode(res.demoCode || null);
       setOtpSent(true);
       setOtpCode('');
     } else {
@@ -90,7 +87,7 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel, initialEmail = '
     }
   };
 
-  const handleVerifyCode = (e?: React.FormEvent) => {
+  const handleVerifyCode = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setOtpError(null);
 
@@ -100,7 +97,7 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel, initialEmail = '
     }
 
     setIsVerifying(true);
-    const result = verifyCunyEmailOtp(email, otpCode);
+    const result = await verifyCunyEmailOtp(email, otpCode);
     setIsVerifying(false);
 
     if (result.success && result.user) {
@@ -113,7 +110,7 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel, initialEmail = '
         window.location.hash = designated.hash;
       }, 1200);
     } else {
-      setOtpError(result.error || 'Verification code failed. Please try again.');
+      setOtpError(result.error || 'Verification code failed. Please check your CUNY inbox or request a new code.');
     }
   };
 
@@ -227,22 +224,15 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel, initialEmail = '
                 </button>
               </div>
 
-              {demoCode && (
-                <div className="p-2 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs flex items-center justify-between">
-                  <span className="font-mono font-bold tracking-widest text-white">{demoCode}</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOtpCode(demoCode);
-                      setCodeCopied(true);
-                      setTimeout(() => setCodeCopied(false), 2000);
-                    }}
-                    className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] font-bold text-amber-300 hover:text-white cursor-pointer"
-                  >
-                    {codeCopied ? 'Filled!' : 'Auto-Fill'}
-                  </button>
+              <div className="p-3 rounded-xl bg-blue-950/60 border border-blue-500/30 text-blue-200 text-xs space-y-1">
+                <div className="flex items-center gap-1.5 font-bold text-white">
+                  <Mail className="w-3.5 h-3.5 text-blue-400" />
+                  <span>Check your CUNY inbox</span>
                 </div>
-              )}
+                <p className="text-[11px] leading-relaxed text-slate-300">
+                  We sent a 6-digit confirmation code to <strong className="text-white">{email}</strong>. Check your inbox and spam folder, then enter the code below.
+                </p>
+              </div>
 
               <form onSubmit={handleVerifyCode} className="space-y-2">
                 <div className="flex gap-2">

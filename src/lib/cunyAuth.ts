@@ -8,6 +8,11 @@
 
 import { EcosystemUser, ecosystemStore, DEFAULT_PERSONAS, findPersonasByEmail } from '../data/ecosystemStore';
 import { enrichUserWithRbac, RbacRoleDefinition, RBAC_ROLE_MATRIX } from '../utils/rbac';
+import {
+  getActiveSupabaseCredentials,
+  sendSupabaseEmailOtp,
+  verifySupabaseEmailOtp,
+} from './supabaseClient';
 
 export type SsoRegistrationStatus = 'pending_it_registration' | 'pilot_review' | 'live_production';
 
@@ -331,7 +336,7 @@ export function clearPendingEmailOtp(): void {
 export async function requestCunyEmailOtp(email: string): Promise<{
   success: boolean;
   message: string;
-  demoCode?: string;
+  isRealEmailDispatched: boolean;
   expiresInMinutes: number;
 }> {
   const normalized = email.trim().toLowerCase();
@@ -341,11 +346,34 @@ export async function requestCunyEmailOtp(email: string): Promise<{
       success: false,
       message:
         'Institutional Email Required: Please enter your official CUNY email (e.g. yourname@spsmail.cuny.edu). Only recognized CUNY domains can be verified.',
+      isRealEmailDispatched: false,
       expiresInMinutes: 0,
     };
   }
 
-  // Generate 6-digit verification code
+  // 1. If Supabase is connected, dispatch REAL email via Supabase Auth
+  const { isConfigured } = getActiveSupabaseCredentials();
+  if (isConfigured) {
+    const sbRes = await sendSupabaseEmailOtp(normalized);
+    if (!sbRes.success) {
+      return {
+        success: false,
+        message: sbRes.message,
+        isRealEmailDispatched: false,
+        expiresInMinutes: 0,
+      };
+    }
+    return {
+      success: true,
+      message: `A 6-digit confirmation code has been sent to ${normalized}. Please check your CUNY SPS inbox (and junk folder).`,
+      isRealEmailDispatched: true,
+      expiresInMinutes: 10,
+    };
+  }
+
+  // 2. If Supabase is NOT configured yet:
+  // Store a pending OTP locally for Dev/Mock verification,
+  // BUT NEVER DISPLAY THE CODE IN THE USER INTERFACE!
   const code = Math.floor(100000 + Math.random() * 900000).toString();
   const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
 
@@ -364,10 +392,15 @@ export async function requestCunyEmailOtp(email: string): Promise<{
     // fallback
   }
 
+  // Log to browser console ONLY for developers inspecting DevTools, NEVER in the DOM/UI!
+  if (typeof console !== 'undefined' && console.info) {
+    console.info(`[CUNY Auth Dev] Verification code generated for ${normalized}. (Code is stored securely in local session, never displayed in UI)`);
+  }
+
   return {
     success: true,
     message: `Verification code generated for ${normalized}.`,
-    demoCode: code,
+    isRealEmailDispatched: false,
     expiresInMinutes: 10,
   };
 }
@@ -375,46 +408,59 @@ export async function requestCunyEmailOtp(email: string): Promise<{
 /**
  * Verifies the entered 6-digit code and resolves the student/officer persona.
  */
-export function verifyCunyEmailOtp(
+export async function verifyCunyEmailOtp(
   email: string,
   enteredCode: string
-): {
+): Promise<{
   success: boolean;
   user?: EcosystemUser;
   error?: string;
-} {
+}> {
   const normalizedEmail = email.trim().toLowerCase();
   const cleanedCode = enteredCode.trim();
 
-  const pending = getPendingEmailOtp();
+  // 1. Check with Supabase Auth if configured
+  const { isConfigured } = getActiveSupabaseCredentials();
+  if (isConfigured) {
+    const sbVerify = await verifySupabaseEmailOtp(normalizedEmail, cleanedCode);
+    if (!sbVerify.success) {
+      return {
+        success: false,
+        error: sbVerify.error || 'Invalid 6-digit code. Please check your CUNY inbox or request a new code.',
+      };
+    }
+  } else {
+    // 2. Check local pending OTP
+    const pending = getPendingEmailOtp();
 
-  if (!pending) {
-    return {
-      success: false,
-      error: 'No active verification code found or code has expired. Please request a new code.',
-    };
-  }
+    if (!pending) {
+      return {
+        success: false,
+        error: 'No active verification code found or code has expired. Please request a new code.',
+      };
+    }
 
-  if (pending.email !== normalizedEmail) {
-    return {
-      success: false,
-      error: 'Verification email mismatch. Please request a new code for this email.',
-    };
-  }
+    if (pending.email !== normalizedEmail) {
+      return {
+        success: false,
+        error: 'Verification email mismatch. Please request a new code for this email.',
+      };
+    }
 
-  if (Date.now() > pending.expiresAt) {
-    clearPendingEmailOtp();
-    return {
-      success: false,
-      error: 'Verification code has expired. Please request a fresh 6-digit code.',
-    };
-  }
+    if (Date.now() > pending.expiresAt) {
+      clearPendingEmailOtp();
+      return {
+        success: false,
+        error: 'Verification code has expired. Please request a fresh 6-digit code.',
+      };
+    }
 
-  if (pending.code !== cleanedCode) {
-    return {
-      success: false,
-      error: 'Invalid 6-digit code. Please check your CUNY inbox or enter the code displayed.',
-    };
+    if (pending.code !== cleanedCode) {
+      return {
+        success: false,
+        error: 'Invalid 6-digit code. Please check your CUNY inbox or enter the code you received.',
+      };
+    }
   }
 
   // Success! Resolve persona

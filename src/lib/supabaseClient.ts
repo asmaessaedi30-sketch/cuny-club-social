@@ -7,24 +7,143 @@ import type {
 } from '../data/ecosystemStore';
 
 const env = (typeof import.meta !== 'undefined' && (import.meta as any).env) ? (import.meta as any).env : (typeof process !== 'undefined' ? process.env : {}) as Record<string, string | undefined>;
-const supabaseUrl = env.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = env.VITE_SUPABASE_ANON_KEY || '';
 
-export const isSupabaseConfigured = Boolean(
-  supabaseUrl &&
-    supabaseAnonKey &&
-    supabaseUrl.startsWith('https://') &&
-    !supabaseUrl.includes('your-supabase-project')
-);
+export function getActiveSupabaseCredentials(): { url: string; anonKey: string; isConfigured: boolean } {
+  let url = env.VITE_SUPABASE_URL || '';
+  let anonKey = env.VITE_SUPABASE_ANON_KEY || '';
 
-export const supabaseClient: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(supabaseUrl, supabaseAnonKey, {
+  if (typeof localStorage !== 'undefined') {
+    const storedUrl = localStorage.getItem('cuny_supabase_url');
+    const storedKey = localStorage.getItem('cuny_supabase_anon_key');
+    if (storedUrl && storedKey) {
+      url = storedUrl;
+      anonKey = storedKey;
+    }
+  }
+
+  const isConfigured = Boolean(
+    url &&
+      anonKey &&
+      url.startsWith('https://') &&
+      !url.includes('your-supabase-project')
+  );
+
+  return { url, anonKey, isConfigured };
+}
+
+let dynamicClient: SupabaseClient | null = null;
+
+export function getSupabaseClient(): SupabaseClient | null {
+  const { url, anonKey, isConfigured } = getActiveSupabaseCredentials();
+  if (!isConfigured) return null;
+  if (!dynamicClient) {
+    dynamicClient = createClient(url, anonKey, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
       },
-    })
-  : null;
+    });
+  }
+  return dynamicClient;
+}
+
+export function saveCustomSupabaseCredentials(url: string, anonKey: string): void {
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem('cuny_supabase_url', url.trim());
+    localStorage.setItem('cuny_supabase_anon_key', anonKey.trim());
+    dynamicClient = null;
+  }
+}
+
+export function clearCustomSupabaseCredentials(): void {
+  if (typeof localStorage !== 'undefined') {
+    localStorage.removeItem('cuny_supabase_url');
+    localStorage.removeItem('cuny_supabase_anon_key');
+    dynamicClient = null;
+  }
+}
+
+export const isSupabaseConfigured = getActiveSupabaseCredentials().isConfigured;
+
+export const supabaseClient: SupabaseClient | null = getSupabaseClient();
+
+/**
+ * Dispatches a real 6-digit confirmation code directly to the student's email inbox via Supabase Auth.
+ */
+export async function sendSupabaseEmailOtp(email: string): Promise<{ success: boolean; message: string }> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return {
+      success: false,
+      message: 'Supabase email service is not connected.',
+    };
+  }
+
+  try {
+    const { error } = await client.auth.signInWithOtp({
+      email: email.trim().toLowerCase(),
+      options: {
+        shouldCreateUser: true,
+        emailRedirectTo: typeof window !== 'undefined' ? window.location.origin + window.location.pathname : undefined,
+      },
+    });
+
+    if (error) {
+      return {
+        success: false,
+        message: error.message || 'Supabase failed to dispatch email.',
+      };
+    }
+
+    return {
+      success: true,
+      message: `A verification code has been dispatched to ${email}. Please check your CUNY inbox.`,
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      message: err?.message || 'Error communicating with Supabase email service.',
+    };
+  }
+}
+
+/**
+ * Validates a 6-digit verification code with Supabase Auth.
+ */
+export async function verifySupabaseEmailOtp(
+  email: string,
+  token: string
+): Promise<{ success: boolean; error?: string }> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return {
+      success: false,
+      error: 'Supabase email service is not connected.',
+    };
+  }
+
+  try {
+    const { error } = await client.auth.verifyOtp({
+      email: email.trim().toLowerCase(),
+      token: token.trim(),
+      type: 'email',
+    });
+
+    if (error) {
+      return {
+        success: false,
+        error: error.message || 'Invalid or expired 6-digit verification code.',
+      };
+    }
+
+    return { success: true };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err?.message || 'Verification failed.',
+    };
+  }
+}
 
 // ==============================================================================
 // 1. JOIN REQUESTS SYNC

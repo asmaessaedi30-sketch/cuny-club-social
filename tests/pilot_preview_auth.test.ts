@@ -396,14 +396,12 @@ test('Plan B: requestCunyEmailOtp generates a 6-digit verification code with 10-
 
   assert.equal(res.success, true);
   assert.equal(res.expiresInMinutes, 10);
-  assert.ok(res.demoCode);
-  assert.match(res.demoCode, /^\d{6}$/, 'Code must be exactly 6 digits');
 
-  // Verify storage
+  // Verify storage has the code securely without displaying on screen
   const pending = getPendingEmailOtp();
   assert.ok(pending);
   assert.equal(pending.email, testEmail);
-  assert.equal(pending.code, res.demoCode);
+  assert.match(pending.code, /^\d{6}$/, 'Code must be exactly 6 digits');
   assert.ok(pending.expiresAt > Date.now());
 });
 
@@ -411,21 +409,21 @@ test('Plan B: verifyCunyEmailOtp authenticates student, rejects incorrect codes,
   clearPendingEmailOtp();
 
   const testEmail = 'abdul.rahman45@spsmail.cuny.edu';
-  const reqRes = await requestCunyEmailOtp(testEmail);
-  const correctCode = reqRes.demoCode!;
+  await requestCunyEmailOtp(testEmail);
+  const correctCode = getPendingEmailOtp()!.code;
 
   // 1. Rejects wrong code
-  const wrongCodeRes = verifyCunyEmailOtp(testEmail, '000000');
+  const wrongCodeRes = await verifyCunyEmailOtp(testEmail, '000000');
   assert.equal(wrongCodeRes.success, false);
   assert.match(wrongCodeRes.error!, /Invalid 6-digit code/i);
 
   // 2. Rejects email mismatch
-  const wrongEmailRes = verifyCunyEmailOtp('other.student@spsmail.cuny.edu', correctCode);
+  const wrongEmailRes = await verifyCunyEmailOtp('other.student@spsmail.cuny.edu', correctCode);
   assert.equal(wrongEmailRes.success, false);
   assert.match(wrongEmailRes.error!, /email mismatch/i);
 
   // 3. Validates correct code and resolves known leader persona (Abdul Rahman)
-  const successRes = verifyCunyEmailOtp(testEmail, correctCode);
+  const successRes = await verifyCunyEmailOtp(testEmail, correctCode);
   assert.equal(successRes.success, true);
   assert.ok(successRes.user);
   assert.equal(successRes.user.email, testEmail);
@@ -440,8 +438,9 @@ test('Plan B: verifyCunyEmailOtp authenticates student, rejects incorrect codes,
   // 4. Test auto-creation for unlisted CUNY student
   clearPendingEmailOtp();
   const newStudentEmail = 'jane.doe99@spsmail.cuny.edu';
-  const newReq = await requestCunyEmailOtp(newStudentEmail);
-  const newRes = verifyCunyEmailOtp(newStudentEmail, newReq.demoCode!);
+  await requestCunyEmailOtp(newStudentEmail);
+  const newCode = getPendingEmailOtp()!.code;
+  const newRes = await verifyCunyEmailOtp(newStudentEmail, newCode);
 
   assert.equal(newRes.success, true);
   assert.ok(newRes.user);
@@ -450,7 +449,7 @@ test('Plan B: verifyCunyEmailOtp authenticates student, rejects incorrect codes,
   assert.equal(newRes.user.clearanceLevel, 1);
 });
 
-test('Plan B: UI modals render CUNY Email OTP verification and quick sample accounts', () => {
+test('Plan B: UI modals render CUNY Email OTP verification, never display code on screen, and provide sample accounts', () => {
   const modalHtml = renderToString(
     React.createElement(SsoPendingModal, {
       isOpen: true,
@@ -459,10 +458,14 @@ test('Plan B: UI modals render CUNY Email OTP verification and quick sample acco
     })
   );
 
-  // Must render Plan B verification section
+  // Must present Plan B verification section
   assert.match(modalHtml, /Plan B: Verify via CUNY Email Code/i, 'Must present Plan B Email Code verification');
   assert.match(modalHtml, /@spsmail\.cuny\.edu/i, 'Must specify institutional email requirement');
   assert.match(modalHtml, /Abdul Rahman/i, 'Must provide sample accounts for quick evaluator testing');
+
+  // Security check: Must NEVER display the code on the screen!
+  assert.doesNotMatch(modalHtml, /Pilot Preview Code:/i, 'Must NEVER display OTP code on user screen');
+  assert.doesNotMatch(modalHtml, /Demo Code Simulation:/i, 'Must NEVER display simulated code on screen');
 
   // Verify full-page login portal view
   const portalHtml = renderToString(
@@ -473,6 +476,7 @@ test('Plan B: UI modals render CUNY Email OTP verification and quick sample acco
 
   assert.match(portalHtml, /Plan B: CUNY Email Verification/i, 'Login portal must feature Plan B verification');
   assert.match(portalHtml, /Send Code/i, 'Login portal must include Send Code button');
+  assert.doesNotMatch(portalHtml, /Pilot Code:/i, 'Portal must NEVER display OTP code on user screen');
 });
 
 

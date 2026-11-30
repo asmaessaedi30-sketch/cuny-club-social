@@ -28,6 +28,11 @@ import {
   isValidCunyEmail,
   SAMPLE_CUNY_EMAILS
 } from '../lib/cunyAuth';
+import {
+  getActiveSupabaseCredentials,
+  saveCustomSupabaseCredentials,
+  clearCustomSupabaseCredentials,
+} from '../lib/supabaseClient';
 import { EcosystemUser, ecosystemStore } from '../data/ecosystemStore';
 import { resolveDesignatedDashboard } from '../utils/rbac';
 
@@ -47,11 +52,14 @@ export function SsoPendingModal({
   const [email, setEmail] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
-  const [demoCode, setDemoCode] = useState<string | null>(null);
   const [otpError, setOtpError] = useState<string | null>(null);
-  const [codeCopied, setCodeCopied] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [verifiedNotice, setVerifiedNotice] = useState<string | null>(null);
+  const [showConfig, setShowConfig] = useState(false);
+  const [customUrl, setCustomUrl] = useState(() => getActiveSupabaseCredentials().url);
+  const [customKey, setCustomKey] = useState(() => getActiveSupabaseCredentials().anonKey);
+  const isSbConfigured = getActiveSupabaseCredentials().isConfigured;
 
   if (!isOpen) return null;
 
@@ -72,10 +80,12 @@ export function SsoPendingModal({
       return;
     }
 
+    setIsSending(true);
     const res = await requestCunyEmailOtp(cleanEmail);
+    setIsSending(false);
+
     if (res.success) {
       setEmail(cleanEmail);
-      setDemoCode(res.demoCode || null);
       setOtpSent(true);
       setOtpCode('');
     } else {
@@ -83,7 +93,7 @@ export function SsoPendingModal({
     }
   };
 
-  const handleVerifyCode = (e?: React.FormEvent) => {
+  const handleVerifyCode = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setOtpError(null);
 
@@ -93,7 +103,7 @@ export function SsoPendingModal({
     }
 
     setIsVerifying(true);
-    const result = verifyCunyEmailOtp(email, otpCode);
+    const result = await verifyCunyEmailOtp(email, otpCode);
     setIsVerifying(false);
 
     if (result.success && result.user) {
@@ -105,7 +115,7 @@ export function SsoPendingModal({
         onClose();
       }, 1200);
     } else {
-      setOtpError(result.error || 'Verification code failed. Please try again.');
+      setOtpError(result.error || 'Verification code failed. Please check your email or request a new code.');
     }
   };
 
@@ -268,26 +278,16 @@ export function SsoPendingModal({
                   </button>
                 </div>
 
-                {demoCode && (
-                  <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 text-xs flex items-center justify-between">
-                    <div>
-                      <span className="text-[10px] font-bold text-amber-800 uppercase block">Pilot Preview Code:</span>
-                      <span className="font-mono text-sm font-extrabold tracking-widest">{demoCode}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOtpCode(demoCode);
-                        setCodeCopied(true);
-                        setTimeout(() => setCodeCopied(false), 2000);
-                      }}
-                      className="px-2 py-1 bg-white border border-amber-300 rounded text-[10px] font-bold text-indigo-700 hover:bg-amber-100 flex items-center gap-1 cursor-pointer"
-                    >
-                      {codeCopied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                      <span>{codeCopied ? 'Filled!' : 'Auto-Fill'}</span>
-                    </button>
+                <div className="p-3 rounded-xl bg-blue-50/90 border border-blue-200 text-blue-950 text-xs space-y-1.5">
+                  <div className="flex items-center gap-1.5 font-bold text-blue-950">
+                    <Mail className="w-4 h-4 text-[#004B87] shrink-0" />
+                    <span>Check your CUNY SPS inbox</span>
                   </div>
-                )}
+                  <p className="text-[11px] leading-relaxed text-slate-700">
+                    A secure 6-digit verification code has been dispatched to <strong className="text-slate-900">{email}</strong>.
+                    Please check your inbox (including your Outlook junk folder) and enter the 6 digits below.
+                  </p>
+                </div>
 
                 <form onSubmit={handleVerifyCode} className="space-y-2">
                   <div className="flex gap-2">
@@ -321,6 +321,62 @@ export function SsoPendingModal({
                     </div>
                   )}
                 </form>
+
+                <div className="pt-2 border-t border-slate-200">
+                  <button
+                    type="button"
+                    onClick={() => setShowConfig(!showConfig)}
+                    className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>⚙️ {isSbConfigured ? 'Supabase Email Relay: Connected' : 'Connect Supabase for Real Email Delivery'}</span>
+                  </button>
+                  {showConfig && (
+                    <div className="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2 text-xs">
+                      <p className="text-[11px] text-slate-600">
+                        Paste your Supabase credentials to deliver real OTP emails to your CUNY inbox:
+                      </p>
+                      <input
+                        type="url"
+                        value={customUrl}
+                        onChange={(e) => setCustomUrl(e.target.value)}
+                        placeholder="https://your-project.supabase.co"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg font-mono"
+                      />
+                      <input
+                        type="password"
+                        value={customKey}
+                        onChange={(e) => setCustomKey(e.target.value)}
+                        placeholder="Supabase Anon/Public Key"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg font-mono"
+                      />
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            saveCustomSupabaseCredentials(customUrl, customKey);
+                            setShowConfig(false);
+                          }}
+                          className="px-3 py-1 bg-[#004B87] text-white rounded-lg font-bold text-xs cursor-pointer"
+                        >
+                          Save Credentials
+                        </button>
+                        {isSbConfigured && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              clearCustomSupabaseCredentials();
+                              setCustomUrl('');
+                              setCustomKey('');
+                            }}
+                            className="px-3 py-1 bg-red-100 text-red-700 rounded-lg font-semibold text-xs cursor-pointer"
+                          >
+                            Disconnect
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>

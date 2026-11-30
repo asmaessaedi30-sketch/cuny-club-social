@@ -53,8 +53,6 @@ export function CunyEmailOtpModal({
   const [otpCode, setOtpCode] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [generatedDemoCode, setGeneratedDemoCode] = useState<string | null>(null);
-  const [codeCopied, setCodeCopied] = useState(false);
   const [countdown, setCountdown] = useState(30);
   const [verifiedUser, setVerifiedUser] = useState<EcosystemUser | null>(null);
 
@@ -94,7 +92,6 @@ export function CunyEmailOtpModal({
       const res = await requestCunyEmailOtp(emailToVerify);
       if (res.success) {
         setEmail(emailToVerify);
-        setGeneratedDemoCode(res.demoCode || null);
         setStep('otp_entry');
         setCountdown(30);
         setOtpCode('');
@@ -108,7 +105,7 @@ export function CunyEmailOtpModal({
     }
   };
 
-  const handleVerifyOtp = (e?: React.FormEvent) => {
+  const handleVerifyOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setErrorMessage(null);
 
@@ -119,7 +116,7 @@ export function CunyEmailOtpModal({
 
     setIsSubmitting(true);
     try {
-      const result = verifyCunyEmailOtp(email, otpCode);
+      const result = await verifyCunyEmailOtp(email, otpCode);
       if (result.success && result.user) {
         setVerifiedUser(result.user);
         setStep('verified_success');
@@ -134,20 +131,12 @@ export function CunyEmailOtpModal({
           onClose();
         }, 1600);
       } else {
-        setErrorMessage(result.error || 'Invalid verification code. Please check your inbox or use the demo code.');
+        setErrorMessage(result.error || 'Invalid verification code. Please check your CUNY inbox or request a new code.');
       }
     } catch {
       setErrorMessage('Verification failed. Please try again.');
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleCopyDemoCode = () => {
-    if (generatedDemoCode) {
-      setOtpCode(generatedDemoCode);
-      setCodeCopied(true);
-      setTimeout(() => setCodeCopied(false), 2000);
     }
   };
 
@@ -347,34 +336,19 @@ export function CunyEmailOtpModal({
                     </button>
                   </div>
 
-                  {/* Simulated Code Tester Banner */}
-                  {generatedDemoCode && (
-                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                          <span>Demo Code Simulation (Pilot Preview):</span>
-                        </span>
-                        <span className="text-[10px] font-mono font-bold text-slate-600">Valid for 10m</span>
-                      </div>
-                      <div className="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-amber-300">
-                        <span className="font-mono text-base font-extrabold tracking-widest text-slate-900">
-                          {generatedDemoCode}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={handleCopyDemoCode}
-                          className="px-2 py-0.5 text-[11px] font-bold text-indigo-700 hover:text-indigo-900 flex items-center gap-1 cursor-pointer"
-                        >
-                          {codeCopied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                          <span>{codeCopied ? 'Copied & Filled!' : 'Auto-Fill Code'}</span>
-                        </button>
-                      </div>
-                      <p className="text-[10px] text-slate-600 leading-tight">
-                        In production with institutional SMTP, this code arrives in your official @spsmail.cuny.edu inbox.
-                      </p>
+                  <div className="p-3.5 rounded-xl bg-blue-50/90 border border-blue-200 text-blue-950 space-y-1.5 text-xs">
+                    <div className="flex items-center gap-1.5 font-bold text-blue-950">
+                      <Mail className="w-4 h-4 text-[#004B87] shrink-0" />
+                      <span>Check your CUNY SPS inbox</span>
                     </div>
-                  )}
+                    <p className="text-[11px] leading-relaxed text-slate-700">
+                      A 6-digit confirmation code has been dispatched to <strong className="text-slate-900">{email}</strong>.
+                      Please open your official CUNY email (Outlook) and enter the 6 digits below.
+                    </p>
+                    <div className="text-[10px] text-slate-500 font-medium pt-0.5">
+                      💡 Don't see it? Check your Outlook Junk folder or click Resend below.
+                    </div>
+                  </div>
 
                   <form onSubmit={handleVerifyOtp} className="space-y-4">
                     <div>
