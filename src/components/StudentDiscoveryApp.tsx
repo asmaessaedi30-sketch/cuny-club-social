@@ -594,34 +594,25 @@ export function StudentDiscoveryApp({
             </button>
           </nav>
 
-          {/* Right: Search and Institutional Sign-In */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => navigateTo('clubs')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 text-xs font-semibold border border-slate-200/80 transition-colors cursor-pointer"
-            >
-              <Search className="w-3.5 h-3.5 text-slate-500" />
-              <span>Find Clubs</span>
-            </button>
-
-            {/* PWA Install Button */}
+          {/* Right: Search, Institutional Sign-In & Official Socials */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* PWA Install Button (Compact & visible on larger screens) */}
             {!isInstalled && (
               <button
                 type="button"
                 onClick={handleInstallClick}
-                className="hidden md:inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] text-xs font-bold shadow-2xs transition-colors cursor-pointer border border-slate-800"
+                className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] text-xs font-bold shadow-2xs transition-all cursor-pointer border border-slate-800 shrink-0"
                 title="Install Progressive Web App on Phone or Desktop"
                 aria-label="Install App as PWA"
               >
                 <Smartphone className="w-3.5 h-3.5 text-[#C4F500]" />
-                <span className="hidden xs:inline">Install App</span>
+                <span className="hidden 2xl:inline">Install</span>
                 <span className="px-1 py-0.2 rounded text-[9px] font-black uppercase tracking-wider bg-[#C4F500] text-slate-950">PWA</span>
               </button>
             )}
 
             {/* Institutional Access & Role Indicator */}
-            <div className="flex items-center gap-1 sm:gap-1.5 pl-1 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               {!currentUser ? (
                 <div className="flex items-center gap-1 sm:gap-1.5">
                   <button
@@ -632,7 +623,7 @@ export function StudentDiscoveryApp({
                   >
                     <Sparkles className="w-3.5 h-3.5 text-slate-950 shrink-0" />
                     <span className="hidden sm:inline">Enter Demo Preview</span>
-                    <span className="sm:hidden">Demo Preview</span>
+                    <span className="sm:hidden">Demo</span>
                   </button>
 
                   <button
@@ -643,7 +634,7 @@ export function StudentDiscoveryApp({
                   >
                     <Mail className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span className="hidden sm:inline">Sign in with CUNY Email</span>
-                    <span className="sm:hidden">CUNY Email</span>
+                    <span className="sm:hidden">Sign In</span>
                   </button>
                 </div>
               ) : currentUser.roleLayer === 'ADMIN' ? (
@@ -651,7 +642,7 @@ export function StudentDiscoveryApp({
                   <button
                     type="button"
                     onClick={onOpenRoleModal}
-                    className="inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-900 text-xs font-bold shrink-0 cursor-pointer hover:bg-amber-500/25 transition-colors"
+                    className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-900 text-xs font-bold shrink-0 cursor-pointer hover:bg-amber-500/25 transition-colors"
                     title="Click to switch demo role or view RBAC details"
                   >
                     <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
@@ -663,7 +654,7 @@ export function StudentDiscoveryApp({
                   <button
                     type="button"
                     onClick={onOpenAdminPortal}
-                    className="inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition-colors border border-amber-600 cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition-colors border border-amber-600 cursor-pointer shrink-0"
                     title="Enter Dedicated Admin Governance Portal"
                   >
                     <Shield className="w-3.5 h-3.5" />
@@ -674,15 +665,6 @@ export function StudentDiscoveryApp({
                         {pendingRequestsCount}
                       </span>
                     )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={onOpenRoleModal}
-                    className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 hover:text-slate-950 px-2 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
-                    title="Switch demo role"
-                  >
-                    <span>Switch Role</span>
                   </button>
 
                   <button
@@ -704,7 +686,7 @@ export function StudentDiscoveryApp({
                   <button
                     type="button"
                     onClick={onOpenRoleModal}
-                    className="inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-900 text-xs font-bold shrink-0 cursor-pointer hover:bg-amber-500/25 transition-colors"
+                    className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-900 text-xs font-bold shrink-0 cursor-pointer hover:bg-amber-500/25 transition-colors"
                     title="Click to switch demo role or view RBAC details"
                   >
                     <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
@@ -716,7 +698,7 @@ export function StudentDiscoveryApp({
                   <button
                     type="button"
                     onClick={onOpenLeaderPortal || (() => setShowLeaderWorkspace(true))}
-                    className="inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition-colors cursor-pointer shadow-2xs shrink-0"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition-colors cursor-pointer shadow-2xs shrink-0"
                     title={currentUser.roleLayer === 'LEADER' ? 'Open Club Leader Workspace' : 'Open Member Directory'}
                   >
                     <Users className="w-3.5 h-3.5 text-indigo-600" />
@@ -725,15 +707,6 @@ export function StudentDiscoveryApp({
                     {pendingRequestsCount > 0 && (
                       <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
                     )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={onOpenRoleModal}
-                    className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 hover:text-slate-950 px-2 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
-                    title="Switch demo role"
-                  >
-                    <span>Switch Role</span>
                   </button>
 
                   <button
@@ -753,29 +726,29 @@ export function StudentDiscoveryApp({
               )}
             </div>
 
-
-
-            {/* Official Student Networks on Desktop Header */}
-            <div className="hidden lg:flex items-center gap-1.5 pl-2 border-l border-slate-200">
+            {/* Official Student Networks: Always visible on desktop & tablet, neat and prominent */}
+            <div className="flex items-center gap-1.5 pl-2 border-l border-slate-200 shrink-0">
               <a
                 href="https://www.linkedin.com/school/cuny-school-of-professional-studies/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[#0A66C2] hover:bg-[#004182] text-white rounded-lg text-[11px] font-semibold transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[#0A66C2] hover:bg-[#004182] text-white rounded-lg text-[11px] font-semibold transition-all hover:scale-105 shadow-2xs shrink-0"
                 title="CUNY SPS Student LinkedIn"
+                aria-label="CUNY SPS Student LinkedIn"
               >
                 <LinkedInIcon className="w-3.5 h-3.5 fill-white shrink-0" />
-                <span className="truncate">Student LinkedIn</span>
+                <span className="hidden md:inline">Student LinkedIn</span>
               </a>
               <a
                 href="https://www.facebook.com/cunysps/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[#1877F2] hover:bg-[#0d65d9] text-white rounded-lg text-[11px] font-semibold transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[#1877F2] hover:bg-[#0d65d9] text-white rounded-lg text-[11px] font-semibold transition-all hover:scale-105 shadow-2xs shrink-0"
                 title="CUNY SPS Facebook"
+                aria-label="CUNY SPS Facebook"
               >
                 <FacebookIcon className="w-3.5 h-3.5 fill-white shrink-0" />
-                <span className="truncate">SPS Facebook</span>
+                <span className="hidden md:inline">SPS Facebook</span>
               </a>
             </div>
           </div>
