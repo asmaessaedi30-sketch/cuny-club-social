@@ -22,7 +22,6 @@ import {
   requestCunyEmailOtp,
   verifyCunyEmailOtp,
   isValidCunyEmail,
-  SAMPLE_CUNY_EMAILS,
   DEMO_ROLES,
   activateDemoRole,
   SSO_EXPLANATION
@@ -259,38 +258,6 @@ export function CunyEmailOtpModal({
                       <span>{errorMessage}</span>
                     </div>
                   )}
-
-                  {/* Quick-Select Sample CUNY Emails for Testing */}
-                  <div>
-                    <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                      Quick Test Accounts (Click to auto-fill):
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-left">
-                      {SAMPLE_CUNY_EMAILS.map((item) => (
-                        <button
-                          key={item.email}
-                          type="button"
-                          onClick={() => {
-                            setEmail(item.email);
-                            handleRequestOtp(item.email);
-                          }}
-                          className="p-2 rounded-lg border border-slate-200 hover:border-[#004B87] hover:bg-sky-50/60 bg-white transition-all text-left group cursor-pointer shadow-2xs"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-bold text-slate-900 group-hover:text-[#004B87] truncate">
-                              {item.name}
-                            </span>
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-100 text-slate-700">
-                              {item.badge}
-                            </span>
-                          </div>
-                          <div className="text-[10px] text-slate-500 truncate mt-0.5">
-                            {item.email}
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
 
                   <button
                     type="button"

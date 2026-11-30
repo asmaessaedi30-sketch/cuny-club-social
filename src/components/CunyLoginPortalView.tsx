@@ -24,8 +24,7 @@ import {
   DEMO_ROLES,
   requestCunyEmailOtp,
   verifyCunyEmailOtp,
-  isValidCunyEmail,
-  SAMPLE_CUNY_EMAILS
+  isValidCunyEmail
 } from '../lib/cunyAuth';
 
 interface CunyLoginPortalViewProps {
@@ -184,29 +183,6 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel, initialEmail = '
                   <span>{otpError}</span>
                 </div>
               )}
-
-              {/* Sample test accounts */}
-              <div className="pt-1">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                  Sample CUNY Accounts (Click to test):
-                </span>
-                <div className="grid grid-cols-2 gap-1.5 text-xs">
-                  {SAMPLE_CUNY_EMAILS.map((item) => (
-                    <button
-                      key={item.email}
-                      type="button"
-                      onClick={() => {
-                        setEmail(item.email);
-                        handleSendCode(item.email);
-                      }}
-                      className="p-1.5 rounded-md bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 hover:border-blue-400 text-left transition-colors cursor-pointer"
-                    >
-                      <div className="text-[11px] font-bold text-white truncate">{item.name}</div>
-                      <div className="text-[9px] text-amber-300 truncate">{item.badge}</div>
-                    </button>
-                  ))}
-                </div>
-              </div>
             </div>
           ) : (
             <div className="space-y-2.5">

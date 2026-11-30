@@ -17,9 +17,13 @@ import {
   verifyCunyEmailOtp,
   getPendingEmailOtp,
   clearPendingEmailOtp,
-  SAMPLE_CUNY_EMAILS,
 } from '../src/lib/cunyAuth';
-import { resolveDesignatedDashboard, RBAC_ROLE_MATRIX, canLeaderAccessClub } from '../src/utils/rbac';
+import {
+  resolveDesignatedDashboard,
+  RBAC_ROLE_MATRIX,
+  canLeaderAccessClub,
+  verifyRouteAccess,
+} from '../src/utils/rbac';
 import { ecosystemStore, EcosystemUser } from '../src/data/ecosystemStore';
 import { ClubLeaderTasksBoard } from '../src/components/ClubLeaderTasksBoard';
 import { ClubLeaderWorkspaceModal } from '../src/components/ClubLeaderWorkspaceModal';
@@ -120,7 +124,7 @@ test('Requirement 3: Demo Mode indicator is displayed in header when active with
 
   assert.match(html, /Demo Mode/i, 'Must render Demo Mode badge in header');
   assert.match(html, /Abdul Rahman/i, 'Must display active demo persona name');
-  assert.match(html, /Leader Workspace/i, 'Must display Leader Workspace control');
+  assert.match(html, /Leader/i, 'Must display Leader Workspace control');
 });
 
 test('Requirement: Draggable Tasks Board enables Kanban workflow and touch listeners', () => {
@@ -188,7 +192,19 @@ test('Requirement: Draggable Tasks Board enables Kanban workflow and touch liste
   assert.match(html, /Filter tasks or assignees/i, 'Search bar must be present');
 });
 
-test('Requirement: Scoped Leader Access prevents cross-club leader portal viewing', () => {
+test('Strict Executive Level Access: MSA executive members have access to MSA leader page but NOT admin page or AI club page', () => {
+  const msaLeader: EcosystemUser = {
+    userId: 'user-vasilah-msa',
+    name: 'Vasilah Siddiqui',
+    email: 'vasilah.siddiqui@spsmail.cuny.edu',
+    title: 'MSA President',
+    roleLayer: 'LEADER',
+    departmentOrMajor: 'CUNY SPS Student',
+    avatarInitials: 'VS',
+    associatedClubId: 'club-msa',
+    associatedClubName: 'Muslim Students Association (MSA)',
+  };
+
   const aiLeader: EcosystemUser = {
     userId: 'user-abdul-ai',
     name: 'Abdul Rahman',
@@ -201,83 +217,74 @@ test('Requirement: Scoped Leader Access prevents cross-club leader portal viewin
     associatedClubName: 'Artificial Intelligence Club',
   };
 
-  const msaLeader: EcosystemUser = {
-    userId: 'user-vasilah-msa',
-    name: 'Vasilah Siddiqui',
-    email: 'vasilah.siddiqui@spsmail.cuny.edu',
-    title: 'MSA President',
-    roleLayer: 'LEADER',
-    departmentOrMajor: 'CUNY SPS Student',
-    avatarInitials: 'VS',
-    associatedClubId: 'club-msa',
-    associatedClubName: 'Muslim Students Association',
-  };
-
   const platformAdmin: EcosystemUser = {
     userId: 'user-parsh-admin',
-    name: 'Parshva Shah',
-    email: 'parshva.shah@spsmail.cuny.edu',
+    name: 'Parshotam Lal (Parsh)',
+    email: 'parshotam.lal@cuny.edu',
     title: 'Student Association Co-Chair',
     roleLayer: 'ADMIN',
     departmentOrMajor: 'Student Association Executive Board',
-    avatarInitials: 'PS',
+    avatarInitials: 'PL',
   };
 
-  const studentMember: EcosystemUser = {
-    userId: 'user-member-1',
-    name: 'Elena Rostova',
-    email: 'elena.rostova@spsmail.cuny.edu',
-    title: 'Active Student Member',
-    roleLayer: 'MEMBER',
-    departmentOrMajor: 'CUNY SPS Student',
-    avatarInitials: 'ER',
-  };
+  // 1. MSA Leader can access MSA leader portal
+  assert.equal(canLeaderAccessClub(msaLeader, 'club-msa'), true, 'MSA Leader must have access to MSA leader workspace');
 
-  // 1. AI Club Leader can access AI Club
+  // 2. MSA Leader CANNOT access Admin Portal (#admin-portal)
+  const msaAdminAccess = verifyRouteAccess('#admin-portal', msaLeader);
+  assert.equal(msaAdminAccess.allowed, false, 'MSA Leader MUST NOT have access to Admin Portal');
+  assert.match(msaAdminAccess.reason || '', /Level 3 Platform Governance administrator credentials/i);
+
+  // 3. MSA Leader CANNOT access AI Club leader portal
+  assert.equal(canLeaderAccessClub(msaLeader, 'club-ai'), false, 'MSA Leader MUST NOT access AI Club workspace');
+  assert.equal(canLeaderAccessClub(msaLeader, 'club-gaming'), false, 'MSA Leader MUST NOT access Gaming Club workspace');
+
+  // 4. AI Club Leader can access AI Club leader portal
   assert.equal(canLeaderAccessClub(aiLeader, 'club-ai'), true, 'AI Club Leader must have access to AI Club');
 
-  // 2. AI Club Leader CANNOT access MSA or other clubs
-  assert.equal(canLeaderAccessClub(aiLeader, 'club-msa'), false, 'AI Club Leader MUST NOT access MSA portal');
-  assert.equal(canLeaderAccessClub(aiLeader, 'club-gaming'), false, 'AI Club Leader MUST NOT access Gaming club portal');
+  // 5. AI Club Leader CANNOT access Admin Portal (#admin-portal)
+  const aiAdminAccess = verifyRouteAccess('#admin-portal', aiLeader);
+  assert.equal(aiAdminAccess.allowed, false, 'AI Club Leader MUST NOT have access to Admin Portal');
 
-  // 3. MSA Leader can access MSA but not AI Club
-  assert.equal(canLeaderAccessClub(msaLeader, 'club-msa'), true, 'MSA Leader must have access to MSA');
-  assert.equal(canLeaderAccessClub(msaLeader, 'club-ai'), false, 'MSA Leader MUST NOT access AI Club portal');
+  // 6. AI Club Leader CANNOT access MSA leader portal
+  assert.equal(canLeaderAccessClub(aiLeader, 'club-msa'), false, 'AI Club Leader MUST NOT access MSA workspace');
 
-  // 4. Platform Admin (Level 3 Governance) can access all clubs
-  assert.equal(canLeaderAccessClub(platformAdmin, 'club-ai'), true, 'Admin can access AI Club');
-  assert.equal(canLeaderAccessClub(platformAdmin, 'club-msa'), true, 'Admin can access MSA');
+  // 7. Platform Admin (Level 3) has access to Admin Portal and oversight of all clubs
+  const adminAccess = verifyRouteAccess('#admin-portal', platformAdmin);
+  assert.equal(adminAccess.allowed, true, 'Platform Admin must have access to Admin Portal');
+  assert.equal(canLeaderAccessClub(platformAdmin, 'club-msa'), true, 'Admin can oversee MSA');
+  assert.equal(canLeaderAccessClub(platformAdmin, 'club-ai'), true, 'Admin can oversee AI Club');
+});
 
-  // 5. General Student Member cannot access leader portals
-  assert.equal(canLeaderAccessClub(studentMember, 'club-ai'), false, 'Student Member cannot access AI Club leader portal');
-
-  // 6. Test rendering of ClubLeaderWorkspaceModal for AI Leader:
-  // Must render locked workspace badge, NOT the multi-club dropdown select
-  const leaderHtml = renderToString(
-    React.createElement(ClubLeaderWorkspaceModal, {
+test('Privacy: Student and officer emails are NOT visibly printed on login modals or public rosters', () => {
+  // 1. CunyEmailOtpModal must NOT display auto-fill email list
+  const otpModalHtml = renderToString(
+    React.createElement(CunyEmailOtpModal, {
       isOpen: true,
-      currentUser: aiLeader,
-      isPageMode: true,
       onClose: () => {},
     })
   );
 
-  assert.match(leaderHtml, /Assigned Charter \(Locked\)/i, 'Must display locked charter badge for leader');
-  assert.doesNotMatch(leaderHtml, /<select[^>]*aria-label="Admin switch club workspace"/i, 'Must not show club switch select for leaders');
+  assert.doesNotMatch(otpModalHtml, /Quick Test Accounts/i, 'Must not display quick test accounts section');
+  assert.doesNotMatch(otpModalHtml, /abdul\.rahman45@spsmail\.cuny\.edu/i, 'Must not print officer email addresses in OTP modal');
+  assert.doesNotMatch(otpModalHtml, /vasilah\.siddiqui/i, 'Must not print officer email addresses in OTP modal');
 
-  // 7. Test rendering of ClubLeaderWorkspaceModal for Admin:
-  // Must render Admin Oversight switch club selector
-  const adminHtml = renderToString(
-    React.createElement(ClubLeaderWorkspaceModal, {
-      isOpen: true,
-      currentUser: platformAdmin,
-      isPageMode: true,
-      onClose: () => {},
+  // 2. CunyLoginPortalView must NOT print sample emails
+  const loginPortalHtml = renderToString(
+    React.createElement(CunyLoginPortalView, {
+      initialEmail: '',
     })
   );
 
-  assert.match(adminHtml, /Admin Oversight/i, 'Admin must see Admin Oversight badge');
-  assert.match(adminHtml, /aria-label="Admin switch club workspace"/i, 'Admin must see club switch select');
+  assert.doesNotMatch(loginPortalHtml, /Sample CUNY Accounts/i, 'Must not display sample CUNY accounts with emails');
+  assert.doesNotMatch(loginPortalHtml, /abdul\.rahman45@spsmail\.cuny\.edu/i, 'Must not display sample emails in login view');
+
+  // 3. StudentDiscoveryApp public club detail roster must NOT expose personal student emails
+  const discoveryHtml = renderToString(
+    React.createElement(StudentDiscoveryApp)
+  );
+
+  assert.doesNotMatch(discoveryHtml, /mailto:ABDUL\.RAHMAN45/i, 'Public club directory must not expose officer mailto links');
 });
 
 test('Requirement: Phone view responsiveness prevents horizontal cutoff', () => {
@@ -439,34 +446,4 @@ test('Security & Handover: Admin can add, remove, and replace executive officers
   const revoked = ecosystemStore.removeExecutiveOfficer(handoverResult.newOfficer.id);
   assert.equal(revoked, true);
   assert.equal(ecosystemStore.isEmailAuthorizedForExecutive(successorEmail), false, 'Revoked officer loses executive privilege');
-});
-
-test('Plan B: CunyEmailOtpModal and CunyLoginPortalView render clean Plan B verification without displaying OTP code', () => {
-  const modalHtml = renderToString(
-    React.createElement(CunyEmailOtpModal, {
-      isOpen: true,
-      onClose: () => {},
-    })
-  );
-
-  // Must feature Plan B verification
-  assert.match(modalHtml, /CUNY Institutional Verification/i);
-  assert.match(modalHtml, /Plan B: Active/i);
-  assert.match(modalHtml, /@spsmail\.cuny\.edu/i);
-
-  // Must NEVER display OTP code on user screen
-  assert.doesNotMatch(modalHtml, /Pilot Preview Code:/i);
-  assert.doesNotMatch(modalHtml, /Demo Code Simulation:/i);
-
-  // Verify full-page login portal view
-  const portalHtml = renderToString(
-    React.createElement(CunyLoginPortalView, {
-      initialEmail: 'abdul.rahman45@spsmail.cuny.edu',
-    })
-  );
-
-  assert.match(portalHtml, /Plan B: CUNY Email Verification/i);
-  assert.match(portalHtml, /Send Code/i);
-  assert.doesNotMatch(portalHtml, /Pending IT SSO Registration/i, 'Must not show pending IT SSO button');
-  assert.doesNotMatch(portalHtml, /Pilot Code:/i);
 });

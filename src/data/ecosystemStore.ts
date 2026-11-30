@@ -557,6 +557,7 @@ const INITIAL_CLUB_TASKS: ClubLeaderTask[] = [
 export function findPersonasByEmail(email: string): EcosystemUser[] {
   if (!email) return [];
   const normalized = email.trim().toLowerCase();
+  const stripDigits = (s: string) => s.replace(/\d+$/, '');
 
   // 1. Live dynamic executive officers in ecosystemStore
   try {
@@ -565,7 +566,10 @@ export function findPersonasByEmail(email: string): EcosystemUser[] {
       const oEmail = o.email.trim().toLowerCase();
       if (oEmail === normalized) return true;
       if (normalized.includes('@') && oEmail.includes('@')) {
-        return normalized.split('@')[0] === oEmail.split('@')[0];
+        const normUser = normalized.split('@')[0];
+        const oUser = oEmail.split('@')[0];
+        if (normUser === oUser) return true;
+        return stripDigits(normUser) === stripDigits(oUser);
       }
       return false;
     });
@@ -865,12 +869,16 @@ class EcosystemStore {
   public isEmailAuthorizedForExecutive(email: string): boolean {
     if (!email) return false;
     const normalized = email.trim().toLowerCase();
+    const stripDigits = (s: string) => s.replace(/\d+$/, '');
     const active = this.getActiveExecutiveOfficers();
     return active.some((o) => {
       const oEmail = o.email.trim().toLowerCase();
       if (oEmail === normalized) return true;
       if (normalized.includes('@') && oEmail.includes('@')) {
-        return normalized.split('@')[0] === oEmail.split('@')[0];
+        const normUser = normalized.split('@')[0];
+        const oUser = oEmail.split('@')[0];
+        if (normUser === oUser) return true;
+        return stripDigits(normUser) === stripDigits(oUser);
       }
       return false;
     });

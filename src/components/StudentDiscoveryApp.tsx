@@ -1934,13 +1934,10 @@ export function StudentDiscoveryApp({
                               ) : null}
                             </div>
                             <div className="text-[11px] text-indigo-600 font-medium">{member.role}</div>
-                            <a
-                              href={`mailto:${member.email}`}
-                              className="text-[11px] text-slate-500 hover:text-indigo-600 hover:underline flex items-center gap-1 mt-0.5"
-                            >
-                              <Mail className="w-3 h-3 text-slate-400" />
-                              <span>{member.email}</span>
-                            </a>
+                            <div className="text-[10px] text-emerald-700 font-semibold flex items-center gap-1 mt-0.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                              <span>Verified CUNY Member</span>
+                            </div>
                           </div>
                         </div>
                       </div>
