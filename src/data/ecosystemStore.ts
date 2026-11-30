@@ -246,18 +246,6 @@ export const INITIAL_EXECUTIVE_OFFICERS: ExecutiveOfficerRecord[] = [
     addedAt: '2026-09-01T00:00:00.000Z',
   },
   {
-    id: 'exec-admin-asma',
-    name: 'Asma Essaedi',
-    email: 'asma.essaedi89@login.cuny.edu',
-    roleLayer: 'ADMIN',
-    title: 'Platform Governance Admin / MSA Lead',
-    departmentOrMajor: 'CUNY SPS Student',
-    associatedClubId: 'club-msa',
-    associatedClubName: 'Muslim Students Association (MSA)',
-    status: 'Active',
-    addedAt: '2026-09-01T00:00:00.000Z',
-  },
-  {
     id: 'exec-msa-asma',
     name: 'Asma Essaedi',
     email: 'asma.essaedi89@login.cuny.edu',
@@ -292,19 +280,6 @@ export const DEFAULT_PERSONAS: EcosystemUser[] = [
     departmentOrMajor: 'Office of Student Life',
     isPlatformAdmin: true,
     avatarInitials: 'AS',
-  },
-  {
-    userId: 'admin-asma',
-    name: 'Asma Essaedi',
-    email: 'asma.essaedi89@login.cuny.edu',
-    roleLayer: 'ADMIN',
-    title: 'Platform Governance Admin / MSA Lead',
-    departmentOrMajor: 'Student Life Technology & Governance',
-    isPlatformAdmin: true,
-    associatedClubId: 'club-msa',
-    associatedClubIds: ['club-msa'],
-    associatedClubName: 'Muslim Students Association (MSA)',
-    avatarInitials: 'AE',
   },
 
   // Layer 2: Club Leaders / Executives - AI Club
@@ -703,13 +678,13 @@ export function isCunyEmailAddress(email: string): boolean {
 }
 
 const STORAGE_KEYS = {
-  CURRENT_USER: 'cuny_hub_current_user_v14',
+  CURRENT_USER: 'cuny_hub_current_user_v15',
   MEMBERS: 'cuny_hub_members_v12',
   JOIN_REQUESTS: 'cuny_hub_join_requests_v9',
   BUDGET_REQUESTS: 'cuny_hub_budget_requests_v9',
   COLLAB_REQUESTS: 'cuny_hub_collab_requests_v9',
   TASKS: 'cuny_hub_tasks_v1',
-  EXECUTIVE_OFFICERS: 'cuny_hub_executive_officers_v4',
+  EXECUTIVE_OFFICERS: 'cuny_hub_executive_officers_v5',
 };
 
 class EcosystemStore {

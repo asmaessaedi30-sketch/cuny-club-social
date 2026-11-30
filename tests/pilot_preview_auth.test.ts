@@ -524,22 +524,21 @@ test('Security & Handover: Admin can add, remove, and replace executive officers
   assert.equal(ecosystemStore.isEmailAuthorizedForExecutive(successorEmail), false, 'Revoked officer loses executive privilege');
 });
 
-test('RBAC Isolation & Dual Role Testing: Asma Essaedi has configured Leader and Admin access', () => {
+test('RBAC Isolation & Level 2 Access: Asma Essaedi is strictly Level 2 MSA Marketing Lead & Social Media Coordinator', () => {
   const asmaPersonas = ecosystemStore.findPersonasByEmail('asma.essaedi89@login.cuny.edu');
-  assert.ok(asmaPersonas.length >= 2, 'Asma Essaedi must have records for both Leader and Admin');
+  assert.ok(asmaPersonas.length >= 1, 'Asma Essaedi must have records for Leader');
   const roles = asmaPersonas.map((p) => p.roleLayer);
-  assert.ok(roles.includes('ADMIN'), 'Must include Level 3 Admin');
-  assert.ok(roles.includes('LEADER'), 'Must include Level 2 Leader');
+  assert.equal(roles.includes('ADMIN'), false, 'Must NOT be in Reviewer/Admin Level 3');
+  assert.ok(roles.includes('LEADER'), 'Must be in Level 2 Leader');
 
-  const adminPersona = asmaPersonas.find((p) => p.roleLayer === 'ADMIN')!;
   const leaderPersona = asmaPersonas.find((p) => p.roleLayer === 'LEADER')!;
+  assert.equal(leaderPersona.title, 'MSA Marketing Lead & Social Media Coordinator');
+  assert.equal(leaderPersona.associatedClubId, 'club-msa');
 
-  // Admin access validation
-  assert.equal(verifyRouteAccess('#admin-portal', adminPersona).allowed, true, 'Admin access allowed for admin persona');
   // Leader access validation
   assert.equal(canLeaderAccessClub(leaderPersona, 'club-msa'), true, 'Leader access allowed for MSA');
   assert.equal(canLeaderAccessClub(leaderPersona, 'club-ai'), false, 'Leader access isolated from unassigned clubs (AI Club)');
-  assert.equal(verifyRouteAccess('#admin-portal', leaderPersona).allowed, false, 'Leader-only persona cannot enter Admin Portal');
+  assert.equal(verifyRouteAccess('#admin-portal', leaderPersona).allowed, false, 'Leader persona cannot enter Admin Portal');
 });
 
 test('Dynamic Officer Access: Emails added by admins receive leader page access restricted to their club', () => {
