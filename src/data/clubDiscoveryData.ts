@@ -1,6 +1,6 @@
 /**
  * CUNY SPS Club Social Hub - Student Discovery Dataset
- * Preloaded catalog of all 34 recognized student clubs, verified & demo channels, and events.
+ * Preloaded catalog of recognized student clubs, verified & demo channels, and events.
  */
 
 export interface ClubChannel {
@@ -182,20 +182,6 @@ export const CLUBS_DATA: ClubDiscoveryItem[] = [
     "whoItWelcomes": "Welcomes all CUNY SPS undergraduate and graduate students, alumni, and community members interested in Christian Fellowship Club activities and professional community.",
     "accentColor": "#2563EB",
     "joinUrl": "https://forms.office.com/r/yxcsdVYFcM",
-    "isFeatured": false,
-    "channels": [],
-    "logoSource": "Initials fallback displayed; awaiting official club logo submission"
-  },
-  {
-    "clubId": "club-cosplay",
-    "name": "Cosplay Club",
-    "shortCode": "COSPLAY",
-    "description": "Design, prop fabrication, character costume craftsmanship, and convention community meetups for CUNY SPS creators.",
-    "category": "Arts, Media & Creative",
-    "contactEmail": "cosplay@spsmail.cuny.edu",
-    "whoItWelcomes": "Welcomes all CUNY SPS undergraduate and graduate students, alumni, and community members interested in Cosplay Club activities and professional community.",
-    "accentColor": "#8B5CF6",
-    "joinUrl": "https://forms.office.com/r/PqEMUTSpbA",
     "isFeatured": false,
     "channels": [],
     "logoSource": "Initials fallback displayed; awaiting official club logo submission"
@@ -523,36 +509,6 @@ export const CLUBS_DATA: ClubDiscoveryItem[] = [
     ],
     "logoUrl": "./club-logos/photography-club.jpg",
     "logoSource": "Official CUNY SPS OpenLab Photography Club group avatar"
-  },
-  {
-    "clubId": "club-pride",
-    "name": "Pride Club",
-    "shortCode": "PRIDE",
-    "description": "LGBTQIA+ student community promoting belonging, campus education, intersectional solidarity, and celebratory pride programming.",
-    "category": "Identity, Faith & Cultural",
-    "contactEmail": "pride@spsmail.cuny.edu",
-    "whoItWelcomes": "Welcomes all CUNY SPS undergraduate and graduate students, alumni, and community members interested in Pride Club activities and professional community.",
-    "accentColor": "#A855F7",
-    "joinUrl": "https://forms.office.com/r/NbbPW6jLWQ",
-    "isFeatured": false,
-    "channels": [
-      {
-        "platform": "instagram",
-        "actionLabel": "Follow on Instagram",
-        "url": "https://www.instagram.com/sps_prideclub/",
-        "badge": "Verified Official Link",
-        "description": "Official CUNY SPS Pride Club Instagram for community events, discussions, and LGBTQIA+ advocacy."
-      },
-      {
-        "platform": "website",
-        "actionLabel": "Visit OpenLab Hub",
-        "url": "https://openlab.sps.cuny.edu/pride-club/",
-        "badge": "Verified Official Link",
-        "description": "Pride Club community space for events and LGBTQIA+ advocacy."
-      }
-    ],
-    "logoUrl": "./club-logos/pride-club.jpg",
-    "logoSource": "Official CUNY SPS OpenLab Pride Club group avatar"
   },
   {
     "clubId": "club-psychology",
@@ -976,18 +932,6 @@ export const EVENTS_DATA: DiscoveryEvent[] = [
     "eventId": "evt-hian-20261215-21"
   },
   {
-    "clubId": "club-pride",
-    "clubName": "Pride Club",
-    "title": "Pride Club Meeting",
-    "description": "Upcoming event hosted by Pride Club on CUNY SPS OpenLab. Join online or check the event link for full agenda and meeting details.",
-    "date": "2026-12-15",
-    "time": "7:00 PM",
-    "format": "Virtual",
-    "location": "Zoom (Virtual)",
-    "url": "https://openlab.sps.cuny.edu/events/event/pride-club-meeting-14/",
-    "eventId": "evt-pride-20261215-22"
-  },
-  {
     "clubId": "club-sasu",
     "clubName": "South Asian Student Union",
     "title": "South Asian Student Union",
@@ -1084,18 +1028,6 @@ export const EVENTS_DATA: DiscoveryEvent[] = [
     "eventId": "evt-ai-20270302-spring"
   },
   {
-    "clubId": "club-pride",
-    "clubName": "Pride Club",
-    "title": "LGBTQ Conference",
-    "description": "Upcoming event hosted by Pride Club on CUNY SPS OpenLab. Join online or check the event link for full agenda and meeting details.",
-    "date": "2027-04-02",
-    "time": "9:00 AM",
-    "format": "Virtual",
-    "location": "Zoom (Virtual)",
-    "url": "https://openlab.sps.cuny.edu/events/event/lgbtq-conference/",
-    "eventId": "evt-pride-20270402-29"
-  },
-  {
     "clubId": "club-ai",
     "clubName": "Artificial Intelligence Club",
     "title": "AI Club Meeting",
@@ -1130,18 +1062,6 @@ export const EVENTS_DATA: DiscoveryEvent[] = [
     "location": "Zoom (Virtual)",
     "url": "https://openlab.sps.cuny.edu/events/event/student-leadership-conference-4/",
     "eventId": "evt-melo-20270412-31"
-  },
-  {
-    "clubId": "club-pride",
-    "clubName": "Pride Club",
-    "title": "Lavender Graduation Ceremony",
-    "description": "Upcoming event hosted by Pride Club on CUNY SPS OpenLab. Join online or check the event link for full agenda and meeting details.",
-    "date": "2027-05-06",
-    "time": "6:00 PM",
-    "format": "Virtual",
-    "location": "Zoom (Virtual)",
-    "url": "https://openlab.sps.cuny.edu/events/event/lavender-graduation-ceremony-2/",
-    "eventId": "evt-pride-20270506-32"
   },
   {
     "clubId": "club-bsu",

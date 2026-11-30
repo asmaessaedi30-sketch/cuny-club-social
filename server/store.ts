@@ -977,18 +977,6 @@ function createCatalogClubs(): Club[] {
       semesterBudgetAllocatedUsd: 500,
     },
     {
-      clubId: 'club-cosplay',
-      name: 'Cosplay Club',
-      shortCode: 'COSPLAY',
-      description:
-        'Design, prop fabrication, character costume craftsmanship, and convention community meetups for CUNY SPS creators.',
-      category: 'Arts, Media & Creative',
-      status: 'Active',
-      facultyAdvisor: 'Prof. Kenji Takahashi',
-      onboardedAt: '2026-11-01T12:25:00.000Z',
-      semesterBudgetAllocatedUsd: 500,
-    },
-    {
       clubId: 'club-creative-writing',
       name: 'Creative Writing Club',
       shortCode: 'CWC',
@@ -1178,18 +1166,6 @@ function createCatalogClubs(): Club[] {
       status: 'Active',
       facultyAdvisor: 'Prof. Marcus Vance',
       onboardedAt: '2026-11-01T13:40:00.000Z',
-      semesterBudgetAllocatedUsd: 500,
-    },
-    {
-      clubId: 'club-pride',
-      name: 'Pride Club',
-      shortCode: 'PRIDE',
-      description:
-        'LGBTQIA+ student community promoting belonging, campus education, intersectional solidarity, and celebratory pride programming.',
-      category: 'Identity, Faith & Cultural',
-      status: 'Active',
-      facultyAdvisor: 'Prof. Jordan Reyes',
-      onboardedAt: '2026-11-01T13:45:00.000Z',
       semesterBudgetAllocatedUsd: 500,
     },
     {

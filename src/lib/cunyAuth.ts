@@ -152,7 +152,7 @@ export const DEMO_ROLES: DemoRoleOption[] = [
       avatarInitials: 'TJ',
     },
     clearanceLevel: 1,
-    description: 'Explore the 34 student clubs, RSVP to campus events, submit join requests, and view member directory.',
+    description: 'Explore recognized student clubs, RSVP to campus events, submit join requests, and view member directory.',
     featuresUnlocked: [
       'Campus Club Directory & Channels',
       'One-Click Calendar Event RSVP & .ics',
@@ -198,7 +198,7 @@ export const DEMO_ROLES: DemoRoleOption[] = [
       avatarInitials: 'PL',
     },
     clearanceLevel: 3,
-    description: 'Institutional administration: review club funding requests, audit membership rosters, and manage student governance across all 34 clubs.',
+    description: 'Institutional administration: review club funding requests, audit membership rosters, and manage student governance across recognized student clubs.',
     featuresUnlocked: [
       'Dedicated Admin Governance Portal',
       'Approve / Reject Club Budget Requests',

@@ -243,7 +243,6 @@ VALUES
     ('club-ai', 'AI Club', 'AIC', 'Academic & Professional', 'CUNY SPS Artificial Intelligence Club focusing on machine learning, generative AI, student hackathons, and industry mentorship.', 'Prof. Jordan Reyes'),
     ('club-msa', 'Muslim Students Association (MSA)', 'MSA', 'Identity, Faith & Cultural', 'CUNY SPS Muslim Students Association fostering spiritual fellowship, interfaith dialogue, community service, and cultural enrichment.', 'Prof. Tariq Siddiqui'),
     ('club-book', 'Book Club', 'BOOK', 'Arts, Media & Creative', 'Literary dialogue, diverse contemporary fiction, author reading circles, and peer discussions.', 'Prof. Julian Brooks'),
-    ('club-pride', 'Pride Club', 'PRIDE', 'Identity, Faith & Cultural', 'LGBTQIA+ student coalition promoting belonging, campus advocacy, and community support.', 'Prof. Jordan Reyes'),
     ('club-bsu', 'Black Student Union (BSU)', 'BSU', 'Identity, Faith & Cultural', 'Fostering academic excellence, leadership development, cultural awareness, and solidarity.', 'Dr. Angela Davis')
 ON CONFLICT (id) DO UPDATE SET
     name = EXCLUDED.name,

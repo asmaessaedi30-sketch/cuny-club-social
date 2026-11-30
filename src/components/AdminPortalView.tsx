@@ -366,7 +366,7 @@ export function AdminPortalView({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Recognized Clubs</span>
-            <div className="text-2xl font-black text-slate-900 mt-1">34</div>
+            <div className="text-2xl font-black text-slate-900 mt-1">{CLUBS_DATA.length}</div>
             <span className="text-[11px] text-emerald-600 font-semibold">100% active standing</span>
           </div>
 
@@ -818,7 +818,7 @@ export function AdminPortalView({
                   onChange={(e) => setSelectedClubRoster(e.target.value)}
                   className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 >
-                  <option value="all">All 34 Clubs ({allMembers.length} Members Total)</option>
+                  <option value="all">All {CLUBS_DATA.length} Clubs ({allMembers.length} Members Total)</option>
                   {CLUBS_DATA.map((c) => (
                     <option key={c.clubId} value={c.clubId}>
                       {c.name}
@@ -920,9 +920,9 @@ export function AdminPortalView({
                 <span className="text-xs font-bold text-slate-900 uppercase tracking-wider block">
                   Club Governance Quota
                 </span>
-                <div className="text-2xl font-black text-slate-900">34 / 34</div>
+                <div className="text-2xl font-black text-slate-900">{CLUBS_DATA.length} / {CLUBS_DATA.length}</div>
                 <p className="text-[11px] text-slate-600">
-                  All 34 student organizations maintain verified officer contacts and active advisor charters.
+                  All {CLUBS_DATA.length} student organizations maintain verified officer contacts and active advisor charters.
                 </p>
               </div>
 

@@ -563,7 +563,7 @@ export function StudentDiscoveryApp({
                 currentTab === 'clubs' || currentTab === 'club-profile'
                   ? 'bg-[#C4F500]/20 text-[#C4F500]'
                   : 'bg-slate-200 text-slate-700'
-              }`}>34</span>
+              }`}>{CLUBS_DATA.length}</span>
             </button>
             <button
               type="button"
@@ -848,7 +848,7 @@ export function StudentDiscoveryApp({
                     </p>
 
                     <p className="text-sm sm:text-base text-slate-200 max-w-2xl mx-auto leading-relaxed font-normal drop-shadow-sm">
-                      Connect with fellow online and hybrid students, join active WhatsApp groups, participate in civic tech builds, and find your community across 34 recognized organizations.
+                      Connect with fellow online and hybrid students, join active WhatsApp groups, participate in civic tech builds, and find your community across {CLUBS_DATA.length} recognized organizations.
                     </p>
 
                     {/* Primary Action Buttons */}
@@ -874,7 +874,7 @@ export function StudentDiscoveryApp({
                     {/* Trust & Engagement Stats */}
                     <div className="pt-8 grid grid-cols-3 gap-2 border-t border-white/15 max-w-lg mx-auto text-center">
                       <div>
-                        <div className="text-2xl sm:text-3xl font-extrabold text-white">34</div>
+                        <div className="text-2xl sm:text-3xl font-extrabold text-white">{CLUBS_DATA.length}</div>
                         <div className="text-[11px] sm:text-xs text-slate-300 font-medium">Active Clubs</div>
                       </div>
                       <div>
@@ -1363,7 +1363,7 @@ export function StudentDiscoveryApp({
                     CUNY SPS Student Organizations
                   </h1>
                   <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
-                    Browse all 34 recognized student clubs. Search by name, category, or interests to find your community and join their official communication channels.
+                    Browse all {CLUBS_DATA.length} recognized student clubs. Search by name, category, or interests to find your community and join their official communication channels.
                   </p>
                 </div>
 
@@ -2121,7 +2121,7 @@ export function StudentDiscoveryApp({
                   <div>
                     <h3 className="text-sm font-bold text-slate-900">Events Display Format</h3>
                     <p className="text-xs text-slate-500">
-                      Explore events across all 34 clubs via the unified card catalog or the interactive calendar grid.
+                      Explore events across all {CLUBS_DATA.length} clubs via the unified card catalog or the interactive calendar grid.
                     </p>
                   </div>
 
@@ -2879,10 +2879,10 @@ export function StudentDiscoveryApp({
                     <Users className="w-4 h-4 text-indigo-600" />
                     <div className="text-left">
                       <div>Explore Clubs</div>
-                      <div className="text-[10px] text-slate-500 font-normal">All 34 Recognized Organizations</div>
+                      <div className="text-[10px] text-slate-500 font-normal">All {CLUBS_DATA.length} Recognized Organizations</div>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 text-[10px] font-extrabold bg-indigo-100 text-indigo-800 rounded-full">34</span>
+                  <span className="px-2 py-0.5 text-[10px] font-extrabold bg-indigo-100 text-indigo-800 rounded-full">{CLUBS_DATA.length}</span>
                 </button>
 
                 <button
@@ -3062,7 +3062,7 @@ export function StudentDiscoveryApp({
           <Users className={`w-5 h-5 ${currentTab === 'clubs' ? 'text-slate-950' : 'text-slate-400'}`} />
           <span className="text-[10px] leading-tight">Clubs</span>
           <span className="absolute -top-1 -right-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-[#0B0B0F] text-[#C4F500] border border-black">
-            34
+            {CLUBS_DATA.length}
           </span>
         </button>
 

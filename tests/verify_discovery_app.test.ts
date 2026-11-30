@@ -37,8 +37,8 @@ test('Screen 1 (Home) renders required hero, CTA, featured clubs, and events', (
   assert.doesNotMatch(html, /Interactive Mobile Demo/i, 'Interactive mobile demo button must be removed');
 });
 
-test('Screen 2 (Directory Dataset) contains all 34 recognized clubs and metadata', () => {
-  assert.equal(CLUBS_DATA.length, 34, 'Must catalog all 34 recognized CUNY SPS student clubs');
+test('Screen 2 (Directory Dataset) contains all recognized clubs and metadata', () => {
+  assert.equal(CLUBS_DATA.length, 32, 'Must catalog all recognized CUNY SPS student clubs');
   
   const aiClub = CLUBS_DATA.find((c) => c.clubId === 'club-ai');
   assert.ok(aiClub, 'AI Club must exist');
@@ -126,8 +126,8 @@ test('Screen 4 (Events) contains event schedule and club linkage with 12-hour fo
   assert.equal(passedEvent, undefined, 'Passed event from 2026-11-24 must be removed from catalog');
 });
 
-test('Screen 5 (Official School Forms) maps all 34 clubs to official CUNY SPS join forms and directory', () => {
-  assert.equal(CLUBS_DATA.length, 34);
+test('Screen 5 (Official School Forms) maps all clubs to official CUNY SPS join forms and directory', () => {
+  assert.equal(CLUBS_DATA.length, 32);
   for (const club of CLUBS_DATA) {
     assert.ok(club.joinUrl, `Club ${club.name} (${club.clubId}) must have an official joinUrl`);
     assert.match(
