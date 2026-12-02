@@ -1029,7 +1029,13 @@ class EcosystemStore {
       if (savedUser) this.currentUser = JSON.parse(savedUser);
 
       const savedMembers = localStorage.getItem(STORAGE_KEYS.MEMBERS);
-      if (savedMembers) this.members = JSON.parse(savedMembers);
+      if (savedMembers) {
+        const parsedMembers: ClubMemberRecord[] = JSON.parse(savedMembers);
+        // Clean up temporary v35 demo Anime membership seed if present in stale localStorage
+        this.members = Array.isArray(parsedMembers)
+          ? parsedMembers.filter((m) => m.memberId !== 'mem-demo-anime-001')
+          : INITIAL_MEMBERS;
+      }
 
       const savedJoins = localStorage.getItem(STORAGE_KEYS.JOIN_REQUESTS);
       if (savedJoins) this.joinRequests = JSON.parse(savedJoins);
