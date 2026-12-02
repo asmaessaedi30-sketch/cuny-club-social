@@ -1020,4 +1020,25 @@ test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Per
     ),
     true
   );
+
+  // Member Hub Club Home & Events overview renders newly created Club Forum threads
+  ecosystemStore.createForumThread({
+    clubId: 'club-anime',
+    title: 'Anime Ideas',
+    topic: 'Discussion',
+    message: 'Do you have any ideas for the upcoming event?',
+    authorName: 'CUNY Student Member',
+    authorEmail: 'student.member@login.cuny.edu',
+  });
+  const overviewHtml = renderToString(
+    React.createElement(MemberDashboardModal, {
+      isOpen: true,
+      onClose: () => {},
+      currentUser: animeMember,
+      isPageMode: true,
+    })
+  );
+  assert.match(overviewHtml, /Recent Club Forum Threads/);
+  assert.match(overviewHtml, /Anime Ideas/);
+  assert.match(overviewHtml, /Do you have any ideas for the upcoming event\?/);
 });

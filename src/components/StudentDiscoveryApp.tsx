@@ -134,6 +134,10 @@ export function StudentDiscoveryApp({
   const [joinTargetClub, setJoinTargetClub] = useState<ClubDiscoveryItem | null>(null);
   const [showLeaderWorkspace, setShowLeaderWorkspace] = useState(false);
   const [showMemberDashboard, setShowMemberDashboard] = useState(false);
+  const [memberDashboardTarget, setMemberDashboardTarget] = useState<{
+    clubId?: string;
+    tab?: 'overview' | 'directory' | 'questions' | 'forums' | 'blog' | 'resources' | 'broadcasts';
+  } | null>(null);
   const [pendingRequestsCount, setPendingRequestsCount] = useState(0);
   const [showEmailOtpModal, setShowEmailOtpModal] = useState(false);
   const [publicBlogCommentDrafts, setPublicBlogCommentDrafts] = useState<Record<string, string>>({});
@@ -2062,20 +2066,32 @@ export function StudentDiscoveryApp({
                             </p>
                           </div>
 
-                          {clubThreads.length > 0 ? (
-                            <div className="space-y-2">
-                              {clubThreads.slice(0, 3).map((th) => (
-                                <div key={th.id} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-                                  <div className="font-bold text-slate-900 line-clamp-1">{th.title}</div>
-                                  <div className="text-[11px] text-slate-500 mt-0.5">
-                                    {th.topic} · {th.replies.length} repl{th.replies.length === 1 ? 'y' : 'ies'}
+                          {currentUser ? (
+                            clubThreads.length > 0 ? (
+                              <div className="space-y-2">
+                                {clubThreads.slice(0, 3).map((th) => (
+                                  <div key={th.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold">
+                                        {th.topic}
+                                      </span>
+                                      <span className="font-bold text-slate-900">{th.title}</span>
+                                    </div>
+                                    <div className="text-[11px] text-slate-500">
+                                      Started by {th.authorName} · {new Date(th.createdAt).toLocaleDateString()} · {th.replies.length} repl{th.replies.length === 1 ? 'y' : 'ies'}
+                                    </div>
+                                    <p className="text-slate-600 line-clamp-2">{th.message}</p>
                                   </div>
-                                </div>
-                              ))}
-                            </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="text-xs text-slate-500">
+                                No discussion threads yet for {selectedClub.name}. Start a conversation inside the Member Hub.
+                              </p>
+                            )
                           ) : (
                             <p className="text-xs text-slate-500">
-                              No discussion threads yet. Club members can start conversations inside the Member Hub.
+                              Member forum threads are private to signed-in CUNY members of {selectedClub.name}.
                             </p>
                           )}
                         </div>
@@ -2087,6 +2103,7 @@ export function StudentDiscoveryApp({
                               if (currentUser.roleLayer === 'LEADER' && onOpenLeaderPortal) {
                                 onOpenLeaderPortal();
                               } else {
+                                setMemberDashboardTarget({ clubId: selectedClub.clubId, tab: 'forums' });
                                 setShowMemberDashboard(true);
                               }
                             } else {
@@ -3649,8 +3666,11 @@ export function StudentDiscoveryApp({
       {currentUser && (
         <MemberDashboardModal
           isOpen={showMemberDashboard}
+          initialClubId={memberDashboardTarget?.clubId}
+          initialTab={memberDashboardTarget?.tab}
           onClose={() => {
             setShowMemberDashboard(false);
+            setMemberDashboardTarget(null);
             if (window.location.hash.toLowerCase() === '#member-hub' || window.location.hash.toLowerCase() === '#member') {
               window.location.hash = '';
             }

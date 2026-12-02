@@ -28,6 +28,8 @@ interface MemberDashboardModalProps {
   currentUser: EcosystemUser;
   onOpenJoinClub?: (club: ClubDiscoveryItem) => void;
   isPageMode?: boolean;
+  initialClubId?: string;
+  initialTab?: 'overview' | 'directory' | 'questions' | 'forums' | 'blog' | 'resources' | 'broadcasts';
 }
 
 export function MemberDashboardModal({
@@ -36,12 +38,14 @@ export function MemberDashboardModal({
   currentUser,
   onOpenJoinClub,
   isPageMode = false,
+  initialClubId,
+  initialTab,
 }: MemberDashboardModalProps) {
-  const [, setVersion] = useState(0);
-  const [selectedClubId, setSelectedClubId] = useState<string>('');
+  const [version, setVersion] = useState(0);
+  const [selectedClubId, setSelectedClubId] = useState<string>(initialClubId || '');
   const [activeTab, setActiveTab] = useState<
     'overview' | 'directory' | 'questions' | 'forums' | 'blog' | 'resources' | 'broadcasts'
-  >('overview');
+  >(initialTab || 'overview');
   const [notice, setNotice] = useState<string | null>(null);
   const [dirSearch, setDirSearch] = useState('');
 
@@ -59,23 +63,30 @@ export function MemberDashboardModal({
 
   const myClubs = useMemo(
     () => ecosystemStore.getUserMemberClubs(currentUser.email),
-    [currentUser.email, isOpen]
+    [currentUser.email, isOpen, version]
   );
 
   const fallbackClub = myClubs[0] || CLUBS_DATA.find((c) => c.clubId === currentUser.associatedClubId) || CLUBS_DATA[0];
   const activeClub = myClubs.find((c) => c.clubId === selectedClubId) || fallbackClub;
 
   useEffect(() => {
-    if (isOpen && (!selectedClubId || !CLUBS_DATA.some((c) => c.clubId === selectedClubId))) {
+    if (isOpen && initialClubId && CLUBS_DATA.some((c) => c.clubId === initialClubId)) {
+      setSelectedClubId(initialClubId);
+    } else if (isOpen && (!selectedClubId || !CLUBS_DATA.some((c) => c.clubId === selectedClubId))) {
       setSelectedClubId(fallbackClub.clubId);
     }
-  }, [isOpen, fallbackClub.clubId, selectedClubId]);
+    if (isOpen && initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [isOpen, fallbackClub.clubId, selectedClubId, initialClubId, initialTab]);
 
   if (!isOpen) return null;
 
   const pinnedAnnouncements = ecosystemStore.getAnnouncements().filter((a) => a.pinned);
   const clubEvents = ecosystemStore.getClubEvents(activeClub.clubId);
   const clubBroadcasts = ecosystemStore.getBroadcasts(activeClub.clubId);
+  const clubForumThreads = ecosystemStore.getForumThreads(activeClub.clubId);
+  const clubPublishedBlogs = ecosystemStore.getBlogPosts(activeClub.clubId, true);
   const myJoinRequests = ecosystemStore
     .getJoinRequests()
     .filter((r) => r.studentEmail.toLowerCase() === currentUser.email.toLowerCase());
@@ -376,6 +387,76 @@ export function MemberDashboardModal({
                     })}
                   </div>
                 )}
+              </div>
+
+              {/* Latest Blog Stories & Recent Forum Threads (M-01) */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-slate-200">
+                <div className="p-4 rounded-2xl border border-slate-200 bg-white space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h5 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                      <BookOpen className="w-4 h-4 text-indigo-600" />
+                      <span>Latest Blog Stories ({clubPublishedBlogs.length})</span>
+                    </h5>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('blog')}
+                      className="text-xs font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                    >
+                      Open Blog
+                    </button>
+                  </div>
+                  {clubPublishedBlogs.length === 0 ? (
+                    <p className="text-xs text-slate-500">No published stories yet for {activeClub.name}.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {clubPublishedBlogs.slice(0, 3).map((post) => (
+                        <div key={post.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
+                          <div className="font-bold text-slate-900">{post.title}</div>
+                          <div className="text-[11px] text-slate-500">
+                            By {post.authorName} · {new Date(post.updatedAt).toLocaleDateString()} · {post.comments.length} comment{post.comments.length === 1 ? '' : 's'}
+                          </div>
+                          <p className="text-slate-600 line-clamp-2">{post.content}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-4 rounded-2xl border border-slate-200 bg-white space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h5 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                      <MessageSquare className="w-4 h-4 text-indigo-600" />
+                      <span>Recent Club Forum Threads ({clubForumThreads.length})</span>
+                    </h5>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('forums')}
+                      className="text-xs font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                    >
+                      Open Club Forum
+                    </button>
+                  </div>
+                  {clubForumThreads.length === 0 ? (
+                    <p className="text-xs text-slate-500">No discussion threads yet. Click Open Club Forum to start one.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {clubForumThreads.slice(0, 3).map((th) => (
+                        <div key={th.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold">
+                              {th.topic}
+                            </span>
+                            <span className="font-bold text-slate-900">{th.title}</span>
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            Started by {th.authorName} · {new Date(th.createdAt).toLocaleDateString()} · {th.replies.length} repl{th.replies.length === 1 ? 'y' : 'ies'}
+                          </div>
+                          <p className="text-slate-600 line-clamp-2">{th.message}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}
