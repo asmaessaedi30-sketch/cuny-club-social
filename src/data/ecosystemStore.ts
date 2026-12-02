@@ -1312,6 +1312,14 @@ class EcosystemStore {
     return true;
   }
 
+  public deleteExecutiveOfficer(officerId: string): boolean {
+    const before = this.executiveOfficers.length;
+    this.executiveOfficers = this.executiveOfficers.filter((o) => o.id !== officerId);
+    if (this.executiveOfficers.length === before) return false;
+    this.saveToStorage();
+    return true;
+  }
+
   public replaceExecutiveOfficer(
     outgoingOfficerId: string,
     incoming: { name: string; email: string; title: string; departmentOrMajor?: string }

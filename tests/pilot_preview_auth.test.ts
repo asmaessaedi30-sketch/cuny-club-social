@@ -520,13 +520,23 @@ test('Security & Handover: Admin can add, remove, and replace executive officers
   const incomingOtpAttempt = await requestCunyEmailOtp(successorEmail);
   assert.equal(incomingOtpAttempt.success, true);
 
-  // 3. Test direct revocation
+  // 3. Test direct revocation & permanent removal from Official Club Executive Roster
   const revoked = ecosystemStore.removeExecutiveOfficer(handoverResult.newOfficer.id);
   assert.equal(revoked, true);
   assert.equal(ecosystemStore.isEmailAuthorizedForExecutive(successorEmail), false, 'Revoked officer loses executive privilege');
   const revokedOtpAttempt = await requestCunyEmailOtp(successorEmail);
   assert.equal(revokedOtpAttempt.success, false);
   assert.match(revokedOtpAttempt.message, /Access Denied: This email is not listed on the active CUNY SPS Executive Officer Registry/i);
+
+  const deletedExec = ecosystemStore.deleteExecutiveOfficer(handoverResult.newOfficer.id);
+  assert.equal(deletedExec, true, 'Admin must be able to permanently remove an executive from the roster');
+  assert.equal(
+    ecosystemStore.getExecutiveOfficers().some((o) => o.id === handoverResult.newOfficer!.id),
+    false,
+    'Deleted executive officer record must be removed from roster'
+  );
+  const deletedOutgoing = ecosystemStore.deleteExecutiveOfficer(added.id);
+  assert.equal(deletedOutgoing, true, 'Admin can clean up archived/graduated entries');
 });
 
 test('RBAC Isolation & Level 2 Access: Asma Essaedi is strictly Level 2 MSA Marketing Lead & Social Media Coordinator', () => {

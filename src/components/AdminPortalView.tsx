@@ -122,9 +122,10 @@ export function AdminPortalView({
   const [adminEventUrl, setAdminEventUrl] = useState('');
   const [adminEventDescription, setAdminEventDescription] = useState('');
 
-  // Modals for Add / Replace Officer
+  // Modals for Add / Replace / Remove Officer
   const [showAddOfficerModal, setShowAddOfficerModal] = useState(false);
   const [replacingOfficer, setReplacingOfficer] = useState<ExecutiveOfficerRecord | null>(null);
+  const [confirmRemoveExecId, setConfirmRemoveExecId] = useState<string | null>(null);
 
   // New Club Charter Form State (Admin Authority)
   const [showAddClubModal, setShowAddClubModal] = useState(false);
@@ -1281,8 +1282,30 @@ export function AdminPortalView({
                         </td>
 
                         <td className="px-4 py-3 text-right">
-                          {officer.status === 'Active' ? (
+                          {confirmRemoveExecId === officer.id ? (
                             <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setConfirmRemoveExecId(null)}
+                                className="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  ecosystemStore.deleteExecutiveOfficer(officer.id);
+                                  setConfirmRemoveExecId(null);
+                                  showToast(`Removed ${officer.name} (${officer.email}) from Official Club Executive Roster.`);
+                                }}
+                                className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold cursor-pointer flex items-center gap-1"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                                <span>Confirm Remove</span>
+                              </button>
+                            </div>
+                          ) : officer.status === 'Active' ? (
+                            <div className="flex flex-wrap items-center justify-end gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -1296,27 +1319,50 @@ export function AdminPortalView({
                                 title="Transfer office to incoming student upon graduation"
                               >
                                 <GraduationCap className="w-3.5 h-3.5" />
-                                <span>Replace (Graduation)</span>
+                                <span>Replace</span>
                               </button>
 
                               <button
                                 type="button"
                                 onClick={() => {
-                                  if (confirm(`Revoke executive privileges from ${officer.name} (${officer.email})?`)) {
-                                    ecosystemStore.removeExecutiveOfficer(officer.id);
-                                    setStatusToast(`Executive privileges revoked from ${officer.name}.`);
-                                    setTimeout(() => setStatusToast(null), 3500);
-                                  }
+                                  ecosystemStore.removeExecutiveOfficer(officer.id);
+                                  showToast(`Marked ${officer.name} as Graduated (Revoked executive access).`);
                                 }}
-                                className="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                                title="Revoke officer privileges"
-                                aria-label="Revoke officer privileges"
+                                className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold transition-colors cursor-pointer flex items-center gap-1"
+                                title="Mark as Graduated & revoke executive login privileges"
                               >
-                                <UserMinus className="w-4 h-4" />
+                                <UserMinus className="w-3.5 h-3.5" />
+                                <span>Revoke</span>
                               </button>
+
+                              {officer.email.toLowerCase() !== adminUser.email.toLowerCase() && (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmRemoveExecId(officer.id)}
+                                  className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1"
+                                  title="Permanently remove executive from roster"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span>Remove</span>
+                                </button>
+                              )}
                             </div>
                           ) : (
-                            <span className="text-[10px] text-slate-400 font-medium">Archived</span>
+                            <div className="flex items-center justify-end gap-2">
+                              <span className="text-[10px] text-slate-400 font-medium">Archived</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  ecosystemStore.deleteExecutiveOfficer(officer.id);
+                                  showToast(`Removed ${officer.name} from Official Club Executive Roster.`);
+                                }}
+                                className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1"
+                                title="Remove archived record from roster"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Remove</span>
+                              </button>
+                            </div>
                           )}
                         </td>
                       </tr>
