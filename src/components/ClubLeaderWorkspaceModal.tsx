@@ -60,6 +60,21 @@ interface ClubLeaderWorkspaceModalProps {
   currentUser: EcosystemUser;
   onAddEventClick?: () => void;
   isPageMode?: boolean;
+  initialTab?:
+    | 'tasks'
+    | 'roster'
+    | 'join-requests'
+    | 'budget'
+    | 'space-requests'
+    | 'collaborations'
+    | 'events'
+    | 'socials'
+    | 'questions'
+    | 'blog'
+    | 'forums'
+    | 'resources'
+    | 'analytics'
+    | 'broadcasts';
 }
 
 export function ClubLeaderWorkspaceModal({
@@ -68,6 +83,7 @@ export function ClubLeaderWorkspaceModal({
   currentUser,
   onAddEventClick,
   isPageMode = false,
+  initialTab = 'tasks',
 }: ClubLeaderWorkspaceModalProps) {
   const isOfficer = currentUser.roleLayer === 'LEADER';
   const isAdmin = currentUser.roleLayer === 'ADMIN';
@@ -114,7 +130,7 @@ export function ClubLeaderWorkspaceModal({
     | 'resources'
     | 'analytics'
     | 'broadcasts'
-  >('tasks');
+  >(initialTab);
 
   // Local state subscribed to ecosystemStore
   const [members, setMembers] = useState<ClubMemberRecord[]>([]);
@@ -774,66 +790,174 @@ export function ClubLeaderWorkspaceModal({
                   }}
                 />
               )}
-              {/* TAB 1: Member Directory */}
-              {activeTab === 'roster' && (
-                <div className="space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
-                    <div>
-                      <h4 className="text-base font-bold text-slate-900">Official Club Member Roster</h4>
-                      <p className="text-xs text-slate-500">Verified CUNY SPS students and faculty advisor for {currentClub.name}</p>
+              {/* TAB 1: Member Directory (Separated Executive Board & Regular Members) */}
+              {activeTab === 'roster' && (() => {
+                const liveMembers = members.length > 0 ? members : ecosystemStore.getMembers(effectiveClubId);
+                const execRegistry = ecosystemStore
+                  .getActiveExecutiveOfficers()
+                  .filter((o) => o.associatedClubId === currentClub.clubId);
+                const execEmailSet = new Set(execRegistry.map((o) => o.email.trim().toLowerCase()));
+                const isExecTitle = (role: string) =>
+                  /(president|chair|secretary|treasurer|coordinator|lead|officer|director)/i.test(role || '');
+
+                // Combine executive registry records + any roster member with an executive title (deduped by email)
+                const executiveBoard: { id: string; name: string; email: string; roleTitle: string }[] = [];
+                const seenExecEmails = new Set<string>();
+
+                execRegistry.forEach((o) => {
+                  const norm = o.email.trim().toLowerCase();
+                  if (!seenExecEmails.has(norm)) {
+                    seenExecEmails.add(norm);
+                    executiveBoard.push({
+                      id: o.id,
+                      name: o.name,
+                      email: o.email,
+                      roleTitle: o.title,
+                    });
+                  }
+                });
+
+                liveMembers.forEach((m) => {
+                  const norm = m.email.trim().toLowerCase();
+                  if ((execEmailSet.has(norm) || isExecTitle(m.role)) && !seenExecEmails.has(norm)) {
+                    seenExecEmails.add(norm);
+                    executiveBoard.push({
+                      id: m.memberId,
+                      name: m.name,
+                      email: m.email,
+                      roleTitle: m.role,
+                    });
+                  }
+                });
+
+                const regularMembers = liveMembers.filter(
+                  (m) => !seenExecEmails.has(m.email.trim().toLowerCase())
+                );
+
+                return (
+                  <div className="space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
+                      <div>
+                        <h4 className="text-base font-bold text-slate-900">Club Roster &amp; Leadership</h4>
+                        <p className="text-xs text-slate-500">
+                          Separated executive board and regular student members for {currentClub.name}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {onAddEventClick && isLeader && (
+                          <button
+                            onClick={() => {
+                              onClose();
+                              onAddEventClick();
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Add Club Event</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      {onAddEventClick && isLeader && (
-                        <button
-                          onClick={() => {
-                            onClose();
-                            onAddEventClick();
-                          }}
-                          className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>Add Club Event</span>
-                        </button>
+
+                    {/* Section 1: Club Executive Board */}
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h5 className="text-xs font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+                          <Shield className="w-3.5 h-3.5 text-amber-600" />
+                          <span>Club Executive Board ({executiveBoard.length})</span>
+                        </h5>
+                        <span className="text-[11px] text-slate-500">
+                          Level 2 officers managed via Admin Portal
+                        </span>
+                      </div>
+                      {executiveBoard.length === 0 ? (
+                        <div className="p-4 rounded-xl bg-amber-50/50 border border-dashed border-amber-200 text-xs text-slate-500">
+                          No active executive officers assigned to {currentClub.name} yet.
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {executiveBoard.map((exec) => (
+                            <div
+                              key={exec.id}
+                              className="p-3.5 rounded-xl border border-amber-200 bg-amber-50/40 flex items-center justify-between gap-3 shadow-xs"
+                            >
+                              <div className="flex items-center gap-3">
+                                <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-900 font-bold flex items-center justify-center text-xs shrink-0">
+                                  {exec.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
+                                </div>
+                                <div>
+                                  <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                                    <span>{exec.name}</span>
+                                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                                      Executive
+                                    </span>
+                                  </div>
+                                  <div className="text-[11px] text-slate-600 font-medium">{exec.roleTitle}</div>
+                                </div>
+                              </div>
+                              <div className="text-right text-[11px] text-slate-500 shrink-0">
+                                <a
+                                  href={`mailto:${exec.email}`}
+                                  className="text-indigo-600 hover:underline flex items-center gap-1 justify-end font-medium"
+                                >
+                                  <Mail className="w-3 h-3" />
+                                  <span>Email</span>
+                                </a>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Section 2: Regular Student Members */}
+                    <div className="space-y-3 pt-4 border-t border-slate-200">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h5 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                          <Users className="w-3.5 h-3.5 text-indigo-600" />
+                          <span>Regular Club Members ({regularMembers.length})</span>
+                        </h5>
+                        <span className="text-[11px] text-slate-500">
+                          Level 1 members added via Join Approvals or Student Life Roster
+                        </span>
+                      </div>
+                      {regularMembers.length === 0 ? (
+                        <div className="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500">
+                          No regular student members listed yet for {currentClub.name}. Approved join applications and Student Life roster imports appear here.
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {regularMembers.map((member) => (
+                            <div
+                              key={member.memberId}
+                              className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition-all flex items-center justify-between gap-3 shadow-xs"
+                            >
+                              <div className="flex items-center gap-3">
+                                <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-800 font-bold flex items-center justify-center text-xs shrink-0">
+                                  {member.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
+                                </div>
+                                <div>
+                                  <div className="text-xs font-bold text-slate-900">{member.name}</div>
+                                  <div className="text-[11px] text-slate-600 font-medium">{member.role}</div>
+                                </div>
+                              </div>
+                              <div className="text-right text-[11px] text-slate-500 shrink-0">
+                                <a
+                                  href={`mailto:${member.email}`}
+                                  className="text-indigo-600 hover:underline flex items-center gap-1 justify-end font-medium"
+                                >
+                                  <Mail className="w-3 h-3" />
+                                  <span>Email</span>
+                                </a>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       )}
                     </div>
                   </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {members.map((member) => (
-                      <div
-                        key={member.memberId}
-                        className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition-all flex items-center justify-between gap-3 shadow-xs"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-800 font-bold flex items-center justify-center text-xs">
-                            {member.name.split(' ').map((n) => n[0]).join('')}
-                          </div>
-                          <div>
-                            <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                              <span>{member.name}</span>
-                              {member.role.includes('President') || member.role.includes('Chair') ? (
-                                <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
-                                  Executive
-                                </span>
-                              ) : null}
-                            </div>
-                            <div className="text-[11px] text-slate-600 font-medium">{member.role}</div>
-                          </div>
-                        </div>
-                        <div className="text-right text-[11px] text-slate-500">
-                          <a
-                            href={`mailto:${member.email}`}
-                            className="text-indigo-600 hover:underline flex items-center gap-1 justify-end font-medium"
-                          >
-                            <Mail className="w-3 h-3" />
-                            <span>Email</span>
-                          </a>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* TAB 2: Review Join Requests */}
               {activeTab === 'join-requests' && (

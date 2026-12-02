@@ -1119,4 +1119,19 @@ test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Per
     allowInPerson: true,
     allowOnline: false,
   });
+
+  // Leader Workspace separates Executive Board from Regular Club Members
+  const leaderWorkspaceHtml = renderToString(
+    React.createElement(ClubLeaderWorkspaceModal, {
+      isOpen: true,
+      onClose: () => {},
+      currentUser: demoLeader,
+      isPageMode: true,
+      initialTab: 'roster',
+    })
+  );
+  assert.match(leaderWorkspaceHtml, /Club Executive Board/);
+  assert.match(leaderWorkspaceHtml, /Regular Club Members/);
+  assert.match(leaderWorkspaceHtml, /Abdul Rahman/);
+  assert.match(leaderWorkspaceHtml, /CUNY Student Member/);
 });
