@@ -212,6 +212,18 @@ export function verifyRouteAccess(
     }
   }
 
+  // Member Hub Route Guard (L-02)
+  if (normalized === 'member-hub' || normalized === 'member') {
+    if (!hasPermission(user, 'access:member_hub')) {
+      return {
+        allowed: false,
+        reason: 'RBAC Access Denied: Please sign in with a CUNY institutional account to open the Member Hub.',
+        fallbackRoute: designated.targetRoute,
+        fallbackHash: designated.hash,
+      };
+    }
+  }
+
   return {
     allowed: true,
     fallbackRoute: designated.targetRoute,

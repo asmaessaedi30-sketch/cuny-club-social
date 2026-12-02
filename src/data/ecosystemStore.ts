@@ -28,6 +28,7 @@ import {
 import {
   loadCustomEvents,
   saveCustomEvent,
+  updateCustomEvent,
   deleteCustomEvent,
 } from '../utils/schoolCalendarSync';
 
@@ -131,6 +132,159 @@ export interface ClubLeaderTask {
   category: 'Event Operations' | 'Communications' | 'Finance & Governance' | 'Outreach';
   order: number;
 }
+
+export interface ClubGovernanceMeta {
+  clubId: string;
+  budgetCap: number;
+  budgetSpent: number;
+  advisorName: string;
+  suspended: boolean;
+}
+
+export interface SpaceBookingRequest {
+  id: string;
+  clubId: string;
+  clubName: string;
+  eventTitle: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  room: string;
+  expectedAttendance: number;
+  setupNeeds: string;
+  estimatedCost: number;
+  submittedBy: string;
+  submitterEmail: string;
+  submittedAt: string;
+  status: 'Submitted' | 'Approved' | 'Changes Requested' | 'Declined';
+  adminFeedback?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+}
+
+export interface PlatformAnnouncement {
+  id: string;
+  title: string;
+  message: string;
+  deadline?: string;
+  priority: 'Normal' | 'Important' | 'Critical';
+  pinned: boolean;
+  postedBy: string;
+  createdAt: string;
+}
+
+export interface MemberQuestion {
+  id: string;
+  clubId: string;
+  clubName: string;
+  studentName: string;
+  studentEmail: string;
+  subject: string;
+  question: string;
+  status: 'Waiting for reply' | 'Answered';
+  reply?: string;
+  repliedBy?: string;
+  repliedAt?: string;
+  createdAt: string;
+}
+
+export interface BlogComment {
+  id: string;
+  authorName: string;
+  authorEmail: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface BlogPost {
+  id: string;
+  clubId: string;
+  clubName: string;
+  title: string;
+  content: string;
+  coverImageUrl?: string;
+  coverAltText?: string;
+  tags: string[];
+  status: 'Draft' | 'Published';
+  authorName: string;
+  createdAt: string;
+  updatedAt: string;
+  comments: BlogComment[];
+}
+
+export interface ForumReply {
+  id: string;
+  authorName: string;
+  authorEmail: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface ForumThread {
+  id: string;
+  clubId: string;
+  title: string;
+  topic: 'Question' | 'Discussion' | 'Resource Share' | 'Event Ideas';
+  message: string;
+  authorName: string;
+  authorEmail: string;
+  pinned: boolean;
+  locked: boolean;
+  reported?: boolean;
+  replies: ForumReply[];
+  createdAt: string;
+}
+
+export interface ClubResourceItem {
+  id: string;
+  clubId: string;
+  title: string;
+  description: string;
+  resourceType: 'Link' | 'Document';
+  urlOrRef: string;
+  addedBy: string;
+  createdAt: string;
+}
+
+export interface EventRsvpRecord {
+  id: string;
+  eventId: string;
+  clubId: string;
+  userEmail: string;
+  userName: string;
+  mode: 'In-Person' | 'Online';
+  checkedIn?: boolean;
+  createdAt: string;
+}
+
+export interface ClubBroadcastMessage {
+  id: string;
+  clubId: string;
+  clubName: string;
+  subject: string;
+  priority: 'Normal' | 'Important';
+  message: string;
+  shareToWhatsapp?: boolean;
+  sentBy: string;
+  createdAt: string;
+}
+
+export const SHARED_STUDENT_LIFE_TEMPLATES: Omit<ClubResourceItem, 'clubId' | 'addedBy' | 'createdAt'>[] = [
+  {
+    id: 'sl-tpl-1',
+    title: 'CUNY SPS Club Event Proposal & Budget Handbook',
+    description: 'Official Student Life guidelines for campus space requests, co-sponsorships, and SAF funding.',
+    resourceType: 'Link',
+    urlOrRef: 'https://sps.cuny.edu/student-success/student-life/student-clubs-and-organizations',
+  },
+  {
+    id: 'sl-tpl-2',
+    title: 'OpenLab Club Publishing & Accessibility Checklist',
+    description: 'Standards for alt-text, Zoom captions, and brand assets on CUNY SPS OpenLab sites.',
+    resourceType: 'Link',
+    urlOrRef: 'https://openlab.sps.cuny.edu/groups/cuny-sps-student-life/',
+  },
+];
 
 // Preloaded Institutional Personas for 3 Access Layers
 export interface ExecutiveOfficerRecord {
@@ -699,7 +853,70 @@ const STORAGE_KEYS = {
   EXECUTIVE_OFFICERS: 'cuny_hub_executive_officers_v5',
   CLUB_SOCIALS: 'cuny_hub_club_socials_v2',
   CUSTOM_CLUBS: 'cuny_hub_custom_clubs_v2',
+  CLUB_GOVERNANCE: 'cuny_hub_club_governance_v1',
+  SPACE_REQUESTS: 'cuny_hub_space_requests_v1',
+  ANNOUNCEMENTS: 'cuny_hub_announcements_v1',
+  QUESTIONS: 'cuny_hub_questions_v1',
+  BLOG_POSTS: 'cuny_hub_blog_posts_v1',
+  FORUM_THREADS: 'cuny_hub_forum_threads_v1',
+  CLUB_RESOURCES: 'cuny_hub_club_resources_v1',
+  EVENT_RSVPS: 'cuny_hub_event_rsvps_v1',
+  BROADCASTS: 'cuny_hub_broadcasts_v1',
+  CLUB_PROFILES: 'cuny_hub_club_profiles_v1',
 };
+
+const INITIAL_ANNOUNCEMENTS: PlatformAnnouncement[] = [
+  {
+    id: 'ann-initial-1',
+    title: 'Spring Event & SAF Budget Request Deadlines',
+    message: 'All campus event space requests and Student Activity Fee funding increase proposals must be submitted at least 14 days prior to the event date.',
+    deadline: '2026-12-18',
+    priority: 'Important',
+    pinned: true,
+    postedBy: 'Office of Student Life',
+    createdAt: '2026-11-28T10:00:00.000Z',
+  },
+];
+
+const INITIAL_FORUM_THREADS: ForumThread[] = [
+  {
+    id: 'thread-ai-1',
+    clubId: 'club-ai',
+    title: 'Workshop Topic Vote: What should we build in December?',
+    topic: 'Event Ideas',
+    message: 'Drop suggestions for hands-on AI demos or portfolio build sessions before finals week!',
+    authorName: 'Abdul Rahman',
+    authorEmail: 'abdul.rahman45@login.cuny.edu',
+    pinned: true,
+    locked: false,
+    replies: [
+      {
+        id: 'rep-ai-1',
+        authorName: 'Mehreen Gillani',
+        authorEmail: 'mehreen.gillani42@login.cuny.edu',
+        message: 'A resume-ready RAG portfolio mini-project would be super helpful for IS & Data Science students.',
+        createdAt: '2026-11-29T14:20:00.000Z',
+      },
+    ],
+    createdAt: '2026-11-28T16:00:00.000Z',
+  },
+];
+
+const INITIAL_BLOG_POSTS: BlogPost[] = [
+  {
+    id: 'blog-ai-1',
+    clubId: 'club-ai',
+    clubName: 'Artificial Intelligence Club',
+    title: 'Welcome to the AI Club Build Semester',
+    content: 'This semester we are pairing weekly Zoom workshops with collaborative open-source builds so students at any coding level can ship real projects together.',
+    tags: ['Workshops', 'Student Projects', 'AI'],
+    status: 'Published',
+    authorName: 'Abdul Rahman',
+    createdAt: '2026-11-25T15:00:00.000Z',
+    updatedAt: '2026-11-25T15:00:00.000Z',
+    comments: [],
+  },
+];
 
 class EcosystemStore {
   private currentUser: EcosystemUser | null = null;
@@ -709,8 +926,18 @@ class EcosystemStore {
   private collabRequests: CollaborationRequest[] = INITIAL_COLLAB_REQUESTS;
   private tasks: ClubLeaderTask[] = INITIAL_CLUB_TASKS;
   private executiveOfficers: ExecutiveOfficerRecord[] = INITIAL_EXECUTIVE_OFFICERS;
-  private clubSocials: Record<string, { whatsapp?: string; instagram?: string; website?: string }> = {};
+  private clubSocials: Record<string, { whatsapp?: string; instagram?: string; website?: string; facebook?: string; linkedin?: string }> = {};
   private customClubs: ClubDiscoveryItem[] = [];
+  private clubGovernance: Record<string, ClubGovernanceMeta> = {};
+  private clubProfileOverrides: Record<string, Partial<Pick<ClubDiscoveryItem, 'name' | 'category' | 'description' | 'contactEmail' | 'whoItWelcomes'>>> = {};
+  private spaceRequests: SpaceBookingRequest[] = [];
+  private announcements: PlatformAnnouncement[] = INITIAL_ANNOUNCEMENTS;
+  private questions: MemberQuestion[] = [];
+  private blogPosts: BlogPost[] = INITIAL_BLOG_POSTS;
+  private forumThreads: ForumThread[] = INITIAL_FORUM_THREADS;
+  private clubResources: ClubResourceItem[] = [];
+  private eventRsvps: EventRsvpRecord[] = [];
+  private broadcasts: ClubBroadcastMessage[] = [];
   private listeners: Set<() => void> = new Set();
   private realtimeUnsubscribe: (() => void) | null = null;
   private isSyncingWithCloud = false;
@@ -827,9 +1054,42 @@ class EcosystemStore {
           this.customClubs = [];
         }
       }
+
+      const loadJson = <T,>(key: string, fallback: T): T => {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? (JSON.parse(raw) as T) : fallback;
+        } catch {
+          return fallback;
+        }
+      };
+
+      this.clubGovernance = loadJson(STORAGE_KEYS.CLUB_GOVERNANCE, {});
+      this.clubProfileOverrides = loadJson(STORAGE_KEYS.CLUB_PROFILES, {});
+      this.applyClubProfilesToCatalog();
+      this.spaceRequests = loadJson(STORAGE_KEYS.SPACE_REQUESTS, []);
+      this.announcements = loadJson(STORAGE_KEYS.ANNOUNCEMENTS, INITIAL_ANNOUNCEMENTS);
+      this.questions = loadJson(STORAGE_KEYS.QUESTIONS, []);
+      this.blogPosts = loadJson(STORAGE_KEYS.BLOG_POSTS, INITIAL_BLOG_POSTS);
+      this.forumThreads = loadJson(STORAGE_KEYS.FORUM_THREADS, INITIAL_FORUM_THREADS);
+      this.clubResources = loadJson(STORAGE_KEYS.CLUB_RESOURCES, []);
+      this.eventRsvps = loadJson(STORAGE_KEYS.EVENT_RSVPS, []);
+      this.broadcasts = loadJson(STORAGE_KEYS.BROADCASTS, []);
     } catch (e) {
       console.warn('Failed to load ecosystem data from localStorage', e);
     }
+  }
+
+  private applyClubProfilesToCatalog() {
+    Object.entries(this.clubProfileOverrides).forEach(([clubId, patch]) => {
+      const club = CLUBS_DATA.find((c) => c.clubId === clubId);
+      if (!club) return;
+      if (patch.name !== undefined) club.name = patch.name;
+      if (patch.category !== undefined) club.category = patch.category;
+      if (patch.description !== undefined) club.description = patch.description;
+      if (patch.contactEmail !== undefined) club.contactEmail = patch.contactEmail;
+      if (patch.whoItWelcomes !== undefined) club.whoItWelcomes = patch.whoItWelcomes;
+    });
   }
 
   private applyCustomClubsToCatalog() {
@@ -843,7 +1103,7 @@ class EcosystemStore {
     });
   }
 
-  private formatSocialUrl(platform: 'whatsapp' | 'instagram' | 'website', input: string): string {
+  private formatSocialUrl(platform: 'whatsapp' | 'instagram' | 'website' | 'facebook' | 'linkedin', input: string): string {
     const trimmed = input.trim();
     if (!trimmed) return '';
     if (platform === 'whatsapp') {
@@ -857,11 +1117,8 @@ class EcosystemStore {
       if (cleanHandle.includes('instagram.com/')) return `https://${cleanHandle}`;
       return `https://www.instagram.com/${cleanHandle}/`;
     }
-    if (platform === 'website') {
-      if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
-      return `https://${trimmed}`;
-    }
-    return trimmed;
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
+    return `https://${trimmed}`;
   }
 
   private applyClubSocialsToCatalog() {
@@ -916,6 +1173,36 @@ class EcosystemStore {
         }
       }
 
+      // Facebook (optional custom link added by officer/admin)
+      if (socials.facebook !== undefined) {
+        updatedChannels = updatedChannels.filter((ch) => ch.platform !== 'facebook');
+        const formatted = this.formatSocialUrl('facebook', socials.facebook);
+        if (formatted) {
+          updatedChannels.push({
+            platform: 'facebook',
+            actionLabel: 'Follow on Facebook',
+            url: formatted,
+            badge: 'Verified Official Link',
+            description: 'Official club Facebook page for community updates.',
+          });
+        }
+      }
+
+      // LinkedIn (optional custom link added by officer/admin)
+      if (socials.linkedin !== undefined) {
+        updatedChannels = updatedChannels.filter((ch) => ch.platform !== 'linkedin');
+        const formatted = this.formatSocialUrl('linkedin', socials.linkedin);
+        if (formatted) {
+          updatedChannels.push({
+            platform: 'linkedin',
+            actionLabel: 'Connect on LinkedIn',
+            url: formatted,
+            badge: 'Verified Official Link',
+            description: 'Official club LinkedIn community page.',
+          });
+        }
+      }
+
       club.channels = updatedChannels;
     });
   }
@@ -936,6 +1223,16 @@ class EcosystemStore {
       localStorage.setItem(STORAGE_KEYS.EXECUTIVE_OFFICERS, JSON.stringify(this.executiveOfficers));
       localStorage.setItem(STORAGE_KEYS.CLUB_SOCIALS, JSON.stringify(this.clubSocials));
       localStorage.setItem(STORAGE_KEYS.CUSTOM_CLUBS, JSON.stringify(this.customClubs));
+      localStorage.setItem(STORAGE_KEYS.CLUB_GOVERNANCE, JSON.stringify(this.clubGovernance));
+      localStorage.setItem(STORAGE_KEYS.CLUB_PROFILES, JSON.stringify(this.clubProfileOverrides));
+      localStorage.setItem(STORAGE_KEYS.SPACE_REQUESTS, JSON.stringify(this.spaceRequests));
+      localStorage.setItem(STORAGE_KEYS.ANNOUNCEMENTS, JSON.stringify(this.announcements));
+      localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(this.questions));
+      localStorage.setItem(STORAGE_KEYS.BLOG_POSTS, JSON.stringify(this.blogPosts));
+      localStorage.setItem(STORAGE_KEYS.FORUM_THREADS, JSON.stringify(this.forumThreads));
+      localStorage.setItem(STORAGE_KEYS.CLUB_RESOURCES, JSON.stringify(this.clubResources));
+      localStorage.setItem(STORAGE_KEYS.EVENT_RSVPS, JSON.stringify(this.eventRsvps));
+      localStorage.setItem(STORAGE_KEYS.BROADCASTS, JSON.stringify(this.broadcasts));
     } catch (e) {
       console.warn('Failed to save ecosystem data to localStorage', e);
     }
@@ -1171,16 +1468,26 @@ class EcosystemStore {
     id: string,
     status: 'Approved' | 'Rejected' | 'Under Review',
     reviewerName: string,
-    adminNotes?: string
-  ) {
+    adminNotes?: string,
+    approvedAmount?: number
+  ): { success: boolean; error?: string } {
+    if (status === 'Rejected' && (!adminNotes || !adminNotes.trim())) {
+      return { success: false, error: 'A feedback note is required when declining a budget request.' };
+    }
     let targetUpdated: BudgetRequest | undefined;
+    const prevReq = this.budgetRequests.find((b) => b.id === id);
 
     this.budgetRequests = this.budgetRequests.map((b) => {
       if (b.id === id) {
+        const finalAmount =
+          status === 'Approved' && typeof approvedAmount === 'number' && !Number.isNaN(approvedAmount) && approvedAmount > 0
+            ? approvedAmount
+            : b.amount;
         targetUpdated = {
           ...b,
+          amount: finalAmount,
           status,
-          adminDecisionNotes: adminNotes ?? b.adminDecisionNotes,
+          adminDecisionNotes: adminNotes?.trim() || b.adminDecisionNotes,
           reviewedBy: reviewerName,
           reviewedAt: new Date().toISOString(),
         };
@@ -1188,11 +1495,20 @@ class EcosystemStore {
       }
       return b;
     });
+
+    if (status === 'Approved' && targetUpdated && prevReq?.status !== 'Approved') {
+      const gov = this.getClubGovernance(targetUpdated.clubId);
+      this.updateClubGovernance(targetUpdated.clubId, {
+        budgetCap: gov.budgetCap + targetUpdated.amount,
+      });
+    }
+
     this.saveToStorage();
 
     if (isSupabaseConfigured && targetUpdated) {
       upsertBudgetRequestToSupabase(targetUpdated);
     }
+    return { success: true };
   }
 
   // Club Leader -> Other Clubs Collaboration Requests
@@ -1315,11 +1631,11 @@ class EcosystemStore {
   // ============================================================================
   // Club Social Accounts & Communication Channels
   // ============================================================================
-  public getClubSocials(clubId: string): { whatsapp: string; instagram: string; website: string } {
+  public getClubSocials(clubId: string): { whatsapp: string; instagram: string; website: string; facebook?: string; linkedin?: string } {
     const club = CLUBS_DATA.find((c) => c.clubId === clubId);
     const existing = this.clubSocials[clubId] || {};
 
-    const findChannelUrl = (platform: 'whatsapp' | 'instagram' | 'website') => {
+    const findChannelUrl = (platform: 'whatsapp' | 'instagram' | 'website' | 'facebook' | 'linkedin') => {
       return club?.channels?.find((ch) => ch.platform === platform)?.url || '';
     };
 
@@ -1327,12 +1643,14 @@ class EcosystemStore {
       whatsapp: existing.whatsapp !== undefined ? existing.whatsapp : findChannelUrl('whatsapp'),
       instagram: existing.instagram !== undefined ? existing.instagram : findChannelUrl('instagram'),
       website: existing.website !== undefined ? existing.website : findChannelUrl('website'),
+      facebook: existing.facebook !== undefined ? existing.facebook : findChannelUrl('facebook'),
+      linkedin: existing.linkedin !== undefined ? existing.linkedin : findChannelUrl('linkedin'),
     };
   }
 
   public updateClubSocials(
     clubId: string,
-    socials: { whatsapp?: string; instagram?: string; website?: string }
+    socials: { whatsapp?: string; instagram?: string; website?: string; facebook?: string; linkedin?: string }
   ): { success: boolean; club?: ClubDiscoveryItem } {
     const club = CLUBS_DATA.find((c) => c.clubId === clubId);
     if (!club) return { success: false };
@@ -1342,6 +1660,8 @@ class EcosystemStore {
       whatsapp: socials.whatsapp !== undefined ? this.formatSocialUrl('whatsapp', socials.whatsapp) : this.clubSocials[clubId]?.whatsapp,
       instagram: socials.instagram !== undefined ? this.formatSocialUrl('instagram', socials.instagram) : this.clubSocials[clubId]?.instagram,
       website: socials.website !== undefined ? this.formatSocialUrl('website', socials.website) : this.clubSocials[clubId]?.website,
+      facebook: socials.facebook !== undefined ? this.formatSocialUrl('facebook', socials.facebook) : this.clubSocials[clubId]?.facebook,
+      linkedin: socials.linkedin !== undefined ? this.formatSocialUrl('linkedin', socials.linkedin) : this.clubSocials[clubId]?.linkedin,
     };
 
     this.applyClubSocialsToCatalog();
@@ -1363,6 +1683,12 @@ class EcosystemStore {
 
   public addEvent(event: DiscoveryEvent): DiscoveryEvent[] {
     const updated = saveCustomEvent(event);
+    this.notify();
+    return updated;
+  }
+
+  public updateEvent(eventId: string, updates: Partial<DiscoveryEvent>): DiscoveryEvent[] {
+    const updated = updateCustomEvent(eventId, updates);
     this.notify();
     return updated;
   }
@@ -1459,6 +1785,550 @@ class EcosystemStore {
     }
     this.saveToStorage();
     return true;
+  }
+
+  public updateClubProfile(
+    clubId: string,
+    updates: Partial<Pick<ClubDiscoveryItem, 'name' | 'category' | 'description' | 'contactEmail' | 'whoItWelcomes'>>
+  ): { success: boolean; club?: ClubDiscoveryItem } {
+    const club = CLUBS_DATA.find((c) => c.clubId === clubId);
+    if (!club) return { success: false };
+
+    this.clubProfileOverrides[clubId] = {
+      ...(this.clubProfileOverrides[clubId] || {}),
+      ...updates,
+    };
+    this.applyClubProfilesToCatalog();
+    this.saveToStorage();
+    return { success: true, club };
+  }
+
+  public getClubGovernance(clubId: string): ClubGovernanceMeta {
+    return (
+      this.clubGovernance[clubId] || {
+        clubId,
+        budgetCap: 500,
+        budgetSpent: 0,
+        advisorName: '',
+        suspended: false,
+      }
+    );
+  }
+
+  public updateClubGovernance(
+    clubId: string,
+    updates: Partial<Omit<ClubGovernanceMeta, 'clubId'>>
+  ): ClubGovernanceMeta {
+    const current = this.getClubGovernance(clubId);
+    const next: ClubGovernanceMeta = { ...current, ...updates, clubId };
+    this.clubGovernance[clubId] = next;
+    this.saveToStorage();
+    return next;
+  }
+
+  public isClubSuspended(clubId: string): boolean {
+    return Boolean(this.clubGovernance[clubId]?.suspended);
+  }
+
+  public getActiveCatalogClubs(): ClubDiscoveryItem[] {
+    return CLUBS_DATA.filter((c) => !this.isClubSuspended(c.clubId));
+  }
+
+  // ============================================================================
+  // Space & Event Venue Requests (O-08 / A-05) with Double-Booking Prevention
+  // ============================================================================
+  public getSpaceRequests(clubId?: string): SpaceBookingRequest[] {
+    if (clubId) return this.spaceRequests.filter((r) => r.clubId === clubId);
+    return this.spaceRequests;
+  }
+
+  public submitSpaceRequest(
+    req: Omit<SpaceBookingRequest, 'id' | 'submittedAt' | 'status'>
+  ): SpaceBookingRequest {
+    const created: SpaceBookingRequest = {
+      ...req,
+      id: `space-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      submittedAt: new Date().toISOString(),
+      status: 'Submitted',
+    };
+    this.spaceRequests = [created, ...this.spaceRequests];
+    this.saveToStorage();
+    return created;
+  }
+
+  private parseTimeMinutes(timeStr: string): number {
+    const m = (timeStr || '').trim().match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
+    if (!m) return NaN;
+    let h = parseInt(m[1], 10);
+    const min = parseInt(m[2], 10);
+    const mer = m[3]?.toUpperCase();
+    if (mer === 'PM' && h < 12) h += 12;
+    if (mer === 'AM' && h === 12) h = 0;
+    return h * 60 + min;
+  }
+
+  public reviewSpaceRequest(
+    id: string,
+    status: 'Approved' | 'Changes Requested' | 'Declined',
+    reviewerName: string,
+    adminFeedback?: string
+  ): { success: boolean; error?: string } {
+    const target = this.spaceRequests.find((r) => r.id === id);
+    if (!target) return { success: false, error: 'Request not found.' };
+
+    if ((status === 'Declined' || status === 'Changes Requested') && (!adminFeedback || !adminFeedback.trim())) {
+      return { success: false, error: 'Please include a feedback note for the club officers.' };
+    }
+
+    if (status === 'Approved') {
+      const normalizedRoom = target.room.trim().toLowerCase();
+      if (normalizedRoom && normalizedRoom !== 'any room' && !normalizedRoom.includes('virtual') && !normalizedRoom.includes('zoom')) {
+        const startA = this.parseTimeMinutes(target.startTime);
+        const endA = this.parseTimeMinutes(target.endTime);
+        const conflict = this.spaceRequests.find((other) => {
+          if (other.id === target.id || other.status !== 'Approved') return false;
+          if (other.date !== target.date) return false;
+          if (other.room.trim().toLowerCase() !== normalizedRoom) return false;
+          const startB = this.parseTimeMinutes(other.startTime);
+          const endB = this.parseTimeMinutes(other.endTime);
+          if (Number.isNaN(startA) || Number.isNaN(endA) || Number.isNaN(startB) || Number.isNaN(endB)) {
+            return true;
+          }
+          return startA < endB && startB < endA;
+        });
+        if (conflict) {
+          return {
+            success: false,
+            error: `Room conflict: "${conflict.room}" is already approved for "${conflict.eventTitle}" (${conflict.startTime}–${conflict.endTime}) on ${conflict.date}.`,
+          };
+        }
+      }
+    }
+
+    this.spaceRequests = this.spaceRequests.map((r) =>
+      r.id === id
+        ? {
+            ...r,
+            status,
+            adminFeedback: adminFeedback?.trim() || r.adminFeedback,
+            reviewedBy: reviewerName,
+            reviewedAt: new Date().toISOString(),
+          }
+        : r
+    );
+    this.saveToStorage();
+    return { success: true };
+  }
+
+  // ============================================================================
+  // Platform-Wide Announcements (A-07)
+  // ============================================================================
+  public getAnnouncements(): PlatformAnnouncement[] {
+    return [...this.announcements].sort((a, b) => Number(b.pinned) - Number(a.pinned));
+  }
+
+  public addAnnouncement(
+    data: Omit<PlatformAnnouncement, 'id' | 'createdAt'>
+  ): PlatformAnnouncement {
+    const created: PlatformAnnouncement = {
+      ...data,
+      id: `ann-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      createdAt: new Date().toISOString(),
+    };
+    this.announcements = [created, ...this.announcements];
+    this.saveToStorage();
+    return created;
+  }
+
+  public togglePinAnnouncement(id: string): void {
+    this.announcements = this.announcements.map((a) =>
+      a.id === id ? { ...a, pinned: !a.pinned } : a
+    );
+    this.saveToStorage();
+  }
+
+  public deleteAnnouncement(id: string): void {
+    this.announcements = this.announcements.filter((a) => a.id !== id);
+    this.saveToStorage();
+  }
+
+  // ============================================================================
+  // Member Questions & Officer Inbox (O-05 / M-04)
+  // ============================================================================
+  public getQuestions(clubId?: string, studentEmail?: string): MemberQuestion[] {
+    return this.questions.filter((q) => {
+      if (clubId && q.clubId !== clubId) return false;
+      if (studentEmail && q.studentEmail.toLowerCase() !== studentEmail.toLowerCase()) return false;
+      return true;
+    });
+  }
+
+  public submitQuestion(
+    data: Omit<MemberQuestion, 'id' | 'status' | 'createdAt'>
+  ): MemberQuestion {
+    const created: MemberQuestion = {
+      ...data,
+      id: `q-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      status: 'Waiting for reply',
+      createdAt: new Date().toISOString(),
+    };
+    this.questions = [created, ...this.questions];
+    this.saveToStorage();
+    return created;
+  }
+
+  public replyToQuestion(id: string, replyText: string, officerName: string): boolean {
+    if (!replyText.trim()) return false;
+    this.questions = this.questions.map((q) =>
+      q.id === id
+        ? {
+            ...q,
+            status: 'Answered',
+            reply: replyText.trim(),
+            repliedBy: officerName,
+            repliedAt: new Date().toISOString(),
+          }
+        : q
+    );
+    this.saveToStorage();
+    return true;
+  }
+
+  // ============================================================================
+  // Club Blog & Comments (O-06 / M-06)
+  // ============================================================================
+  public getBlogPosts(clubId?: string, publishedOnly = false): BlogPost[] {
+    return this.blogPosts.filter((b) => {
+      if (clubId && b.clubId !== clubId) return false;
+      if (publishedOnly && b.status !== 'Published') return false;
+      return true;
+    });
+  }
+
+  public saveBlogPost(
+    post: Omit<BlogPost, 'id' | 'createdAt' | 'updatedAt' | 'comments'> & { id?: string }
+  ): BlogPost {
+    const now = new Date().toISOString();
+    if (post.id) {
+      let updated: BlogPost | undefined;
+      this.blogPosts = this.blogPosts.map((b) => {
+        if (b.id === post.id) {
+          updated = { ...b, ...post, updatedAt: now };
+          return updated;
+        }
+        return b;
+      });
+      this.saveToStorage();
+      if (updated) return updated;
+    }
+    const created: BlogPost = {
+      ...post,
+      id: `blog-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      createdAt: now,
+      updatedAt: now,
+      comments: [],
+    };
+    this.blogPosts = [created, ...this.blogPosts];
+    this.saveToStorage();
+    return created;
+  }
+
+  public deleteBlogPost(postId: string): void {
+    this.blogPosts = this.blogPosts.filter((b) => b.id !== postId);
+    this.saveToStorage();
+  }
+
+  public addBlogComment(
+    postId: string,
+    comment: Omit<BlogComment, 'id' | 'createdAt'>
+  ): BlogComment | null {
+    if (!comment.text.trim()) return null;
+    const created: BlogComment = {
+      ...comment,
+      text: comment.text.trim(),
+      id: `cmt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      createdAt: new Date().toISOString(),
+    };
+    this.blogPosts = this.blogPosts.map((b) =>
+      b.id === postId ? { ...b, comments: [...b.comments, created] } : b
+    );
+    this.saveToStorage();
+    return created;
+  }
+
+  public deleteBlogComment(postId: string, commentId: string): void {
+    this.blogPosts = this.blogPosts.map((b) =>
+      b.id === postId ? { ...b, comments: b.comments.filter((c) => c.id !== commentId) } : b
+    );
+    this.saveToStorage();
+  }
+
+  // ============================================================================
+  // Club Forums & Moderation (O-07 / M-05)
+  // ============================================================================
+  public getForumThreads(clubId?: string): ForumThread[] {
+    const list = clubId ? this.forumThreads.filter((t) => t.clubId === clubId) : this.forumThreads;
+    return [...list].sort((a, b) => Number(b.pinned) - Number(a.pinned));
+  }
+
+  public createForumThread(
+    data: Omit<ForumThread, 'id' | 'pinned' | 'locked' | 'replies' | 'createdAt'>
+  ): ForumThread {
+    const created: ForumThread = {
+      ...data,
+      id: `thread-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      pinned: false,
+      locked: false,
+      replies: [],
+      createdAt: new Date().toISOString(),
+    };
+    this.forumThreads = [created, ...this.forumThreads];
+    this.saveToStorage();
+    return created;
+  }
+
+  public addForumReply(
+    threadId: string,
+    reply: Omit<ForumReply, 'id' | 'createdAt'>
+  ): { success: boolean; error?: string } {
+    const target = this.forumThreads.find((t) => t.id === threadId);
+    if (!target) return { success: false, error: 'Thread not found.' };
+    if (target.locked) return { success: false, error: 'This thread is locked by club moderators.' };
+    if (!reply.message.trim()) return { success: false, error: 'Reply cannot be empty.' };
+
+    const created: ForumReply = {
+      ...reply,
+      message: reply.message.trim(),
+      id: `frep-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      createdAt: new Date().toISOString(),
+    };
+    this.forumThreads = this.forumThreads.map((t) =>
+      t.id === threadId ? { ...t, replies: [...t.replies, created] } : t
+    );
+    this.saveToStorage();
+    return { success: true };
+  }
+
+  public togglePinForumThread(threadId: string): void {
+    this.forumThreads = this.forumThreads.map((t) =>
+      t.id === threadId ? { ...t, pinned: !t.pinned } : t
+    );
+    this.saveToStorage();
+  }
+
+  public toggleLockForumThread(threadId: string): void {
+    this.forumThreads = this.forumThreads.map((t) =>
+      t.id === threadId ? { ...t, locked: !t.locked } : t
+    );
+    this.saveToStorage();
+  }
+
+  public reportForumThread(threadId: string): void {
+    this.forumThreads = this.forumThreads.map((t) =>
+      t.id === threadId ? { ...t, reported: true } : t
+    );
+    this.saveToStorage();
+  }
+
+  public deleteForumReply(threadId: string, replyId: string): void {
+    this.forumThreads = this.forumThreads.map((t) =>
+      t.id === threadId ? { ...t, replies: t.replies.filter((r) => r.id !== replyId) } : t
+    );
+    this.saveToStorage();
+  }
+
+  public editForumReply(threadId: string, replyId: string, message: string): void {
+    if (!message.trim()) return;
+    this.forumThreads = this.forumThreads.map((t) =>
+      t.id === threadId
+        ? { ...t, replies: t.replies.map((r) => (r.id === replyId ? { ...r, message: message.trim() } : r)) }
+        : t
+    );
+    this.saveToStorage();
+  }
+
+  // ============================================================================
+  // Club Resources (O-10 / M-07)
+  // ============================================================================
+  public getClubResources(clubId: string): ClubResourceItem[] {
+    return this.clubResources.filter((r) => r.clubId === clubId);
+  }
+
+  public addClubResource(
+    res: Omit<ClubResourceItem, 'id' | 'createdAt'>
+  ): ClubResourceItem {
+    const created: ClubResourceItem = {
+      ...res,
+      id: `res-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      createdAt: new Date().toISOString(),
+    };
+    this.clubResources = [created, ...this.clubResources];
+    this.saveToStorage();
+    return created;
+  }
+
+  public deleteClubResource(id: string): void {
+    this.clubResources = this.clubResources.filter((r) => r.id !== id);
+    this.saveToStorage();
+  }
+
+  // ============================================================================
+  // Event RSVPs, Attendance & Analytics (M-08 / O-11 / A-03)
+  // ============================================================================
+  public getEventRsvps(eventId?: string): EventRsvpRecord[] {
+    if (eventId) return this.eventRsvps.filter((r) => r.eventId === eventId);
+    return this.eventRsvps;
+  }
+
+  public getClubRsvps(clubId: string): EventRsvpRecord[] {
+    return this.eventRsvps.filter((r) => r.clubId === clubId);
+  }
+
+  public getUserRsvpForEvent(eventId: string, userEmail?: string): EventRsvpRecord | undefined {
+    if (!userEmail) return undefined;
+    const norm = userEmail.trim().toLowerCase();
+    return this.eventRsvps.find((r) => r.eventId === eventId && r.userEmail.toLowerCase() === norm);
+  }
+
+  public toggleEventRsvp(
+    eventId: string,
+    clubId: string,
+    userEmail: string,
+    userName: string,
+    mode: 'In-Person' | 'Online'
+  ): EventRsvpRecord {
+    const norm = userEmail.trim().toLowerCase();
+    const existing = this.eventRsvps.find((r) => r.eventId === eventId && r.userEmail.toLowerCase() === norm);
+    if (existing) {
+      const updated = { ...existing, mode };
+      this.eventRsvps = this.eventRsvps.map((r) => (r.id === existing.id ? updated : r));
+      this.saveToStorage();
+      return updated;
+    }
+    const created: EventRsvpRecord = {
+      id: `rsvp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      eventId,
+      clubId,
+      userEmail: norm,
+      userName,
+      mode,
+      checkedIn: false,
+      createdAt: new Date().toISOString(),
+    };
+    this.eventRsvps = [created, ...this.eventRsvps];
+    this.saveToStorage();
+    return created;
+  }
+
+  public cancelEventRsvp(eventId: string, userEmail: string): void {
+    const norm = userEmail.trim().toLowerCase();
+    this.eventRsvps = this.eventRsvps.filter(
+      (r) => !(r.eventId === eventId && r.userEmail.toLowerCase() === norm)
+    );
+    this.saveToStorage();
+  }
+
+  public toggleRsvpCheckIn(rsvpId: string): void {
+    this.eventRsvps = this.eventRsvps.map((r) =>
+      r.id === rsvpId ? { ...r, checkedIn: !r.checkedIn } : r
+    );
+    this.saveToStorage();
+  }
+
+  public exportEventAnalyticsCsv(clubId?: string): string {
+    const events = clubId ? this.getClubEvents(clubId) : this.getAllEvents();
+    const headers = ['Event ID', 'Club', 'Title', 'Date', 'Format', 'Total RSVPs', 'In-Person', 'Online', 'Checked In'];
+    const rows = events.map((ev) => {
+      const rsvps = this.getEventRsvps(ev.eventId);
+      const inPerson = rsvps.filter((r) => r.mode === 'In-Person').length;
+      const online = rsvps.filter((r) => r.mode === 'Online').length;
+      const checkedIn = rsvps.filter((r) => r.checkedIn).length;
+      return [
+        ev.eventId,
+        `"${ev.clubName.replace(/"/g, '""')}"`,
+        `"${ev.title.replace(/"/g, '""')}"`,
+        ev.date,
+        ev.format,
+        rsvps.length,
+        inPerson,
+        online,
+        checkedIn,
+      ].join(',');
+    });
+    return [headers.join(','), ...rows].join('\n');
+  }
+
+  public exportGovernanceReportCsv(clubFilter = 'all'): string {
+    const targetClubs = clubFilter === 'all' ? CLUBS_DATA : CLUBS_DATA.filter((c) => c.clubId === clubFilter);
+    const headers = ['Club ID', 'Club Name', 'Category', 'Active Members', 'Scheduled Events', 'Total RSVPs', 'Budget Cap ($)', 'Status'];
+    const rows = targetClubs.map((club) => {
+      const memberCount = this.getMembers(club.clubId).length;
+      const eventCount = this.getClubEvents(club.clubId).length;
+      const rsvpCount = this.getClubRsvps(club.clubId).length;
+      const gov = this.getClubGovernance(club.clubId);
+      return [
+        club.clubId,
+        `"${club.name.replace(/"/g, '""')}"`,
+        `"${club.category.replace(/"/g, '""')}"`,
+        memberCount,
+        eventCount,
+        rsvpCount,
+        gov.budgetCap,
+        gov.suspended ? 'Suspended' : 'Active',
+      ].join(',');
+    });
+    return [headers.join(','), ...rows].join('\n');
+  }
+
+  // ============================================================================
+  // Broadcasts (O-12)
+  // ============================================================================
+  public getBroadcasts(clubId?: string): ClubBroadcastMessage[] {
+    if (clubId) return this.broadcasts.filter((b) => b.clubId === clubId);
+    return this.broadcasts;
+  }
+
+  public sendBroadcast(
+    data: Omit<ClubBroadcastMessage, 'id' | 'createdAt'>
+  ): ClubBroadcastMessage {
+    const created: ClubBroadcastMessage = {
+      ...data,
+      id: `bc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      createdAt: new Date().toISOString(),
+    };
+    this.broadcasts = [created, ...this.broadcasts];
+    this.saveToStorage();
+    return created;
+  }
+
+  // ============================================================================
+  // Member Dashboard Helpers (M-01 / M-02 / M-03)
+  // ============================================================================
+  public getUserMemberClubs(email?: string): ClubDiscoveryItem[] {
+    if (!email) return [];
+    const norm = email.trim().toLowerCase();
+    const clubIds = new Set<string>();
+    this.members.forEach((m) => {
+      if (m.email.toLowerCase() === norm && m.status !== 'Alumni') {
+        clubIds.add(m.clubId);
+      }
+    });
+    this.joinRequests.forEach((r) => {
+      if (r.studentEmail.toLowerCase() === norm && r.status === 'Approved') {
+        clubIds.add(r.clubId);
+      }
+    });
+    return CLUBS_DATA.filter((c) => clubIds.has(c.clubId));
+  }
+
+  public getUserJoinRequestStatus(email?: string, clubId?: string): 'Member' | 'Pending' | 'Approved' | 'Rejected' | null {
+    if (!email || !clubId) return null;
+    const norm = email.trim().toLowerCase();
+    if (this.members.some((m) => m.clubId === clubId && m.email.toLowerCase() === norm && m.status !== 'Alumni')) {
+      return 'Member';
+    }
+    const req = this.joinRequests.find((r) => r.clubId === clubId && r.studentEmail.toLowerCase() === norm);
+    return req ? req.status : null;
   }
 }
 

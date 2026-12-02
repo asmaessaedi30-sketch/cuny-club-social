@@ -284,7 +284,7 @@ export default function App() {
               ecosystemStore.setCurrentUser(enriched);
               setCurrentUser(enriched);
               const designated = resolveDesignatedDashboard(enriched);
-              window.location.hash = designated.hash;
+              window.location.hash = enriched.roleLayer === 'MEMBER' ? 'member-hub' : designated.hash;
               setAppMode(designated.targetRoute);
             } else {
               ecosystemStore.setCurrentUser(null);
@@ -338,7 +338,7 @@ export default function App() {
               ecosystemStore.setCurrentUser(enriched);
               setCurrentUser(enriched);
               const designated = resolveDesignatedDashboard(enriched);
-              window.location.hash = designated.hash;
+              window.location.hash = enriched.roleLayer === 'MEMBER' ? 'member-hub' : designated.hash;
               setAppMode(designated.targetRoute);
             } else {
               ecosystemStore.setCurrentUser(null);
@@ -389,7 +389,7 @@ export default function App() {
             ecosystemStore.setCurrentUser(enriched);
             setCurrentUser(enriched);
             const designated = resolveDesignatedDashboard(enriched);
-            window.location.hash = designated.hash;
+            window.location.hash = enriched.roleLayer === 'MEMBER' ? 'member-hub' : designated.hash;
             setAppMode(designated.targetRoute);
           } else {
             ecosystemStore.setCurrentUser(null);

@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import {
   Search,
   Calendar,
@@ -61,6 +61,7 @@ import { DedicatedCalendarView } from './DedicatedCalendarView';
 import { StudentJoinClubModal } from './StudentJoinClubModal';
 import { ClubLeaderWorkspaceModal } from './ClubLeaderWorkspaceModal';
 import { CunyEmailOtpModal } from './CunyEmailOtpModal';
+import { MemberDashboardModal } from './MemberDashboardModal';
 
 // Recognizable Brand SVG Icons
 function WhatsAppIcon({ className = 'w-5 h-5' }: { className?: string }) {
@@ -129,12 +130,15 @@ export function StudentDiscoveryApp({
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [joinTargetClub, setJoinTargetClub] = useState<ClubDiscoveryItem | null>(null);
   const [showLeaderWorkspace, setShowLeaderWorkspace] = useState(false);
+  const [showMemberDashboard, setShowMemberDashboard] = useState(false);
   const [pendingRequestsCount, setPendingRequestsCount] = useState(0);
   const [showEmailOtpModal, setShowEmailOtpModal] = useState(false);
+  const [, setStoreTick] = useState(0);
 
   useEffect(() => {
     const updateCount = () => {
       setCustomEvents(loadCustomEvents());
+      setStoreTick((t) => t + 1);
       const user = ecosystemStore.getCurrentUser();
       if (user?.roleLayer === 'ADMIN') {
         const budgets = ecosystemStore.getBudgetRequests().filter((b) => b.status === 'Submitted').length;
@@ -176,8 +180,10 @@ export function StudentDiscoveryApp({
   const [eventsFilter, setEventsFilter] = useState<'upcoming' | 'past' | 'all'>('upcoming');
   const [customEvents, setCustomEvents] = useState<DiscoveryEvent[]>(() => loadCustomEvents());
   const [calendarSyncStatus, setCalendarSyncStatus] = useState<'idle' | 'syncing' | 'synced'>('idle');
-  const [lastSyncTime, setLastSyncTime] = useState<string>('Live');
+  const [lastSyncTime, setLastSyncTime] = useState<string>('Source: OpenLab events, updated Nov 2026');
   const [showAddEventModal, setShowAddEventModal] = useState(false);
+  const addEventInputRef = useRef<HTMLSelectElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const [calendarToast, setCalendarToast] = useState<string | null>(null);
 
   // Event submission form inputs
@@ -298,6 +304,8 @@ export function StudentDiscoveryApp({
         setCurrentTab('events');
       } else if (hash === 'resources') {
         setCurrentTab('resources');
+      } else if (hash === 'member-hub' || hash === 'member') {
+        setShowMemberDashboard(true);
       } else if (hash === 'home' || hash === '') {
         setCurrentTab('home');
       }
@@ -307,16 +315,30 @@ export function StudentDiscoveryApp({
     return () => window.removeEventListener('hashchange', handleHash);
   }, []);
 
-  // Close drawer on Escape key
+  // Close drawer / dialogs on Escape key and manage focus for Add Event modal
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMobileMenuOpen(false);
+        setShowAddEventModal(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  useEffect(() => {
+    if (showAddEventModal) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
+      const t = setTimeout(() => {
+        addEventInputRef.current?.focus();
+      }, 20);
+      return () => clearTimeout(t);
+    } else if (previousFocusRef.current) {
+      previousFocusRef.current.focus();
+      previousFocusRef.current = null;
+    }
+  }, [showAddEventModal]);
 
   const navigateTo = (tab: 'home' | 'clubs' | 'events' | 'club-profile' | 'resources', clubId?: string) => {
     if (tab === 'club-profile' && clubId) {
@@ -334,9 +356,10 @@ export function StudentDiscoveryApp({
     return CLUBS_DATA.find((c) => c.clubId === selectedClubId) || CLUBS_DATA[0];
   }, [selectedClubId]);
 
-  // Filtered clubs for directory
+  // Filtered clubs for directory (hides suspended clubs from public directory)
   const filteredClubs = useMemo(() => {
     return CLUBS_DATA.filter((club) => {
+      if (ecosystemStore.isClubSuspended(club.clubId)) return false;
       const matchesSearch =
         !searchQuery.trim() ||
         club.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -428,9 +451,9 @@ export function StudentDiscoveryApp({
         minute: '2-digit',
         hour12: true,
       }).format(new Date());
-      setLastSyncTime(`Just now (${timeStr} EST)`);
+      setLastSyncTime(`Source: OpenLab events, refreshed ${timeStr} EST`);
       setCalendarSyncStatus('synced');
-      setCalendarToast('Synced with CUNY SPS School Calendar & OpenLab!');
+      setCalendarToast('Refreshed local calendar view from OpenLab catalog.');
       setTimeout(() => setCalendarToast(null), 3500);
       setTimeout(() => setCalendarSyncStatus('idle'), 2500);
     }, 600);
@@ -698,13 +721,23 @@ export function StudentDiscoveryApp({
 
                   <button
                     type="button"
-                    onClick={onOpenLeaderPortal || (() => setShowLeaderWorkspace(true))}
+                    onClick={() => {
+                      if (currentUser.roleLayer === 'LEADER') {
+                        if (onOpenLeaderPortal) {
+                          onOpenLeaderPortal();
+                        } else {
+                          setShowLeaderWorkspace(true);
+                        }
+                      } else {
+                        setShowMemberDashboard(true);
+                      }
+                    }}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition-colors cursor-pointer shadow-2xs shrink-0"
-                    title={currentUser.roleLayer === 'LEADER' ? 'Open Club Leader Workspace' : 'Open Member Directory'}
+                    title={currentUser.roleLayer === 'LEADER' ? 'Open Club Leader Workspace' : 'Open Student Member Hub'}
                   >
                     <Users className="w-3.5 h-3.5 text-indigo-600" />
-                    <span className="hidden sm:inline">{currentUser.roleLayer === 'LEADER' ? 'Leader Workspace' : 'Member Directory'}</span>
-                    <span className="sm:hidden">{currentUser.roleLayer === 'LEADER' ? 'Leader' : 'Directory'}</span>
+                    <span className="hidden sm:inline">{currentUser.roleLayer === 'LEADER' ? 'Leader Workspace' : 'Member Hub'}</span>
+                    <span className="sm:hidden">{currentUser.roleLayer === 'LEADER' ? 'Leader' : 'My Clubs'}</span>
                     {pendingRequestsCount > 0 && (
                       <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
                     )}
@@ -909,7 +942,7 @@ export function StudentDiscoveryApp({
                           href="https://chat.whatsapp.com/LiEAv8DRlII7pMqN60PGj6"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-semibold text-xs transition-all shadow-sm cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F7A3E] hover:bg-[#0B6131] text-white font-semibold text-xs transition-all shadow-sm cursor-pointer"
                         >
                           <WhatsAppIcon className="w-3.5 h-3.5 fill-white" />
                           <span>Join WhatsApp</span>
@@ -1458,9 +1491,29 @@ export function StudentDiscoveryApp({
                               <span className="font-semibold uppercase tracking-wider text-[10px] text-slate-400">
                                 {club.channels.length > 0 ? 'Verified Channels' : 'Social Channels'}
                               </span>
-                              <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded-full">
-                                Active Club
-                              </span>
+                              <div className="flex items-center gap-1.5">
+                                {currentUser && (() => {
+                                  const st = ecosystemStore.getUserJoinRequestStatus(currentUser.email, club.clubId);
+                                  if (st === 'Member' || st === 'Approved') {
+                                    return (
+                                      <span className="text-[10px] text-indigo-800 font-bold bg-indigo-100 px-2 py-0.5 rounded-full">
+                                        Member
+                                      </span>
+                                    );
+                                  }
+                                  if (st === 'Pending') {
+                                    return (
+                                      <span className="text-[10px] text-amber-800 font-bold bg-amber-100 px-2 py-0.5 rounded-full">
+                                        Requested
+                                      </span>
+                                    );
+                                  }
+                                  return null;
+                                })()}
+                                <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded-full">
+                                  Active Club
+                                </span>
+                              </div>
                             </div>
 
                             {club.channels.length > 0 ? (
@@ -1473,7 +1526,7 @@ export function StudentDiscoveryApp({
                                   const isLinkedIn = ch.platform === 'linkedin';
 
                                   const badgeStyle = isWhatsApp
-                                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                                    ? 'bg-[#0F7A3E] hover:bg-[#0B6131] text-white'
                                     : isTikTok
                                       ? 'bg-slate-900 hover:bg-black text-white'
                                       : isFacebook
@@ -1689,7 +1742,7 @@ export function StudentDiscoveryApp({
 
                         // Style configuration per platform
                         const buttonStyles = isWhatsApp
-                          ? 'bg-[#25D366] hover:bg-[#20ba59] text-white shadow-emerald-200'
+                          ? 'bg-[#0F7A3E] hover:bg-[#0B6131] text-white shadow-emerald-200'
                           : isTikTok
                             ? 'bg-[#010101] hover:bg-[#1a1a1a] text-white shadow-slate-300'
                             : isFacebook
@@ -2073,7 +2126,7 @@ export function StudentDiscoveryApp({
                             className="flex-1 px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs rounded-xl border border-white/15 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                           >
                             <RefreshCw className={`w-3.5 h-3.5 text-[#C4F500] ${calendarSyncStatus === 'syncing' ? 'animate-spin' : ''}`} />
-                            <span>{calendarSyncStatus === 'syncing' ? 'Syncing...' : 'Sync Calendar'}</span>
+                            <span>{calendarSyncStatus === 'syncing' ? 'Refreshing...' : 'Refresh Catalog'}</span>
                           </button>
 
                           <button
@@ -2425,6 +2478,62 @@ export function StudentDiscoveryApp({
                               <Download className="w-3.5 h-3.5 text-slate-700" />
                             </button>
                           </div>
+                          {currentUser && (() => {
+                            const rsvps = ecosystemStore.getEventRsvps(ev.eventId);
+                            const myRsvp = ecosystemStore.getUserRsvpForEvent(ev.eventId, currentUser.email);
+                            return (
+                              <div className="w-full pt-2.5 mt-1 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <span className="font-bold text-indigo-700">
+                                  RSVP Count: {rsvps.length}
+                                </span>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      ecosystemStore.toggleEventRsvp(ev.eventId, ev.clubId, currentUser.email, currentUser.name, 'In-Person');
+                                      setCalendarToast(`RSVP confirmed (In-Person) for "${ev.title}"!`);
+                                      setTimeout(() => setCalendarToast(null), 3000);
+                                    }}
+                                    className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer ${
+                                      myRsvp?.mode === 'In-Person'
+                                        ? 'bg-emerald-600 text-white'
+                                        : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                                    }`}
+                                  >
+                                    In-Person RSVP
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      ecosystemStore.toggleEventRsvp(ev.eventId, ev.clubId, currentUser.email, currentUser.name, 'Online');
+                                      setCalendarToast(`RSVP confirmed (Online) for "${ev.title}"!`);
+                                      setTimeout(() => setCalendarToast(null), 3000);
+                                    }}
+                                    className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer ${
+                                      myRsvp?.mode === 'Online'
+                                        ? 'bg-indigo-600 text-white'
+                                        : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                                    }`}
+                                  >
+                                    Online RSVP
+                                  </button>
+                                  {myRsvp && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        ecosystemStore.cancelEventRsvp(ev.eventId, currentUser.email);
+                                        setCalendarToast('RSVP cancelled.');
+                                        setTimeout(() => setCalendarToast(null), 3000);
+                                      }}
+                                      className="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-semibold cursor-pointer"
+                                    >
+                                      Cancel
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </div>
                       );
                     })
@@ -3132,7 +3241,12 @@ export function StudentDiscoveryApp({
       {/* MODAL: ADD EVENT TO SCHOOL CALENDAR                                       */}
       {/* ========================================================================= */}
       {showAddEventModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="add-event-dialog-title"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
+        >
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 my-8 space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
@@ -3140,8 +3254,8 @@ export function StudentDiscoveryApp({
                   <CalendarPlus className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-slate-900 text-base">Add Event to School Calendar</h3>
-                  <p className="text-[11px] text-slate-500">Live sync with CUNY SPS Student Life &amp; OpenLab</p>
+                  <h3 id="add-event-dialog-title" className="font-extrabold text-slate-900 text-base">Add Event to School Calendar</h3>
+                  <p className="text-[11px] text-slate-500">Publishes to the in-app campus calendar catalog</p>
                 </div>
               </div>
               <button
@@ -3156,8 +3270,10 @@ export function StudentDiscoveryApp({
 
             <form onSubmit={handleAddNewEvent} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Hosting Organization</label>
+                <label htmlFor="add-event-club" className="block text-xs font-bold text-slate-700 mb-1">Hosting Organization</label>
                 <select
+                  id="add-event-club"
+                  ref={addEventInputRef}
                   value={newEventClubId}
                   onChange={(e) => setNewEventClubId(e.target.value)}
                   className="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0B0B0F]"
@@ -3171,8 +3287,9 @@ export function StudentDiscoveryApp({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Event Title *</label>
+                <label htmlFor="add-event-title" className="block text-xs font-bold text-slate-700 mb-1">Event Title *</label>
                 <input
+                  id="add-event-title"
                   type="text"
                   required
                   value={newEventTitle}
@@ -3184,8 +3301,9 @@ export function StudentDiscoveryApp({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Event Date *</label>
+                  <label htmlFor="add-event-date" className="block text-xs font-bold text-slate-700 mb-1">Event Date *</label>
                   <input
+                    id="add-event-date"
                     type="date"
                     required
                     value={newEventDate}
@@ -3194,8 +3312,9 @@ export function StudentDiscoveryApp({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Time (EST) *</label>
+                  <label htmlFor="add-event-time" className="block text-xs font-bold text-slate-700 mb-1">Time (EST) *</label>
                   <input
+                    id="add-event-time"
                     type="text"
                     required
                     value={newEventTime}
@@ -3208,8 +3327,9 @@ export function StudentDiscoveryApp({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Format</label>
+                  <label htmlFor="add-event-format" className="block text-xs font-bold text-slate-700 mb-1">Format</label>
                   <select
+                    id="add-event-format"
                     value={newEventFormat}
                     onChange={(e) => setNewEventFormat(e.target.value)}
                     className="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0B0B0F]"
@@ -3220,8 +3340,9 @@ export function StudentDiscoveryApp({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Location Details</label>
+                  <label htmlFor="add-event-location" className="block text-xs font-bold text-slate-700 mb-1">Location Details</label>
                   <input
+                    id="add-event-location"
                     type="text"
                     value={newEventLocation}
                     onChange={(e) => setNewEventLocation(e.target.value)}
@@ -3232,8 +3353,9 @@ export function StudentDiscoveryApp({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">OpenLab / Event Link</label>
+                <label htmlFor="add-event-url" className="block text-xs font-bold text-slate-700 mb-1">OpenLab / Event Link</label>
                 <input
+                  id="add-event-url"
                   type="url"
                   value={newEventUrl}
                   onChange={(e) => setNewEventUrl(e.target.value)}
@@ -3243,8 +3365,9 @@ export function StudentDiscoveryApp({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Description</label>
+                <label htmlFor="add-event-description" className="block text-xs font-bold text-slate-700 mb-1">Description</label>
                 <textarea
+                  id="add-event-description"
                   rows={2}
                   value={newEventDescription}
                   onChange={(e) => setNewEventDescription(e.target.value)}
@@ -3305,13 +3428,32 @@ export function StudentDiscoveryApp({
         currentUser={currentUser}
       />
 
-      {/* Layer 2: Authenticated Club Leader / Member Workspace Modal */}
-      {currentUser && (
+      {/* Layer 2: Authenticated Club Leader Workspace Modal */}
+      {currentUser && (currentUser.roleLayer === 'LEADER' || currentUser.roleLayer === 'ADMIN') && (
         <ClubLeaderWorkspaceModal
           isOpen={showLeaderWorkspace}
           onClose={() => setShowLeaderWorkspace(false)}
           currentUser={currentUser}
           onAddEventClick={() => setShowAddEventModal(true)}
+        />
+      )}
+
+      {/* Layer 1: Authenticated Student Member Hub Modal */}
+      {currentUser && (
+        <MemberDashboardModal
+          isOpen={showMemberDashboard}
+          onClose={() => {
+            setShowMemberDashboard(false);
+            if (window.location.hash.toLowerCase() === '#member-hub' || window.location.hash.toLowerCase() === '#member') {
+              window.location.hash = '';
+            }
+          }}
+          currentUser={currentUser}
+          onOpenJoinClub={(club) => {
+            setShowMemberDashboard(false);
+            setJoinTargetClub(club);
+            setShowJoinModal(true);
+          }}
         />
       )}
 

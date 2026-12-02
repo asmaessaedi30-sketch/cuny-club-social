@@ -33,7 +33,12 @@ import {
   Calendar,
   CalendarCheck,
   Trash2,
-  Plus
+  Plus,
+  BarChart3,
+  Megaphone,
+  Pin,
+  Edit3,
+  Ban
 } from 'lucide-react';
 import {
   ecosystemStore,
@@ -41,7 +46,9 @@ import {
   BudgetRequest,
   JoinClubRequest,
   ClubMemberRecord,
-  ExecutiveOfficerRecord
+  ExecutiveOfficerRecord,
+  SpaceBookingRequest,
+  PlatformAnnouncement
 } from '../data/ecosystemStore';
 import { CLUBS_DATA, DiscoveryEvent } from '../data/clubDiscoveryData';
 import { isValidCunyEmail } from '../lib/cunyAuth';
@@ -60,8 +67,8 @@ export function AdminPortalView({
   const adminUser = currentAdmin || currentUser;
   const isAuthorizedAdmin = adminUser && adminUser.roleLayer === 'ADMIN';
 
-  const [activeTab, setActiveTab] = useState<'requests' | 'executives' | 'rosters' | 'clubs'>('requests');
-  const [requestFilter, setRequestFilter] = useState<'all' | 'budget' | 'joins'>('all');
+  const [activeTab, setActiveTab] = useState<'requests' | 'executives' | 'rosters' | 'clubs' | 'reports' | 'announcements'>('requests');
+  const [requestFilter, setRequestFilter] = useState<'all' | 'budget' | 'space' | 'joins'>('all');
   const [selectedClubRoster, setSelectedClubRoster] = useState<string>('all');
   const [selectedExecClub, setSelectedExecClub] = useState<string>('all');
   const [searchMemberQuery, setSearchMemberQuery] = useState('');
@@ -69,16 +76,32 @@ export function AdminPortalView({
 
   // Local state synced with store
   const [budgetRequests, setBudgetRequests] = useState<BudgetRequest[]>([]);
+  const [spaceRequests, setSpaceRequests] = useState<SpaceBookingRequest[]>([]);
   const [joinRequests, setJoinRequests] = useState<JoinClubRequest[]>([]);
   const [allMembers, setAllMembers] = useState<ClubMemberRecord[]>([]);
   const [executiveOfficers, setExecutiveOfficers] = useState<ExecutiveOfficerRecord[]>([]);
+  const [announcements, setAnnouncements] = useState<PlatformAnnouncement[]>([]);
+  const [approvedAmountInput, setApprovedAmountInput] = useState<Record<string, string>>({});
+  const [requestActionError, setRequestActionError] = useState<string | null>(null);
+  const [reportClubFilter, setReportClubFilter] = useState<string>('all');
+
+  // Announcements Composer State (A-07)
+  const [annTitle, setAnnTitle] = useState('');
+  const [annMessage, setAnnMessage] = useState('');
+  const [annDeadline, setAnnDeadline] = useState('');
+  const [annPriority, setAnnPriority] = useState<'Normal' | 'Important' | 'Critical'>('Important');
+  const [annPin, setAnnPin] = useState(true);
 
   // Club & Channels Management State (Admin Platform-Wide Control)
   const [selectedManageClubId, setSelectedManageClubId] = useState<string>('club-ai');
   const [adminWhatsappInput, setAdminWhatsappInput] = useState('');
   const [adminInstagramInput, setAdminInstagramInput] = useState('');
   const [adminWebsiteInput, setAdminWebsiteInput] = useState('');
+  const [adminAdvisorInput, setAdminAdvisorInput] = useState('');
+  const [adminBudgetCapInput, setAdminBudgetCapInput] = useState('500');
+  const [adminClubSuspended, setAdminClubSuspended] = useState(false);
   const [adminEvents, setAdminEvents] = useState<DiscoveryEvent[]>([]);
+  const [adminEditingEventId, setAdminEditingEventId] = useState<string | null>(null);
   const [showAdminAddEventForm, setShowAdminAddEventForm] = useState(false);
   const [adminEventTitle, setAdminEventTitle] = useState('');
   const [adminEventDate, setAdminEventDate] = useState(() => new Date().toISOString().split('T')[0]);
@@ -129,14 +152,20 @@ export function AdminPortalView({
     setAdminWhatsappInput(socials.whatsapp || '');
     setAdminInstagramInput(socials.instagram || '');
     setAdminWebsiteInput(socials.website || '');
+    const gov = ecosystemStore.getClubGovernance(clubId);
+    setAdminAdvisorInput(gov.advisorName || '');
+    setAdminBudgetCapInput(String(gov.budgetCap));
+    setAdminClubSuspended(gov.suspended);
     setAdminEvents(ecosystemStore.getClubEvents(clubId));
   };
 
   const refreshData = () => {
     setBudgetRequests(ecosystemStore.getBudgetRequests());
+    setSpaceRequests(ecosystemStore.getSpaceRequests());
     setJoinRequests(ecosystemStore.getJoinRequests());
     setAllMembers(ecosystemStore.getMembers());
     setExecutiveOfficers(ecosystemStore.getExecutiveOfficers());
+    setAnnouncements(ecosystemStore.getAnnouncements());
     refreshManageClub(selectedManageClubId);
   };
 
@@ -155,9 +184,51 @@ export function AdminPortalView({
 
   // Budget Decision Handler
   const handleBudgetDecision = (id: string, status: 'Approved' | 'Rejected' | 'Under Review') => {
-    const notes = decisionNotesInput[id] || (status === 'Approved' ? 'Approved in full by Student Association Admin.' : 'Needs revision.');
-    ecosystemStore.reviewBudgetRequest(id, status, adminUser.name, notes);
+    setRequestActionError(null);
+    const rawNote = decisionNotesInput[id] ?? '';
+    if (status === 'Rejected' && !rawNote.trim()) {
+      setRequestActionError('Feedback note is required when declining a budget request.');
+      return;
+    }
+    const notes = rawNote.trim() || (status === 'Approved' ? 'Approved in full by Student Association Admin.' : 'Marked under review.');
+    const editedAmount = approvedAmountInput[id] ? Number(approvedAmountInput[id]) : undefined;
+    const res = ecosystemStore.reviewBudgetRequest(id, status, adminUser.name, notes, editedAmount);
+    if (!res.success) {
+      setRequestActionError(res.error || 'Unable to save budget decision.');
+      return;
+    }
     showToast(`Budget request ${id} marked as ${status}.`);
+  };
+
+  // Space Booking Decision Handler (A-05)
+  const handleSpaceDecision = (
+    req: SpaceBookingRequest,
+    status: 'Approved' | 'Changes Requested' | 'Declined',
+    publishToCalendar = false
+  ) => {
+    setRequestActionError(null);
+    const note = (decisionNotesInput[req.id] || '').trim() || (status === 'Approved' ? 'Venue approved by Student Life.' : '');
+    const res = ecosystemStore.reviewSpaceRequest(req.id, status, adminUser.name, note);
+    if (!res.success) {
+      setRequestActionError(res.error || 'Unable to process space request.');
+      return;
+    }
+    if (status === 'Approved' && publishToCalendar) {
+      ecosystemStore.addEvent({
+        eventId: `event-custom-space-${Date.now()}`,
+        clubId: req.clubId,
+        clubName: req.clubName,
+        title: req.eventTitle,
+        description: `Approved campus event (${req.setupNeeds})`,
+        date: req.date,
+        time: req.startTime,
+        format: req.room.toLowerCase().includes('virtual') || req.room.toLowerCase().includes('zoom') ? 'Virtual' : 'In-Person',
+        location: req.room,
+      });
+      showToast(`Approved "${req.eventTitle}" and published to the public campus calendar!`);
+    } else {
+      showToast(`Space request "${req.eventTitle}" marked as ${status}.`);
+    }
   };
 
   // Join Request Decision Handler
@@ -213,6 +284,25 @@ export function AdminPortalView({
     if (!adminEventTitle.trim() || !adminEventDate) return;
     const targetClub = CLUBS_DATA.find((c) => c.clubId === selectedManageClubId) || CLUBS_DATA[0];
 
+    if (adminEditingEventId) {
+      ecosystemStore.updateEvent(adminEditingEventId, {
+        title: adminEventTitle.trim(),
+        description: adminEventDescription.trim() || `Official meeting for ${targetClub.name} on CUNY SPS Campus.`,
+        date: adminEventDate,
+        time: adminEventTime.trim() || '7:00 PM',
+        format: adminEventFormat,
+        location: adminEventLocation.trim() || 'Zoom (Virtual)',
+        url: adminEventUrl.trim() || undefined,
+      });
+      setAdminEditingEventId(null);
+      setShowAdminAddEventForm(false);
+      setAdminEventTitle('');
+      setAdminEventDescription('');
+      setAdminEventUrl('');
+      showToast(`Updated "${adminEventTitle.trim()}" for ${targetClub.name}.`);
+      return;
+    }
+
     const newEvent: DiscoveryEvent = {
       eventId: `event-custom-${Date.now()}`,
       clubId: targetClub.clubId,
@@ -232,6 +322,45 @@ export function AdminPortalView({
     setAdminEventDescription('');
     setAdminEventUrl('');
     showToast(`Published "${newEvent.title}" for ${targetClub.name} to campus calendar!`);
+  };
+
+  const handleAdminGovernanceSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    const capVal = Number(adminBudgetCapInput);
+    ecosystemStore.updateClubGovernance(selectedManageClubId, {
+      advisorName: adminAdvisorInput.trim(),
+      budgetCap: Number.isNaN(capVal) || capVal < 0 ? 500 : capVal,
+      suspended: adminClubSuspended,
+    });
+    showToast(`Saved governance settings (advisor, budget cap, standing) for ${selectedManageClubObj.name}.`);
+  };
+
+  const handleToggleSuspendClub = () => {
+    const next = !adminClubSuspended;
+    setAdminClubSuspended(next);
+    ecosystemStore.updateClubGovernance(selectedManageClubId, { suspended: next });
+    showToast(
+      next
+        ? `Suspended ${selectedManageClubObj.name}. Hidden from public directory until reactivated.`
+        : `Reactivated ${selectedManageClubObj.name}. Visible on public directory.`
+    );
+  };
+
+  const handleCreateAnnouncement = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!annTitle.trim() || !annMessage.trim()) return;
+    ecosystemStore.addAnnouncement({
+      title: annTitle.trim(),
+      message: annMessage.trim(),
+      deadline: annDeadline.trim() || undefined,
+      priority: annPriority,
+      pinned: annPin,
+      postedBy: adminUser?.name || 'Student Life Admin',
+    });
+    setAnnTitle('');
+    setAnnMessage('');
+    setAnnDeadline('');
+    showToast(annPin ? 'Announcement posted & pinned to all dashboards.' : 'Announcement posted.');
   };
 
   const handleAdminDeleteEvent = (eventId: string, title: string) => {
@@ -385,8 +514,10 @@ export function AdminPortalView({
   });
 
   const pendingBudgetCount = budgetRequests.filter((b) => b.status === 'Submitted' || b.status === 'Under Review').length;
+  const pendingSpaceCount = spaceRequests.filter((s) => s.status === 'Submitted' || s.status === 'Changes Requested').length;
   const pendingJoinCount = joinRequests.filter((j) => j.status === 'Pending').length;
-  const totalPending = pendingBudgetCount + pendingJoinCount;
+  const totalPending = pendingBudgetCount + pendingSpaceCount + pendingJoinCount;
+  const totalUpcomingEvents = ecosystemStore.getAllEvents().length;
   const selectedManageClubObj = CLUBS_DATA.find((c) => c.clubId === selectedManageClubId) || CLUBS_DATA[0];
 
   if (!isAuthorizedAdmin || !adminUser) {
@@ -519,7 +650,7 @@ export function AdminPortalView({
 
           <button
             onClick={() => setActiveTab('clubs')}
-            className={`py-3 px-4 border-b-2 flex items-center gap-2 transition-all ${
+            className={`py-3 px-4 border-b-2 flex items-center gap-2 transition-all whitespace-nowrap ${
               activeTab === 'clubs'
                 ? 'border-amber-500 text-amber-400 bg-white/5 rounded-t-lg font-bold'
                 : 'border-transparent text-slate-400 hover:text-white'
@@ -528,38 +659,88 @@ export function AdminPortalView({
             <Building2 className="w-4 h-4 text-emerald-400" />
             <span>Clubs, Channels &amp; Events</span>
           </button>
+
+          <button
+            onClick={() => setActiveTab('reports')}
+            className={`py-3 px-4 border-b-2 flex items-center gap-2 transition-all whitespace-nowrap ${
+              activeTab === 'reports'
+                ? 'border-amber-500 text-amber-400 bg-white/5 rounded-t-lg font-bold'
+                : 'border-transparent text-slate-400 hover:text-white'
+            }`}
+          >
+            <BarChart3 className="w-4 h-4 text-sky-400" />
+            <span>Reports &amp; Analytics</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('announcements')}
+            className={`py-3 px-4 border-b-2 flex items-center gap-2 transition-all whitespace-nowrap ${
+              activeTab === 'announcements'
+                ? 'border-amber-500 text-amber-400 bg-white/5 rounded-t-lg font-bold'
+                : 'border-transparent text-slate-400 hover:text-white'
+            }`}
+          >
+            <Megaphone className="w-4 h-4 text-amber-400" />
+            <span>Announcements ({announcements.length})</span>
+          </button>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-1 w-full space-y-6">
-        {/* KPI Summary Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
+        {/* KPI Summary Cards (Interactive Jump Links - A-01) */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+          <button
+            type="button"
+            onClick={() => setActiveTab('clubs')}
+            className="text-left p-4 bg-white rounded-2xl border border-slate-200 hover:border-amber-400 shadow-xs transition-all cursor-pointer"
+          >
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Recognized Clubs</span>
             <div className="text-2xl font-black text-slate-900 mt-1">{CLUBS_DATA.length}</div>
-            <span className="text-[11px] text-emerald-600 font-semibold">100% active standing</span>
-          </div>
+            <span className="text-[11px] text-emerald-600 font-semibold">Manage charters &rarr;</span>
+          </button>
 
-          <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
+          <button
+            type="button"
+            onClick={() => setActiveTab('executives')}
+            className="text-left p-4 bg-white rounded-2xl border border-slate-200 hover:border-indigo-400 shadow-xs transition-all cursor-pointer"
+          >
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Authorized Officers</span>
             <div className="text-2xl font-black text-slate-900 mt-1">
               {executiveOfficers.filter((o) => o.status === 'Active').length}
             </div>
-            <span className="text-[11px] text-indigo-600 font-semibold">Dynamic executive charters</span>
-          </div>
+            <span className="text-[11px] text-indigo-600 font-semibold">Officer registry &rarr;</span>
+          </button>
 
-          <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
+          <button
+            type="button"
+            onClick={() => setActiveTab('rosters')}
+            className="text-left p-4 bg-white rounded-2xl border border-slate-200 hover:border-blue-400 shadow-xs transition-all cursor-pointer"
+          >
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Registered Student Inboxes</span>
             <div className="text-2xl font-black text-blue-700 mt-1">{allMembers.length}</div>
-            <span className="text-[11px] text-blue-600 font-semibold">Verified roster entries</span>
-          </div>
+            <span className="text-[11px] text-blue-600 font-semibold">View member rosters &rarr;</span>
+          </button>
 
-          <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
+          <button
+            type="button"
+            onClick={() => setActiveTab('requests')}
+            className="text-left p-4 bg-white rounded-2xl border border-slate-200 hover:border-amber-400 shadow-xs transition-all cursor-pointer"
+          >
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pending Review Queue</span>
             <div className="text-2xl font-black text-amber-600 mt-1">{totalPending}</div>
-            <span className="text-[11px] text-amber-600 font-semibold">Requires admin action</span>
-          </div>
+            <span className="text-[11px] text-amber-600 font-semibold">Open approvals &rarr;</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('reports')}
+            className="text-left p-4 bg-white rounded-2xl border border-slate-200 hover:border-sky-400 shadow-xs transition-all cursor-pointer col-span-2 sm:col-span-1"
+          >
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Upcoming Events</span>
+            <div className="text-2xl font-black text-slate-900 mt-1">{totalUpcomingEvents}</div>
+            <span className="text-[11px] text-sky-600 font-semibold">Analytics &amp; CSV &rarr;</span>
+          </button>
         </div>
 
         {/* TAB 1: Centralized Requests & Approvals */}
@@ -574,14 +755,14 @@ export function AdminPortalView({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => setRequestFilter('all')}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                       requestFilter === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
-                    All ({budgetRequests.length + joinRequests.length})
+                    All ({budgetRequests.length + spaceRequests.length + joinRequests.length})
                   </button>
                   <button
                     onClick={() => setRequestFilter('budget')}
@@ -589,7 +770,15 @@ export function AdminPortalView({
                       requestFilter === 'budget' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
-                    Budget Requests ({budgetRequests.length})
+                    Budget ({budgetRequests.length})
+                  </button>
+                  <button
+                    onClick={() => setRequestFilter('space')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                      requestFilter === 'space' ? 'bg-purple-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    Event &amp; Space ({spaceRequests.length})
                   </button>
                   <button
                     onClick={() => setRequestFilter('joins')}
@@ -597,10 +786,17 @@ export function AdminPortalView({
                       requestFilter === 'joins' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
-                    Join Applications ({joinRequests.length})
+                    Join Apps ({joinRequests.length})
                   </button>
                 </div>
               </div>
+
+              {requestActionError && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>{requestActionError}</span>
+                </div>
+              )}
 
               {/* Budget Requests Table/Cards */}
               {(requestFilter === 'all' || requestFilter === 'budget') && (
@@ -629,8 +825,20 @@ export function AdminPortalView({
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-3">
-                            <span className="text-lg font-black text-slate-900">${bgt.amount}</span>
+                          <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs">
+                              <span className="text-slate-400 font-bold">$</span>
+                              <input
+                                type="number"
+                                min={10}
+                                value={approvedAmountInput[bgt.id] ?? String(bgt.amount)}
+                                onChange={(e) =>
+                                  setApprovedAmountInput({ ...approvedAmountInput, [bgt.id]: e.target.value })
+                                }
+                                aria-label={`Approved amount for ${bgt.title}`}
+                                className="w-20 font-black text-slate-900 focus:outline-none"
+                              />
+                            </div>
                             <span
                               className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
                                 bgt.status === 'Approved'
@@ -659,7 +867,7 @@ export function AdminPortalView({
                         <div className="pt-2 border-t border-slate-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <input
                             type="text"
-                            placeholder="Add administrative review notes (optional)..."
+                            placeholder="Review notes (required if declining)..."
                             value={decisionNotesInput[bgt.id] || ''}
                             onChange={(e) =>
                               setDecisionNotesInput({ ...decisionNotesInput, [bgt.id]: e.target.value })
@@ -678,7 +886,7 @@ export function AdminPortalView({
                               onClick={() => handleBudgetDecision(bgt.id, 'Rejected')}
                               className="px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 text-xs font-semibold transition-colors"
                             >
-                              Reject
+                              Decline
                             </button>
                             <button
                               onClick={() => handleBudgetDecision(bgt.id, 'Approved')}
@@ -692,6 +900,98 @@ export function AdminPortalView({
                       </div>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {/* Event & Space Booking Requests Queue (A-05) */}
+              {(requestFilter === 'all' || requestFilter === 'space') && (
+                <div className="space-y-4 pt-6 border-t border-slate-200">
+                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                    <Building2 className="w-4 h-4 text-purple-600" />
+                    <span>Event &amp; Campus Space Booking Requests</span>
+                  </div>
+
+                  {spaceRequests.length === 0 ? (
+                    <div className="p-6 text-center bg-slate-50 border border-dashed border-slate-200 rounded-xl text-xs text-slate-500">
+                      No pending space/venue requests from clubs.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3">
+                      {spaceRequests.map((sr) => (
+                        <div key={sr.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3 text-xs">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800">
+                                  {sr.clubName}
+                                </span>
+                                <h4 className="text-sm font-bold text-slate-900">{sr.eventTitle}</h4>
+                              </div>
+                              <div className="text-slate-600 mt-1">
+                                {sr.date} · {sr.startTime}–{sr.endTime} · Room/Venue: <strong>{sr.room}</strong> · Est. {sr.expectedAttendance} attendees · Cost: ${sr.estimatedCost}
+                              </div>
+                            </div>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold self-start sm:self-center ${
+                                sr.status === 'Approved'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : sr.status === 'Declined'
+                                  ? 'bg-red-100 text-red-800'
+                                  : sr.status === 'Changes Requested'
+                                  ? 'bg-purple-100 text-purple-800'
+                                  : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {sr.status}
+                            </span>
+                          </div>
+                          <div className="p-2.5 rounded-lg bg-white border border-slate-200 text-slate-700">
+                            <strong>Setup Needs:</strong> {sr.setupNeeds} (Submitted by {sr.submittedBy})
+                          </div>
+                          {sr.adminFeedback && (
+                            <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-950">
+                              <strong>Admin Note ({sr.reviewedBy}):</strong> {sr.adminFeedback}
+                            </div>
+                          )}
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+                            <input
+                              type="text"
+                              placeholder="Reviewer note (required to request changes or decline)..."
+                              value={decisionNotesInput[sr.id] || ''}
+                              onChange={(e) =>
+                                setDecisionNotesInput({ ...decisionNotesInput, [sr.id]: e.target.value })
+                              }
+                              className="flex-1 p-2 rounded-lg border border-slate-300 text-xs bg-white"
+                            />
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleSpaceDecision(sr, 'Changes Requested')}
+                                className="px-2.5 py-1.5 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold cursor-pointer"
+                              >
+                                Request Changes
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleSpaceDecision(sr, 'Declined')}
+                                className="px-2.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 font-semibold cursor-pointer"
+                              >
+                                Decline
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleSpaceDecision(sr, 'Approved', true)}
+                                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer flex items-center gap-1"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>Approve &amp; Publish Event</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1199,7 +1499,7 @@ export function AdminPortalView({
                   <span className="text-[11px] font-bold text-slate-700 block">Configured Channels on Public Directory:</span>
                   <div className="flex flex-wrap gap-2">
                     {adminWhatsappInput.trim() && (
-                      <span className="px-2.5 py-1 rounded-lg bg-[#25D366] text-white text-[11px] font-bold flex items-center gap-1">
+                      <span className="px-2.5 py-1 rounded-lg bg-[#0F7A3E] text-white text-[11px] font-bold flex items-center gap-1">
                         <MessageCircle className="w-3 h-3" /> WhatsApp
                       </span>
                     )}
@@ -1383,20 +1683,316 @@ export function AdminPortalView({
                         </div>
 
                         {ev.eventId.startsWith('event-custom-') && (
-                          <button
-                            type="button"
-                            onClick={() => handleAdminDeleteEvent(ev.eventId, ev.title)}
-                            className="p-1 rounded text-red-500 hover:bg-red-50 cursor-pointer shrink-0"
-                            title="Delete custom event"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAdminEditingEventId(ev.eventId);
+                                setAdminEventTitle(ev.title);
+                                setAdminEventDate(ev.date);
+                                setAdminEventTime(ev.time);
+                                setAdminEventFormat(ev.format);
+                                setAdminEventLocation(ev.location);
+                                setAdminEventUrl(ev.url || '');
+                                setAdminEventDescription(ev.description || '');
+                                setShowAdminAddEventForm(true);
+                              }}
+                              className="p-1 rounded text-slate-600 hover:bg-slate-200 cursor-pointer"
+                              title="Edit custom event"
+                            >
+                              <Edit3 className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleAdminDeleteEvent(ev.eventId, ev.title)}
+                              className="p-1 rounded text-red-500 hover:bg-red-50 cursor-pointer"
+                              title="Delete custom event"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         )}
                       </div>
                     ))
                   )}
                 </div>
               </div>
+            </div>
+
+            {/* Governance, Advisor, Budget Cap & Suspend Controls (A-06) */}
+            <form onSubmit={handleAdminGovernanceSave} className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                  <h4 className="font-extrabold text-slate-900 text-sm">Club Charter Governance, Advisor &amp; Budget Cap</h4>
+                  <p className="text-[11px] text-slate-500">
+                    Manage advisor assignment, semester SAF funding cap, or temporarily suspend visibility for {selectedManageClubObj.name}.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleToggleSuspendClub}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer self-start ${
+                    adminClubSuspended
+                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                      : 'bg-red-50 hover:bg-red-100 text-red-700 border border-red-200'
+                  }`}
+                >
+                  <Ban className="w-3.5 h-3.5" />
+                  <span>{adminClubSuspended ? 'Reactivate Club Charter' : 'Suspend Club from Public Directory'}</span>
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Assigned Advisor (Internal Governance)</label>
+                  <input
+                    type="text"
+                    value={adminAdvisorInput}
+                    onChange={(e) => setAdminAdvisorInput(e.target.value)}
+                    placeholder="Optional Student Life Advisor name"
+                    className="w-full p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Semester Budget Cap ($ USD)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    step={50}
+                    value={adminBudgetCapInput}
+                    onChange={(e) => setAdminBudgetCapInput(e.target.value)}
+                    className="w-full p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold"
+                  />
+                </div>
+                <div className="flex items-end">
+                  <button
+                    type="submit"
+                    className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer"
+                  >
+                    Save Club Governance Settings
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* TAB 5: Reports & Analytics (A-03) */}
+        {activeTab === 'reports' && (
+          <div className="space-y-6 animate-in fade-in duration-200">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Student Life Reports &amp; Club Analytics</h3>
+                <p className="text-xs text-slate-500">
+                  Live per-club metrics for membership, scheduled events, RSVPs, and budget allocations.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={reportClubFilter}
+                  onChange={(e) => setReportClubFilter(e.target.value)}
+                  className="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold"
+                >
+                  <option value="all">All Clubs ({CLUBS_DATA.length})</option>
+                  {CLUBS_DATA.map((c) => (
+                    <option key={c.clubId} value={c.clubId}>
+                      {c.name} ({c.shortCode})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const csv = ecosystemStore.exportGovernanceReportCsv(reportClubFilter);
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `cuny-sps-club-analytics-${reportClubFilter}.csv`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                    showToast('Exported analytics table to CSV.');
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#C4F500]" />
+                  <span>Export CSV</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Print / Save PDF</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[11px]">
+                    <th className="p-3.5">Student Organization</th>
+                    <th className="p-3.5">Category</th>
+                    <th className="p-3.5">Club Members</th>
+                    <th className="p-3.5">Events</th>
+                    <th className="p-3.5">Total RSVPs</th>
+                    <th className="p-3.5">Budget Cap</th>
+                    <th className="p-3.5">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {(reportClubFilter === 'all' ? CLUBS_DATA : CLUBS_DATA.filter((c) => c.clubId === reportClubFilter)).map((club) => {
+                    const memberTotal = ecosystemStore.getMembers(club.clubId).length;
+                    const eventTotal = ecosystemStore.getClubEvents(club.clubId).length;
+                    const rsvpTotal = ecosystemStore.getClubRsvps(club.clubId).length;
+                    const gov = ecosystemStore.getClubGovernance(club.clubId);
+                    return (
+                      <tr key={club.clubId} className="hover:bg-slate-50/70">
+                        <td className="p-3.5 font-bold text-slate-900">
+                          {club.name} <span className="text-slate-400 font-mono">({club.shortCode})</span>
+                        </td>
+                        <td className="p-3.5 text-slate-600">{club.category}</td>
+                        <td className="p-3.5 font-semibold text-blue-700">{memberTotal}</td>
+                        <td className="p-3.5 font-semibold text-slate-900">{eventTotal}</td>
+                        <td className="p-3.5 font-semibold text-indigo-700">{rsvpTotal}</td>
+                        <td className="p-3.5 font-bold text-emerald-700">${gov.budgetCap}</td>
+                        <td className="p-3.5">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              gov.suspended ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'
+                            }`}
+                          >
+                            {gov.suspended ? 'Suspended' : 'Active'}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 6: Platform Announcements (A-07) */}
+        {activeTab === 'announcements' && (
+          <div className="space-y-6 animate-in fade-in duration-200">
+            <form onSubmit={handleCreateAnnouncement} className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Post Campus-Wide Student Life Announcement</h3>
+                <p className="text-xs text-slate-500">
+                  Pinned announcements appear automatically at the top of every Club Officer and Club Member dashboard.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <input
+                  type="text"
+                  required
+                  placeholder="Announcement Title *"
+                  value={annTitle}
+                  onChange={(e) => setAnnTitle(e.target.value)}
+                  className="sm:col-span-2 p-2.5 rounded-xl border border-slate-300 bg-slate-50"
+                />
+                <select
+                  value={annPriority}
+                  onChange={(e) => setAnnPriority(e.target.value as 'Normal' | 'Important' | 'Critical')}
+                  className="p-2.5 rounded-xl border border-slate-300 bg-slate-50 font-semibold"
+                >
+                  <option value="Normal">Normal Notice</option>
+                  <option value="Important">Important Notice</option>
+                  <option value="Critical">Critical Update</option>
+                </select>
+              </div>
+              <textarea
+                rows={2}
+                required
+                placeholder="Write announcement details, deadlines, or policy updates..."
+                value={annMessage}
+                onChange={(e) => setAnnMessage(e.target.value)}
+                className="w-full p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="flex items-center gap-2">
+                    <label className="font-semibold text-slate-700">Deadline (Optional):</label>
+                    <input
+                      type="date"
+                      value={annDeadline}
+                      onChange={(e) => setAnnDeadline(e.target.value)}
+                      className="p-2 rounded-lg border border-slate-300 bg-slate-50 text-xs"
+                    />
+                  </div>
+                  <label className="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                    <input type="checkbox" checked={annPin} onChange={(e) => setAnnPin(e.target.checked)} />
+                    <span>Pin to top of Officer &amp; Member dashboards</span>
+                  </label>
+                </div>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs cursor-pointer flex items-center gap-1.5"
+                >
+                  <Megaphone className="w-3.5 h-3.5" />
+                  <span>Publish Announcement</span>
+                </button>
+              </div>
+            </form>
+
+            <div className="space-y-3">
+              {announcements.map((ann) => (
+                <div key={ann.id} className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {ann.pinned && (
+                        <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold flex items-center gap-1">
+                          <Pin className="w-3 h-3" /> Pinned
+                        </span>
+                      )}
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          ann.priority === 'Critical'
+                            ? 'bg-red-100 text-red-800'
+                            : ann.priority === 'Important'
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-blue-100 text-blue-800'
+                        }`}
+                      >
+                        {ann.priority}
+                      </span>
+                      <span className="text-sm font-bold text-slate-900">{ann.title}</span>
+                    </div>
+                    <p className="text-slate-700">{ann.message}</p>
+                    <div className="text-[11px] text-slate-400">
+                      Posted by {ann.postedBy} {ann.deadline ? `· Deadline: ${ann.deadline}` : ''}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        ecosystemStore.togglePinAnnouncement(ann.id);
+                        showToast(ann.pinned ? 'Unpinned announcement.' : 'Pinned announcement to all dashboards.');
+                      }}
+                      className="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 font-semibold cursor-pointer"
+                    >
+                      {ann.pinned ? 'Unpin' : 'Pin'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        ecosystemStore.deleteAnnouncement(ann.id);
+                        showToast('Deleted announcement.');
+                      }}
+                      className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
+                      aria-label="Delete announcement"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}

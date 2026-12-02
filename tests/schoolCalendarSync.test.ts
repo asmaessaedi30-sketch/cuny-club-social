@@ -72,6 +72,20 @@ test('Direct School Calendar Connection: Generates CUNY SPS Outlook (@spsmail.cu
   assert.match(outlookUrl, /^https:\/\/outlook\.office\.com\/calendar\/0\/deeplink\/compose/);
   assert.match(outlookUrl, /subject=%5BArtificial\+Intelligence\+Club%5D\+AI\+Prompt\+Engineering\+Workshop/);
   assert.match(outlookUrl, /location=Zoom\+%28Virtual%29/);
+  // 2026-11-25 7:30 PM EST = 2026-11-26T00:30:00Z
+  assert.match(outlookUrl, /startdt=2026-11-26T00%3A30%3A00Z/);
+  assert.match(outlookUrl, /enddt=2026-11-26T01%3A30%3A00Z/);
+
+  // F-01 regression: 6:00 PM Dec 1 EST -> 23:00Z to Dec 2 00:00Z
+  const dec6pm: DiscoveryEvent = { ...mockEvent, date: '2026-12-01', time: '6:00 PM' };
+  const decUrl = getOutlookCalendarUrl(dec6pm);
+  assert.match(decUrl, /startdt=2026-12-01T23%3A00%3A00Z/);
+  assert.match(decUrl, /enddt=2026-12-02T00%3A00%3A00Z/);
+
+  // Daylight Saving Time (July = EDT, UTC-4): 6:00 PM EDT -> 22:00Z
+  const summerEvt: DiscoveryEvent = { ...mockEvent, date: '2026-07-15', time: '6:00 PM' };
+  const summerUrl = getOutlookCalendarUrl(summerEvt);
+  assert.match(summerUrl, /startdt=2026-07-15T22%3A00%3A00Z/);
 });
 
 test('Direct School Calendar Connection: Generates Google Calendar Web compose URL', () => {
@@ -79,6 +93,15 @@ test('Direct School Calendar Connection: Generates Google Calendar Web compose U
   assert.match(googleUrl, /^https:\/\/calendar\.google\.com\/calendar\/render/);
   assert.match(googleUrl, /action=TEMPLATE/);
   assert.match(googleUrl, /Artificial%20Intelligence%20Club/);
+  assert.match(googleUrl, /ctz=America%2FNew_York/);
+  assert.match(googleUrl, /dates=20261125T193000\/20261125T203000/);
+
+  // F-01 regression: 6:00 PM Dec 1 -> 18:00 to 19:00 same day; 11:30 PM -> wraps to next day 00:30
+  const dec6pm: DiscoveryEvent = { ...mockEvent, date: '2026-12-01', time: '6:00 PM' };
+  assert.match(getGoogleCalendarUrl(dec6pm), /dates=20261201T180000\/20261201T190000/);
+
+  const lateEvt: DiscoveryEvent = { ...mockEvent, date: '2026-12-01', time: '11:30 PM' };
+  assert.match(getGoogleCalendarUrl(lateEvt), /dates=20261201T233000\/20261202T003000/);
 });
 
 test('Direct School Calendar Links: Official CUNY SPS OpenLab and Student Life portals', () => {

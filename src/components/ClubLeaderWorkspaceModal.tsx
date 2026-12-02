@@ -29,7 +29,15 @@ import {
   MessageCircle,
   Instagram,
   CalendarCheck,
-  Trash2
+  Trash2,
+  Edit3,
+  HelpCircle,
+  BookOpen,
+  MessageSquare,
+  FolderOpen,
+  BarChart3,
+  Megaphone,
+  Pin
 } from 'lucide-react';
 import {
   ecosystemStore,
@@ -37,10 +45,12 @@ import {
   ClubMemberRecord,
   JoinClubRequest,
   BudgetRequest,
-  CollaborationRequest
+  CollaborationRequest,
+  SpaceBookingRequest
 } from '../data/ecosystemStore';
 import { CLUBS_DATA, DiscoveryEvent } from '../data/clubDiscoveryData';
 import { ClubLeaderTasksBoard } from './ClubLeaderTasksBoard';
+import { ClubCommunityToolsPanel } from './ClubCommunityToolsPanel';
 import { canLeaderAccessClub } from '../utils/rbac';
 
 interface ClubLeaderWorkspaceModalProps {
@@ -88,12 +98,28 @@ export function ClubLeaderWorkspaceModal({
   const assignedClubId = authorizedClubs[0] || currentUser.associatedClubId || 'club-ai';
 
   const [activeClubId, setActiveClubId] = useState<string>(assignedClubId);
-  const [activeTab, setActiveTab] = useState<'tasks' | 'roster' | 'join-requests' | 'budget' | 'collaborations' | 'events' | 'socials'>('tasks');
+  const [activeTab, setActiveTab] = useState<
+    | 'tasks'
+    | 'roster'
+    | 'join-requests'
+    | 'budget'
+    | 'space-requests'
+    | 'collaborations'
+    | 'events'
+    | 'socials'
+    | 'questions'
+    | 'blog'
+    | 'forums'
+    | 'resources'
+    | 'analytics'
+    | 'broadcasts'
+  >('tasks');
 
   // Local state subscribed to ecosystemStore
   const [members, setMembers] = useState<ClubMemberRecord[]>([]);
   const [joinRequests, setJoinRequests] = useState<JoinClubRequest[]>([]);
   const [budgetRequests, setBudgetRequests] = useState<BudgetRequest[]>([]);
+  const [spaceRequests, setSpaceRequests] = useState<SpaceBookingRequest[]>([]);
   const [collabRequests, setCollabRequests] = useState<CollaborationRequest[]>([]);
   const [tasksCount, setTasksCount] = useState<number>(0);
   const [events, setEvents] = useState<DiscoveryEvent[]>([]);
@@ -106,6 +132,17 @@ export function ClubLeaderWorkspaceModal({
   const [budgetJustification, setBudgetJustification] = useState('');
   const [budgetDate, setBudgetDate] = useState('');
 
+  // Space / Venue Request state (O-08)
+  const [showSpaceForm, setShowSpaceForm] = useState(false);
+  const [spaceEventTitle, setSpaceEventTitle] = useState('');
+  const [spaceDate, setSpaceDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [spaceStartTime, setSpaceStartTime] = useState('6:00 PM');
+  const [spaceEndTime, setSpaceEndTime] = useState('7:30 PM');
+  const [spaceRoom, setSpaceRoom] = useState('Any Available Room');
+  const [spaceAttendance, setSpaceAttendance] = useState(30);
+  const [spaceSetupNeeds, setSpaceSetupNeeds] = useState('');
+  const [spaceCost, setSpaceCost] = useState(0);
+
   const [showCollabForm, setShowCollabForm] = useState(false);
   const [targetClubId, setTargetClubId] = useState('club-book');
   const [collabTitle, setCollabTitle] = useState('');
@@ -114,8 +151,9 @@ export function ClubLeaderWorkspaceModal({
   const [collabPitch, setCollabPitch] = useState('');
   const [collabAttendees, setCollabAttendees] = useState(35);
 
-  // Event creation form state
+  // Event creation/edit form state
   const [showAddEventForm, setShowAddEventForm] = useState(false);
+  const [editingEventId, setEditingEventId] = useState<string | null>(null);
   const [newEventTitle, setNewEventTitle] = useState('');
   const [newEventDate, setNewEventDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [newEventTime, setNewEventTime] = useState('7:00 PM');
@@ -124,10 +162,14 @@ export function ClubLeaderWorkspaceModal({
   const [newEventUrl, setNewEventUrl] = useState('');
   const [newEventDescription, setNewEventDescription] = useState('');
 
-  // Social accounts state (WhatsApp, Instagram, Website)
+  // Social accounts & club profile state
   const [whatsappInput, setWhatsappInput] = useState('');
   const [instagramInput, setInstagramInput] = useState('');
   const [websiteInput, setWebsiteInput] = useState('');
+  const [facebookInput, setFacebookInput] = useState('');
+  const [linkedinInput, setLinkedinInput] = useState('');
+  const [clubDescInput, setClubDescInput] = useState('');
+  const [clubEmailInput, setClubEmailInput] = useState('');
 
   const [actionSuccessNotice, setActionSuccessNotice] = useState<string | null>(null);
 
@@ -135,8 +177,8 @@ export function ClubLeaderWorkspaceModal({
   const effectiveClubId = isAdmin
     ? activeClubId
     : authorizedClubs.includes(activeClubId)
-    ? activeClubId
-    : (authorizedClubs[0] || assignedClubId);
+      ? activeClubId
+      : (authorizedClubs[0] || assignedClubId);
 
   const isAccessDenied = !canLeaderAccessClub(currentUser, effectiveClubId);
 
@@ -144,6 +186,7 @@ export function ClubLeaderWorkspaceModal({
     setMembers(ecosystemStore.getMembers(effectiveClubId));
     setJoinRequests(ecosystemStore.getJoinRequests(effectiveClubId));
     setBudgetRequests(ecosystemStore.getBudgetRequests(effectiveClubId));
+    setSpaceRequests(ecosystemStore.getSpaceRequests(effectiveClubId));
     setCollabRequests(ecosystemStore.getCollaborationRequests(effectiveClubId));
     setTasksCount(ecosystemStore.getClubTasks(effectiveClubId).length);
     setEvents(ecosystemStore.getClubEvents(effectiveClubId));
@@ -152,6 +195,14 @@ export function ClubLeaderWorkspaceModal({
     setWhatsappInput(socials.whatsapp || '');
     setInstagramInput(socials.instagram || '');
     setWebsiteInput(socials.website || '');
+    setFacebookInput(socials.facebook || '');
+    setLinkedinInput(socials.linkedin || '');
+
+    const clubObj = CLUBS_DATA.find((c) => c.clubId === effectiveClubId);
+    if (clubObj) {
+      setClubDescInput(clubObj.description || '');
+      setClubEmailInput(clubObj.contactEmail || '');
+    }
   };
 
   useEffect(() => {
@@ -250,6 +301,26 @@ export function ClubLeaderWorkspaceModal({
     if (isAccessDenied) return;
     if (!newEventTitle.trim() || !newEventDate) return;
 
+    if (editingEventId) {
+      ecosystemStore.updateEvent(editingEventId, {
+        title: newEventTitle.trim(),
+        description: newEventDescription.trim() || `Official meeting for ${currentClub.name} on CUNY SPS Campus.`,
+        date: newEventDate,
+        time: newEventTime.trim() || '7:00 PM',
+        format: newEventFormat,
+        location: newEventLocation.trim() || 'Zoom (Virtual)',
+        url: newEventUrl.trim() || undefined,
+      });
+      setEditingEventId(null);
+      setShowAddEventForm(false);
+      setNewEventTitle('');
+      setNewEventDescription('');
+      setNewEventUrl('');
+      setActionSuccessNotice(`Updated "${newEventTitle.trim()}" on club calendar!`);
+      setTimeout(() => setActionSuccessNotice(null), 4000);
+      return;
+    }
+
     const newEvent: DiscoveryEvent = {
       eventId: `event-custom-${Date.now()}`,
       clubId: currentClub.clubId,
@@ -272,6 +343,33 @@ export function ClubLeaderWorkspaceModal({
     setTimeout(() => setActionSuccessNotice(null), 4000);
   };
 
+  const handleSpaceSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isAccessDenied || !spaceEventTitle.trim()) return;
+
+    ecosystemStore.submitSpaceRequest({
+      clubId: currentClub.clubId,
+      clubName: currentClub.name,
+      eventTitle: spaceEventTitle.trim(),
+      date: spaceDate,
+      startTime: spaceStartTime.trim() || '6:00 PM',
+      endTime: spaceEndTime.trim() || '7:30 PM',
+      room: spaceRoom.trim() || 'Any Available Room',
+      expectedAttendance: Number(spaceAttendance) || 25,
+      setupNeeds: spaceSetupNeeds.trim() || 'Standard room seating & AV/projector',
+      estimatedCost: Number(spaceCost) || 0,
+      submittedBy: currentUser.name,
+      submitterEmail: currentUser.email,
+    });
+
+    setShowSpaceForm(false);
+    setSpaceEventTitle('');
+    setSpaceSetupNeeds('');
+    setSpaceCost(0);
+    setActionSuccessNotice(`Space & event booking request dispatched to Student Life Admins.`);
+    setTimeout(() => setActionSuccessNotice(null), 4000);
+  };
+
   const handleDeleteEvent = (eventId: string, title: string) => {
     if (isAccessDenied) return;
     ecosystemStore.deleteEvent(eventId);
@@ -287,13 +385,27 @@ export function ClubLeaderWorkspaceModal({
       whatsapp: whatsappInput.trim(),
       instagram: instagramInput.trim(),
       website: websiteInput.trim(),
+      facebook: facebookInput.trim(),
+      linkedin: linkedinInput.trim(),
     });
+    if (clubDescInput.trim() || clubEmailInput.trim()) {
+      ecosystemStore.updateClubProfile(effectiveClubId, {
+        description: clubDescInput.trim() || undefined,
+        contactEmail: clubEmailInput.trim() || undefined,
+      });
+    }
 
-    setActionSuccessNotice(`Social media accounts updated for ${currentClub.name}! Public directory buttons refreshed.`);
+    setActionSuccessNotice(`Club profile & social media accounts updated for ${currentClub.name}! Public directory refreshed.`);
     setTimeout(() => setActionSuccessNotice(null), 4000);
   };
 
   const pendingJoinCount = joinRequests.filter((r) => r.status === 'Pending').length;
+  const waitingQuestionsCount = ecosystemStore.getQuestions(effectiveClubId).filter((q) => q.status === 'Waiting for reply').length;
+  const pinnedAnnouncements = ecosystemStore.getAnnouncements().filter((a) => a.pinned);
+  const clubGov = ecosystemStore.getClubGovernance(effectiveClubId);
+  const approvedBudgetRequestsTotal = budgetRequests
+    .filter((b) => b.status === 'Approved')
+    .reduce((sum, b) => sum + b.amount, 0);
 
   return (
     <div
@@ -442,15 +554,31 @@ export function ClubLeaderWorkspaceModal({
           </div>
         )}
 
+        {/* Pinned Admin Announcements Banner (A-07) */}
+        {pinnedAnnouncements.length > 0 && (
+          <div className="bg-amber-50 border-b border-amber-200 px-4 sm:px-6 py-2.5 space-y-1">
+            {pinnedAnnouncements.map((ann) => (
+              <div key={ann.id} className="flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
+                <div className="flex items-center gap-2">
+                  <Pin className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                  <span className="px-1.5 py-0.5 rounded bg-amber-200/80 text-[10px] font-bold uppercase">{ann.priority}</span>
+                  <strong className="font-bold">{ann.title}:</strong>
+                  <span>{ann.message}</span>
+                </div>
+                {ann.deadline && <span className="text-[11px] font-mono text-amber-800">Deadline: {ann.deadline}</span>}
+              </div>
+            ))}
+          </div>
+        )}
+
         {/* Tab Navigation - Horizontal Scrolling without cutoff */}
         <div className="flex border-b border-slate-200 bg-slate-50 shrink-0 text-xs font-semibold px-2 sm:px-6 gap-1 sm:gap-2 pt-1.5 sm:pt-2 overflow-x-auto no-scrollbar flex-nowrap scroll-smooth">
           <button
             onClick={() => setActiveTab('tasks')}
-            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${
-              activeTab === 'tasks'
-                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${activeTab === 'tasks'
+              ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
           >
             <ClipboardList className="w-4 h-4 text-indigo-600 shrink-0" />
             <span><span className="hidden xs:inline">Deliverables &amp; </span>Tasks ({tasksCount})</span>
@@ -458,11 +586,10 @@ export function ClubLeaderWorkspaceModal({
 
           <button
             onClick={() => setActiveTab('roster')}
-            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${
-              activeTab === 'roster'
-                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${activeTab === 'roster'
+              ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
           >
             <Users className="w-4 h-4 text-indigo-600 shrink-0" />
             <span><span className="hidden xs:inline">Member </span>Directory ({members.length})</span>
@@ -470,11 +597,10 @@ export function ClubLeaderWorkspaceModal({
 
           <button
             onClick={() => setActiveTab('join-requests')}
-            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg relative ${
-              activeTab === 'join-requests'
-                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg relative ${activeTab === 'join-requests'
+              ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
           >
             <Shield className="w-4 h-4 text-indigo-600 shrink-0" />
             <span>Join Requests</span>
@@ -486,51 +612,129 @@ export function ClubLeaderWorkspaceModal({
           </button>
 
           <button
-            onClick={() => setActiveTab('budget')}
-            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${
-              activeTab === 'budget'
-                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <DollarSign className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>Budgets ({budgetRequests.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('collaborations')}
-            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${
-              activeTab === 'collaborations'
-                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Handshake className="w-4 h-4 text-purple-600 shrink-0" />
-            <span>Collabs ({collabRequests.length})</span>
-          </button>
-
-          <button
             onClick={() => setActiveTab('events')}
-            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${
-              activeTab === 'events'
-                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${activeTab === 'events'
+              ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
           >
             <Calendar className="w-4 h-4 text-amber-500 shrink-0" />
             <span>Events ({events.length})</span>
           </button>
 
           <button
+            onClick={() => setActiveTab('space-requests')}
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${activeTab === 'space-requests'
+              ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+          >
+            <Building2 className="w-4 h-4 text-blue-600 shrink-0" />
+            <span>Space Requests ({spaceRequests.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('budget')}
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${activeTab === 'budget'
+              ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+          >
+            <DollarSign className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>Budgets ({budgetRequests.length})</span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('socials')}
-            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${
-              activeTab === 'socials'
-                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${activeTab === 'socials'
+              ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
           >
             <Share2 className="w-4 h-4 text-emerald-500 shrink-0" />
-            <span>Socials &amp; Channels</span>
+            <span>Profile &amp; Socials</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('questions')}
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${activeTab === 'questions'
+              ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+          >
+            <HelpCircle className="w-4 h-4 text-indigo-600 shrink-0" />
+            <span>Questions</span>
+            {waitingQuestionsCount > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">
+                {waitingQuestionsCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={() => setActiveTab('blog')}
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${activeTab === 'blog'
+              ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+          >
+            <BookOpen className="w-4 h-4 text-indigo-600 shrink-0" />
+            <span>Blog</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('forums')}
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${activeTab === 'forums'
+              ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+          >
+            <MessageSquare className="w-4 h-4 text-indigo-600 shrink-0" />
+            <span>Forums</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('resources')}
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${activeTab === 'resources'
+              ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+          >
+            <FolderOpen className="w-4 h-4 text-indigo-600 shrink-0" />
+            <span>Resources</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('analytics')}
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${activeTab === 'analytics'
+              ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+          >
+            <BarChart3 className="w-4 h-4 text-indigo-600 shrink-0" />
+            <span>Analytics</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('broadcasts')}
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${activeTab === 'broadcasts'
+              ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+          >
+            <Megaphone className="w-4 h-4 text-indigo-600 shrink-0" />
+            <span>Broadcast</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('collaborations')}
+            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${activeTab === 'collaborations'
+              ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+          >
+            <Handshake className="w-4 h-4 text-purple-600 shrink-0" />
+            <span>Collabs ({collabRequests.length})</span>
           </button>
         </div>
 
@@ -569,757 +773,989 @@ export function ClubLeaderWorkspaceModal({
                   }}
                 />
               )}
-          {/* TAB 1: Member Directory */}
-          {activeTab === 'roster' && (
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
-                <div>
-                  <h4 className="text-base font-bold text-slate-900">Official Club Member Roster</h4>
-                  <p className="text-xs text-slate-500">Verified CUNY SPS students and faculty advisor for {currentClub.name}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  {onAddEventClick && isLeader && (
-                    <button
-                      onClick={() => {
-                        onClose();
-                        onAddEventClick();
-                      }}
-                      className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Add Club Event</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {members.map((member) => (
-                  <div
-                    key={member.memberId}
-                    className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition-all flex items-center justify-between gap-3 shadow-xs"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-800 font-bold flex items-center justify-center text-xs">
-                        {member.name.split(' ').map((n) => n[0]).join('')}
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                          <span>{member.name}</span>
-                          {member.role.includes('President') || member.role.includes('Chair') ? (
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
-                              Executive
-                            </span>
-                          ) : null}
-                        </div>
-                        <div className="text-[11px] text-slate-600 font-medium">{member.role}</div>
-                      </div>
-                    </div>
-                    <div className="text-right text-[11px] text-slate-500">
-                      <a
-                        href={`mailto:${member.email}`}
-                        className="text-indigo-600 hover:underline flex items-center gap-1 justify-end font-medium"
-                      >
-                        <Mail className="w-3 h-3" />
-                        <span>Email</span>
-                      </a>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: Review Join Requests */}
-          {activeTab === 'join-requests' && (
-            <div className="space-y-4">
-              <div className="pb-2 border-b border-slate-200">
-                <h4 className="text-base font-bold text-slate-900">Student &rarr; Club Membership Applications</h4>
-                <p className="text-xs text-slate-500">
-                  Review and accept/reject new member requests submitted by prospective CUNY SPS students.
-                </p>
-              </div>
-
-              {joinRequests.length === 0 ? (
-                <div className="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-500">
-                  <Users className="w-8 h-8 mx-auto text-slate-400 mb-2" />
-                  <p className="text-xs font-semibold">No join requests pending for {currentClub.name}.</p>
-                  <p className="text-[11px] text-slate-400 mt-1">When students click "Request to Join Club" on the discovery page, they will appear here.</p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {joinRequests.map((req) => (
-                    <div
-                      key={req.id}
-                      className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-3"
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div>
-                          <div className="text-sm font-bold text-slate-900">{req.studentName}</div>
-                          <div className="text-xs text-indigo-600 font-mono">{req.studentEmail}</div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                              req.status === 'Approved'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : req.status === 'Rejected'
-                                ? 'bg-red-100 text-red-800'
-                                : 'bg-amber-100 text-amber-800'
-                            }`}
-                          >
-                            {req.status}
-                          </span>
-                          <span className="text-[10px] text-slate-400">
-                            {new Date(req.submittedAt).toLocaleDateString()}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="p-3 bg-slate-50 rounded-lg text-xs text-slate-700 italic border border-slate-100">
-                        "{req.interestReason}"
-                      </div>
-
-                      {req.reviewedBy && (
-                        <div className="text-[11px] text-slate-500">
-                          Reviewed by {req.reviewedBy} on {new Date(req.reviewedAt!).toLocaleDateString()}
-                        </div>
-                      )}
-
-                      {/* Action buttons for pending requests */}
-                      {req.status === 'Pending' && isLeader && (
-                        <div className="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
-                          <button
-                            onClick={() => handleRejectJoin(req.id, req.studentName)}
-                            className="px-3 py-1.5 rounded-lg border border-red-300 hover:bg-red-50 text-red-700 text-xs font-semibold flex items-center gap-1 transition-colors"
-                          >
-                            <XCircle className="w-3.5 h-3.5" />
-                            <span>Decline</span>
-                          </button>
-                          <button
-                            onClick={() => handleApproveJoin(req.id, req.studentName)}
-                            className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1 shadow-xs transition-colors"
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Approve &amp; Add to Roster</span>
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* TAB 3: Budget Requests */}
-          {activeTab === 'budget' && (
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
-                <div>
-                  <h4 className="text-base font-bold text-slate-900">Club Leader &rarr; Student Association Budget Requests</h4>
-                  <p className="text-xs text-slate-500">Submit formal budget allocation requests directly to Parsh and Anthony.</p>
-                </div>
-                {isLeader && (
-                  <button
-                    onClick={() => setShowBudgetForm(!showBudgetForm)}
-                    className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors self-start"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>{showBudgetForm ? 'Cancel Request' : 'New Budget Request'}</span>
-                  </button>
-                )}
-              </div>
-
-              {/* In-app Budget Form */}
-              {showBudgetForm && (
-                <form onSubmit={handleBudgetSubmit} className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-3">
-                  <h5 className="text-xs font-bold uppercase tracking-wider text-emerald-900">Submit Formal Allocation Request</h5>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* TAB 1: Member Directory */}
+              {activeTab === 'roster' && (
+                <div className="space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Request Title:</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. AI Workshop Compute Credits"
-                        value={budgetTitle}
-                        onChange={(e) => setBudgetTitle(e.target.value)}
-                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white"
-                        required
-                      />
+                      <h4 className="text-base font-bold text-slate-900">Official Club Member Roster</h4>
+                      <p className="text-xs text-slate-500">Verified CUNY SPS students and faculty advisor for {currentClub.name}</p>
                     </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Amount Requested ($ USD):</label>
-                      <input
-                        type="number"
-                        min={10}
-                        max={5000}
-                        value={budgetAmount}
-                        onChange={(e) => setBudgetAmount(Number(e.target.value))}
-                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Expense Category:</label>
-                      <select
-                        value={budgetCategory}
-                        onChange={(e) => setBudgetCategory(e.target.value as any)}
-                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white font-medium"
-                      >
-                        <option value="Software & Compute Licenses">Software & Compute Licenses</option>
-                        <option value="Event Supplies & Refreshments">Event Supplies & Refreshments</option>
-                        <option value="Guest Speaker Honorarium">Guest Speaker Honorarium</option>
-                        <option value="Marketing & Merchandise">Marketing & Merchandise</option>
-                        <option value="Conference & Competition Travel">Conference & Competition Travel</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Target Event / Implementation Date:</label>
-                      <input
-                        type="date"
-                        value={budgetDate}
-                        onChange={(e) => setBudgetDate(e.target.value)}
-                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">Educational Justification &amp; Cost Breakdown:</label>
-                    <textarea
-                      rows={2}
-                      placeholder="Explain how this allocation directly benefits CUNY SPS students and aligns with student life policies..."
-                      value={budgetJustification}
-                      onChange={(e) => setBudgetJustification(e.target.value)}
-                      className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white"
-                      required
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                    <span>Dispatch Request to Student Association Admins</span>
-                  </button>
-                </form>
-              )}
-
-              {/* Existing Budget Requests List */}
-              <div className="space-y-3">
-                {budgetRequests.map((bgt) => (
-                  <div
-                    key={bgt.id}
-                    className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2.5"
-                  >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div>
-                        <div className="text-sm font-bold text-slate-900">{bgt.title}</div>
-                        <div className="text-xs text-slate-500">Category: {bgt.category} • Submitted by {bgt.submittedBy}</div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-extrabold text-slate-900">${bgt.amount}</span>
-                        <span
-                          className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                            bgt.status === 'Approved'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : bgt.status === 'Rejected'
-                              ? 'bg-red-100 text-red-800'
-                              : 'bg-amber-100 text-amber-800'
-                          }`}
-                        >
-                          {bgt.status}
-                        </span>
-                      </div>
-                    </div>
-
-                    <p className="text-xs text-slate-600">{bgt.justification}</p>
-
-                    {bgt.adminDecisionNotes && (
-                      <div className="p-2.5 bg-amber-50/70 border border-amber-200 rounded-lg text-xs text-amber-900">
-                        <strong>Admin Feedback ({bgt.reviewedBy}):</strong> {bgt.adminDecisionNotes}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 4: Cross-Club Collaborations */}
-          {activeTab === 'collaborations' && (
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
-                <div>
-                  <h4 className="text-base font-bold text-slate-900">Cross-Club Event Collaborations</h4>
-                  <p className="text-xs text-slate-500">Invite other CUNY SPS clubs to co-host workshops, panels, and community activities.</p>
-                </div>
-                {isLeader && (
-                  <button
-                    onClick={() => setShowCollabForm(!showCollabForm)}
-                    className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors self-start"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>{showCollabForm ? 'Cancel Invitation' : 'Invite Another Club'}</span>
-                  </button>
-                )}
-              </div>
-
-              {/* Collab Invitation Form */}
-              {showCollabForm && (
-                <form onSubmit={handleCollabSubmit} className="p-4 bg-purple-50/70 border border-purple-200 rounded-xl space-y-3">
-                  <h5 className="text-xs font-bold uppercase tracking-wider text-purple-900">Co-Host Collaboration Proposal</h5>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Target Club to Invite:</label>
-                      <select
-                        value={targetClubId}
-                        onChange={(e) => setTargetClubId(e.target.value)}
-                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none bg-white font-medium"
-                      >
-                        {CLUBS_DATA.filter((c) => c.clubId !== currentClub.clubId).map((c) => (
-                          <option key={c.clubId} value={c.clubId}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Proposed Event Title:</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Joint AI & Literature Speculative Fiction Panel"
-                        value={collabTitle}
-                        onChange={(e) => setCollabTitle(e.target.value)}
-                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none bg-white"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Proposed Date:</label>
-                      <input
-                        type="date"
-                        value={collabDate}
-                        onChange={(e) => setCollabDate(e.target.value)}
-                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none bg-white"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Format:</label>
-                      <select
-                        value={collabFormat}
-                        onChange={(e) => setCollabFormat(e.target.value as any)}
-                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none bg-white font-medium"
-                      >
-                        <option value="Virtual (Zoom)">Virtual (Zoom)</option>
-                        <option value="In-Person (Manhattan Campus)">In-Person (Manhattan Campus)</option>
-                        <option value="Hybrid">Hybrid</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Expected Attendees:</label>
-                      <input
-                        type="number"
-                        min={5}
-                        max={500}
-                        value={collabAttendees}
-                        onChange={(e) => setCollabAttendees(Number(e.target.value))}
-                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none bg-white"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">Co-Hosting Pitch &amp; Role Sharing:</label>
-                    <textarea
-                      rows={2}
-                      placeholder="Outline why this joint session is exciting for both student communities and how roles will be divided..."
-                      value={collabPitch}
-                      onChange={(e) => setCollabPitch(e.target.value)}
-                      className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none bg-white"
-                      required
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                    <span>Send Collaboration Invitation</span>
-                  </button>
-                </form>
-              )}
-
-              {/* Collab List */}
-              <div className="space-y-3">
-                {collabRequests.map((collab) => (
-                  <div
-                    key={collab.id}
-                    className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2.5"
-                  >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div>
-                        <div className="text-sm font-bold text-slate-900">{collab.eventTitle}</div>
-                        <div className="text-xs text-purple-700 font-medium">
-                          {collab.initiatingClubName} &harr; {collab.targetClubName}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                            collab.status === 'Accepted'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : collab.status === 'Declined'
-                              ? 'bg-red-100 text-red-800'
-                              : 'bg-amber-100 text-amber-800'
-                          }`}
-                        >
-                          {collab.status}
-                        </span>
-                        <span className="text-[10px] text-slate-400">Date: {collab.proposedDate}</span>
-                      </div>
-                    </div>
-
-                    <p className="text-xs text-slate-600">{collab.pitchDescription}</p>
-
-                    {collab.responseNotes && (
-                      <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700">
-                        <strong>Response Notes ({collab.respondedBy}):</strong> {collab.responseNotes}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 5: Club Events & Campus Calendar */}
-          {activeTab === 'events' && (
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
-                <div>
-                  <h4 className="text-base font-bold text-slate-900">Club Meetings &amp; Campus Events</h4>
-                  <p className="text-xs text-slate-500">
-                    Publish meetings, workshops, and watch parties for {currentClub.name}. Live synced with campus calendar.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowAddEventForm(!showAddEventForm)}
-                  className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors self-start sm:self-auto cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>{showAddEventForm ? 'Close Event Form' : 'Add New Event'}</span>
-                </button>
-              </div>
-
-              {showAddEventForm && (
-                <form
-                  onSubmit={handleEventSubmit}
-                  className="p-4 rounded-xl border border-amber-300 bg-amber-50/50 space-y-3.5 animate-in fade-in duration-200"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                      <CalendarCheck className="w-4 h-4 text-amber-600" />
-                      Add Event for {currentClub.name}
-                    </span>
-                    <span className="text-[10px] text-amber-800 font-semibold px-2 py-0.5 rounded-full bg-amber-200/70">
-                      Scoped to {currentClub.name}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Event Title *</label>
-                      <input
-                        type="text"
-                        required
-                        value={newEventTitle}
-                        onChange={(e) => setNewEventTitle(e.target.value)}
-                        placeholder="e.g. AI Prompt Engineering & Hack Night"
-                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Date *</label>
-                      <input
-                        type="date"
-                        required
-                        value={newEventDate}
-                        onChange={(e) => setNewEventDate(e.target.value)}
-                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Time (EST) *</label>
-                      <input
-                        type="text"
-                        required
-                        value={newEventTime}
-                        onChange={(e) => setNewEventTime(e.target.value)}
-                        placeholder="e.g. 7:00 PM"
-                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Format *</label>
-                      <select
-                        value={newEventFormat}
-                        onChange={(e) => setNewEventFormat(e.target.value)}
-                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white font-medium"
-                      >
-                        <option value="Virtual">Virtual (Zoom / Teams)</option>
-                        <option value="In-Person">In-Person</option>
-                        <option value="Hybrid">Hybrid</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Location Details</label>
-                      <input
-                        type="text"
-                        value={newEventLocation}
-                        onChange={(e) => setNewEventLocation(e.target.value)}
-                        placeholder="Zoom link or campus room"
-                        className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">Registration / OpenLab Link (Optional)</label>
-                    <input
-                      type="url"
-                      value={newEventUrl}
-                      onChange={(e) => setNewEventUrl(e.target.value)}
-                      placeholder="https://openlab.sps.cuny.edu/events/..."
-                      className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">Description (Optional)</label>
-                    <textarea
-                      rows={2}
-                      value={newEventDescription}
-                      onChange={(e) => setNewEventDescription(e.target.value)}
-                      placeholder="Brief overview of meeting agenda, guest speakers, or materials..."
-                      className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-end gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => setShowAddEventForm(false)}
-                      className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-200/50 rounded-lg transition-colors cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      className="px-4 py-1.5 rounded-lg bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <CalendarCheck className="w-3.5 h-3.5" />
-                      <span>Publish Event</span>
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              {/* Event Cards List */}
-              <div className="space-y-3">
-                {events.length === 0 ? (
-                  <div className="p-8 text-center bg-slate-50 border border-slate-200 rounded-xl text-slate-500 text-xs">
-                    No events scheduled yet for {currentClub.name}. Click &quot;Add New Event&quot; above to schedule a meeting!
-                  </div>
-                ) : (
-                  events.map((ev) => (
-                    <div
-                      key={ev.eventId}
-                      className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-indigo-300 transition-all"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-bold text-slate-900">{ev.title}</span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">
-                            {ev.format}
-                          </span>
-                        </div>
-                        <div className="text-xs text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1">
-                          <span>📅 {ev.date}</span>
-                          <span>⏰ {ev.time}</span>
-                          <span>📍 {ev.location}</span>
-                        </div>
-                        {ev.description && (
-                          <p className="text-xs text-slate-500 line-clamp-2 pt-1">{ev.description}</p>
-                        )}
-                        {ev.url && (
-                          <a
-                            href={ev.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] text-indigo-600 hover:text-indigo-800 font-semibold pt-1"
-                          >
-                            <span>Open Meeting Link</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        )}
-                      </div>
-
-                      {ev.eventId.startsWith('event-custom-') && (
+                    <div className="flex items-center gap-2">
+                      {onAddEventClick && isLeader && (
                         <button
-                          type="button"
-                          onClick={() => handleDeleteEvent(ev.eventId, ev.title)}
-                          className="px-2.5 py-1.5 rounded-lg text-red-600 hover:bg-red-50 border border-red-200 text-xs font-semibold flex items-center gap-1 self-end sm:self-center transition-colors cursor-pointer shrink-0"
-                          title="Delete this custom event"
+                          onClick={() => {
+                            onClose();
+                            onAddEventClick();
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>Delete</span>
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Add Club Event</span>
                         </button>
                       )}
                     </div>
-                  ))
-                )}
-              </div>
-            </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {members.map((member) => (
+                      <div
+                        key={member.memberId}
+                        className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition-all flex items-center justify-between gap-3 shadow-xs"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-800 font-bold flex items-center justify-center text-xs">
+                            {member.name.split(' ').map((n) => n[0]).join('')}
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                              <span>{member.name}</span>
+                              {member.role.includes('President') || member.role.includes('Chair') ? (
+                                <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                                  Executive
+                                </span>
+                              ) : null}
+                            </div>
+                            <div className="text-[11px] text-slate-600 font-medium">{member.role}</div>
+                          </div>
+                        </div>
+                        <div className="text-right text-[11px] text-slate-500">
+                          <a
+                            href={`mailto:${member.email}`}
+                            className="text-indigo-600 hover:underline flex items-center gap-1 justify-end font-medium"
+                          >
+                            <Mail className="w-3 h-3" />
+                            <span>Email</span>
+                          </a>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 2: Review Join Requests */}
+              {activeTab === 'join-requests' && (
+                <div className="space-y-4">
+                  <div className="pb-2 border-b border-slate-200">
+                    <h4 className="text-base font-bold text-slate-900">Student &rarr; Club Membership Applications</h4>
+                    <p className="text-xs text-slate-500">
+                      Review and accept/reject new member requests submitted by prospective CUNY SPS students.
+                    </p>
+                  </div>
+
+                  {joinRequests.length === 0 ? (
+                    <div className="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-500">
+                      <Users className="w-8 h-8 mx-auto text-slate-400 mb-2" />
+                      <p className="text-xs font-semibold">No join requests pending for {currentClub.name}.</p>
+                      <p className="text-[11px] text-slate-400 mt-1">When students click "Request to Join Club" on the discovery page, they will appear here.</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {joinRequests.map((req) => (
+                        <div
+                          key={req.id}
+                          className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-3"
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                              <div className="text-sm font-bold text-slate-900">{req.studentName}</div>
+                              <div className="text-xs text-indigo-600 font-mono">{req.studentEmail}</div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${req.status === 'Approved'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : req.status === 'Rejected'
+                                    ? 'bg-red-100 text-red-800'
+                                    : 'bg-amber-100 text-amber-800'
+                                  }`}
+                              >
+                                {req.status}
+                              </span>
+                              <span className="text-[10px] text-slate-400">
+                                {new Date(req.submittedAt).toLocaleDateString()}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="p-3 bg-slate-50 rounded-lg text-xs text-slate-700 italic border border-slate-100">
+                            "{req.interestReason}"
+                          </div>
+
+                          {req.reviewedBy && (
+                            <div className="text-[11px] text-slate-500">
+                              Reviewed by {req.reviewedBy} on {new Date(req.reviewedAt!).toLocaleDateString()}
+                            </div>
+                          )}
+
+                          {/* Action buttons for pending requests */}
+                          {req.status === 'Pending' && isLeader && (
+                            <div className="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
+                              <button
+                                onClick={() => handleRejectJoin(req.id, req.studentName)}
+                                className="px-3 py-1.5 rounded-lg border border-red-300 hover:bg-red-50 text-red-700 text-xs font-semibold flex items-center gap-1 transition-colors"
+                              >
+                                <XCircle className="w-3.5 h-3.5" />
+                                <span>Decline</span>
+                              </button>
+                              <button
+                                onClick={() => handleApproveJoin(req.id, req.studentName)}
+                                className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1 shadow-xs transition-colors"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>Approve &amp; Add to Roster</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TAB 3: Budget Requests */}
+              {activeTab === 'budget' && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-3 gap-3 p-3.5 rounded-xl bg-slate-900 text-white text-xs">
+                    <div>
+                      <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Semester Budget Cap</span>
+                      <span className="text-lg font-black text-[#C4F500]">${clubGov.budgetCap.toFixed(2)}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Spent / Approved</span>
+                      <span className="text-lg font-black text-white">${clubGov.budgetSpent.toFixed(2)}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Remaining Available</span>
+                      <span className="text-lg font-black text-emerald-400">${Math.max(0, clubGov.budgetCap - clubGov.budgetSpent).toFixed(2)}</span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
+                    <div>
+                      <h4 className="text-base font-bold text-slate-900">Club Leader &rarr; Student Association Budget Requests</h4>
+                      <p className="text-xs text-slate-500">Submit formal budget allocation requests directly to Parsh and Anthony.</p>
+                    </div>
+                    {isLeader && (
+                      <button
+                        onClick={() => setShowBudgetForm(!showBudgetForm)}
+                        className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors self-start"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>{showBudgetForm ? 'Cancel Request' : 'New Budget Request'}</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* In-app Budget Form */}
+                  {showBudgetForm && (
+                    <form onSubmit={handleBudgetSubmit} className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-3">
+                      <h5 className="text-xs font-bold uppercase tracking-wider text-emerald-900">Submit Formal Allocation Request</h5>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Request Title:</label>
+                          <input
+                            type="text"
+                            placeholder="e.g. AI Workshop Compute Credits"
+                            value={budgetTitle}
+                            onChange={(e) => setBudgetTitle(e.target.value)}
+                            className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Amount Requested ($ USD):</label>
+                          <input
+                            type="number"
+                            min={10}
+                            max={5000}
+                            value={budgetAmount}
+                            onChange={(e) => setBudgetAmount(Number(e.target.value))}
+                            className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white"
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Expense Category:</label>
+                          <select
+                            value={budgetCategory}
+                            onChange={(e) => setBudgetCategory(e.target.value as any)}
+                            className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white font-medium"
+                          >
+                            <option value="Software & Compute Licenses">Software & Compute Licenses</option>
+                            <option value="Event Supplies & Refreshments">Event Supplies & Refreshments</option>
+                            <option value="Guest Speaker Honorarium">Guest Speaker Honorarium</option>
+                            <option value="Marketing & Merchandise">Marketing & Merchandise</option>
+                            <option value="Conference & Competition Travel">Conference & Competition Travel</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Target Event / Implementation Date:</label>
+                          <input
+                            type="date"
+                            value={budgetDate}
+                            onChange={(e) => setBudgetDate(e.target.value)}
+                            className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Educational Justification &amp; Cost Breakdown:</label>
+                        <textarea
+                          rows={2}
+                          placeholder="Explain how this allocation directly benefits CUNY SPS students and aligns with student life policies..."
+                          value={budgetJustification}
+                          onChange={(e) => setBudgetJustification(e.target.value)}
+                          className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white"
+                          required
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Dispatch Request to Student Association Admins</span>
+                      </button>
+                    </form>
+                  )}
+
+                  {/* Existing Budget Requests List */}
+                  <div className="space-y-3">
+                    {budgetRequests.map((bgt) => (
+                      <div
+                        key={bgt.id}
+                        className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2.5"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div>
+                            <div className="text-sm font-bold text-slate-900">{bgt.title}</div>
+                            <div className="text-xs text-slate-500">Category: {bgt.category} • Submitted by {bgt.submittedBy}</div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-extrabold text-slate-900">${bgt.amount}</span>
+                            <span
+                              className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${bgt.status === 'Approved'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : bgt.status === 'Rejected'
+                                  ? 'bg-red-100 text-red-800'
+                                  : 'bg-amber-100 text-amber-800'
+                                }`}
+                            >
+                              {bgt.status}
+                            </span>
+                          </div>
+                        </div>
+
+                        <p className="text-xs text-slate-600">{bgt.justification}</p>
+
+                        {bgt.adminDecisionNotes && (
+                          <div className="p-2.5 bg-amber-50/70 border border-amber-200 rounded-lg text-xs text-amber-900">
+                            <strong>Admin Feedback ({bgt.reviewedBy}):</strong> {bgt.adminDecisionNotes}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 4: Cross-Club Collaborations */}
+              {activeTab === 'collaborations' && (
+                <div className="space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
+                    <div>
+                      <h4 className="text-base font-bold text-slate-900">Cross-Club Event Collaborations</h4>
+                      <p className="text-xs text-slate-500">Invite other CUNY SPS clubs to co-host workshops, panels, and community activities.</p>
+                    </div>
+                    {isLeader && (
+                      <button
+                        onClick={() => setShowCollabForm(!showCollabForm)}
+                        className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors self-start"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>{showCollabForm ? 'Cancel Invitation' : 'Invite Another Club'}</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Collab Invitation Form */}
+                  {showCollabForm && (
+                    <form onSubmit={handleCollabSubmit} className="p-4 bg-purple-50/70 border border-purple-200 rounded-xl space-y-3">
+                      <h5 className="text-xs font-bold uppercase tracking-wider text-purple-900">Co-Host Collaboration Proposal</h5>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Target Club to Invite:</label>
+                          <select
+                            value={targetClubId}
+                            onChange={(e) => setTargetClubId(e.target.value)}
+                            className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none bg-white font-medium"
+                          >
+                            {CLUBS_DATA.filter((c) => c.clubId !== currentClub.clubId).map((c) => (
+                              <option key={c.clubId} value={c.clubId}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Proposed Event Title:</label>
+                          <input
+                            type="text"
+                            placeholder="e.g. Joint AI & Literature Speculative Fiction Panel"
+                            value={collabTitle}
+                            onChange={(e) => setCollabTitle(e.target.value)}
+                            className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none bg-white"
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Proposed Date:</label>
+                          <input
+                            type="date"
+                            value={collabDate}
+                            onChange={(e) => setCollabDate(e.target.value)}
+                            className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none bg-white"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Format:</label>
+                          <select
+                            value={collabFormat}
+                            onChange={(e) => setCollabFormat(e.target.value as any)}
+                            className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none bg-white font-medium"
+                          >
+                            <option value="Virtual (Zoom)">Virtual (Zoom)</option>
+                            <option value="In-Person (Manhattan Campus)">In-Person (Manhattan Campus)</option>
+                            <option value="Hybrid">Hybrid</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Expected Attendees:</label>
+                          <input
+                            type="number"
+                            min={5}
+                            max={500}
+                            value={collabAttendees}
+                            onChange={(e) => setCollabAttendees(Number(e.target.value))}
+                            className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none bg-white"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Co-Hosting Pitch &amp; Role Sharing:</label>
+                        <textarea
+                          rows={2}
+                          placeholder="Outline why this joint session is exciting for both student communities and how roles will be divided..."
+                          value={collabPitch}
+                          onChange={(e) => setCollabPitch(e.target.value)}
+                          className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none bg-white"
+                          required
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Send Collaboration Invitation</span>
+                      </button>
+                    </form>
+                  )}
+
+                  {/* Collab List */}
+                  <div className="space-y-3">
+                    {collabRequests.map((collab) => (
+                      <div
+                        key={collab.id}
+                        className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2.5"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div>
+                            <div className="text-sm font-bold text-slate-900">{collab.eventTitle}</div>
+                            <div className="text-xs text-purple-700 font-medium">
+                              {collab.initiatingClubName} &harr; {collab.targetClubName}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${collab.status === 'Accepted'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : collab.status === 'Declined'
+                                  ? 'bg-red-100 text-red-800'
+                                  : 'bg-amber-100 text-amber-800'
+                                }`}
+                            >
+                              {collab.status}
+                            </span>
+                            <span className="text-[10px] text-slate-400">Date: {collab.proposedDate}</span>
+                          </div>
+                        </div>
+
+                        <p className="text-xs text-slate-600">{collab.pitchDescription}</p>
+
+                        {collab.responseNotes && (
+                          <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700">
+                            <strong>Response Notes ({collab.respondedBy}):</strong> {collab.responseNotes}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 5: Club Events & Campus Calendar */}
+              {activeTab === 'events' && (
+                <div className="space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
+                    <div>
+                      <h4 className="text-base font-bold text-slate-900">Club Meetings &amp; Campus Events</h4>
+                      <p className="text-xs text-slate-500">
+                        Add, edit, and remove meetings, workshops, and watch parties for {currentClub.name}.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingEventId(null);
+                        setShowAddEventForm(!showAddEventForm);
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors self-start sm:self-auto cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>{showAddEventForm ? 'Close Event Form' : 'Add New Event'}</span>
+                    </button>
+                  </div>
+
+                  {showAddEventForm && (
+                    <form
+                      onSubmit={handleEventSubmit}
+                      className="p-4 rounded-xl border border-amber-300 bg-amber-50/50 space-y-3.5 animate-in fade-in duration-200"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                          <CalendarCheck className="w-4 h-4 text-amber-600" />
+                          Add Event for {currentClub.name}
+                        </span>
+                        <span className="text-[10px] text-amber-800 font-semibold px-2 py-0.5 rounded-full bg-amber-200/70">
+                          Scoped to {currentClub.name}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Event Title *</label>
+                          <input
+                            type="text"
+                            required
+                            value={newEventTitle}
+                            onChange={(e) => setNewEventTitle(e.target.value)}
+                            placeholder="e.g. AI Prompt Engineering & Hack Night"
+                            className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Date *</label>
+                          <input
+                            type="date"
+                            required
+                            value={newEventDate}
+                            onChange={(e) => setNewEventDate(e.target.value)}
+                            className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Time (EST) *</label>
+                          <input
+                            type="text"
+                            required
+                            value={newEventTime}
+                            onChange={(e) => setNewEventTime(e.target.value)}
+                            placeholder="e.g. 7:00 PM"
+                            className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Format *</label>
+                          <select
+                            value={newEventFormat}
+                            onChange={(e) => setNewEventFormat(e.target.value)}
+                            className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white font-medium"
+                          >
+                            <option value="Virtual">Virtual (Zoom / Teams)</option>
+                            <option value="In-Person">In-Person</option>
+                            <option value="Hybrid">Hybrid</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Location Details</label>
+                          <input
+                            type="text"
+                            value={newEventLocation}
+                            onChange={(e) => setNewEventLocation(e.target.value)}
+                            placeholder="Zoom link or campus room"
+                            className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Registration / OpenLab Link (Optional)</label>
+                        <input
+                          type="url"
+                          value={newEventUrl}
+                          onChange={(e) => setNewEventUrl(e.target.value)}
+                          placeholder="https://openlab.sps.cuny.edu/events/..."
+                          className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Description (Optional)</label>
+                        <textarea
+                          rows={2}
+                          value={newEventDescription}
+                          onChange={(e) => setNewEventDescription(e.target.value)}
+                          placeholder="Brief overview of meeting agenda, guest speakers, or materials..."
+                          className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-end gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setShowAddEventForm(false)}
+                          className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-200/50 rounded-lg transition-colors cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          className="px-4 py-1.5 rounded-lg bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <CalendarCheck className="w-3.5 h-3.5" />
+                          <span>Publish Event</span>
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  {/* Event Cards List */}
+                  <div className="space-y-3">
+                    {events.length === 0 ? (
+                      <div className="p-8 text-center bg-slate-50 border border-slate-200 rounded-xl text-slate-500 text-xs">
+                        No events scheduled yet for {currentClub.name}. Click &quot;Add New Event&quot; above to schedule a meeting!
+                      </div>
+                    ) : (
+                      events.map((ev) => (
+                        <div
+                          key={ev.eventId}
+                          className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-indigo-300 transition-all"
+                        >
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-sm font-bold text-slate-900">{ev.title}</span>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">
+                                {ev.format}
+                              </span>
+                            </div>
+                            <div className="text-xs text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1">
+                              <span>📅 {ev.date}</span>
+                              <span>⏰ {ev.time}</span>
+                              <span>📍 {ev.location}</span>
+                            </div>
+                            {ev.description && (
+                              <p className="text-xs text-slate-500 line-clamp-2 pt-1">{ev.description}</p>
+                            )}
+                            {ev.url && (
+                              <a
+                                href={ev.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[11px] text-indigo-600 hover:text-indigo-800 font-semibold pt-1"
+                              >
+                                <span>Open Meeting Link</span>
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+                            )}
+                          </div>
+
+                          {ev.eventId.startsWith('event-custom-') && (
+                            <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingEventId(ev.eventId);
+                                  setNewEventTitle(ev.title);
+                                  setNewEventDate(ev.date);
+                                  setNewEventTime(ev.time);
+                                  setNewEventFormat(ev.format);
+                                  setNewEventLocation(ev.location);
+                                  setNewEventUrl(ev.url || '');
+                                  setNewEventDescription(ev.description || '');
+                                  setShowAddEventForm(true);
+                                }}
+                                className="px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                                title="Edit this custom event"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                                <span>Edit</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteEvent(ev.eventId, ev.title)}
+                                className="px-2.5 py-1.5 rounded-lg text-red-600 hover:bg-red-50 border border-red-200 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                                title="Delete this custom event"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Delete</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 6: Official Social Media Accounts & Channels */}
+              {activeTab === 'socials' && (
+                <div className="space-y-6">
+                  <div className="pb-2 border-b border-slate-200">
+                    <h4 className="text-base font-bold text-slate-900">Official Social Media &amp; Communication Channels</h4>
+                    <p className="text-xs text-slate-500">
+                      Configure WhatsApp community invite, Instagram profile, and official website / OpenLab portal for {currentClub.name}. Changes immediately reflect on the public student directory.
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleSocialsSubmit} className="space-y-4 max-w-2xl">
+                    {/* WhatsApp */}
+                    <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-[#25D366]/15 flex items-center justify-center text-[#25D366]">
+                          <MessageCircle className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <label className="text-xs font-bold text-slate-900 block">WhatsApp Group Invite URL</label>
+                          <span className="text-[11px] text-slate-500">Official group chat invite link for peer discussions &amp; build alerts</span>
+                        </div>
+                      </div>
+                      <input
+                        type="text"
+                        value={whatsappInput}
+                        onChange={(e) => setWhatsappInput(e.target.value)}
+                        placeholder="https://chat.whatsapp.com/..."
+                        className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white font-mono"
+                      />
+                      <div className="text-[10px] text-slate-400">Example: https://chat.whatsapp.com/LiEAv8DRlII7pMqN60PGj6</div>
+                    </div>
+
+                    {/* Instagram */}
+                    <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-pink-100 flex items-center justify-center text-pink-600">
+                          <Instagram className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <label className="text-xs font-bold text-slate-900 block">Instagram Profile or Handle</label>
+                          <span className="text-[11px] text-slate-500">Promote meeting flyers, photo recaps, and stories to CUNY SPS students</span>
+                        </div>
+                      </div>
+                      <input
+                        type="text"
+                        value={instagramInput}
+                        onChange={(e) => setInstagramInput(e.target.value)}
+                        placeholder="@cuny_sps_ai_club or https://www.instagram.com/..."
+                        className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-pink-500 focus:outline-none bg-white font-mono"
+                      />
+                      <div className="text-[10px] text-slate-400">Example: @cuny_sps_ai_club or https://www.instagram.com/cuny_sps_ai_club/</div>
+                    </div>
+
+                    {/* Website / OpenLab */}
+                    <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">
+                          <Globe className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <label className="text-xs font-bold text-slate-900 block">Official Website or OpenLab Project Hub</label>
+                          <span className="text-[11px] text-slate-500">Central website or OpenLab site where students learn more</span>
+                        </div>
+                      </div>
+                      <input
+                        type="url"
+                        value={websiteInput}
+                        onChange={(e) => setWebsiteInput(e.target.value)}
+                        placeholder="https://openlab.sps.cuny.edu/... or https://..."
+                        className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white font-mono"
+                      />
+                      <div className="text-[10px] text-slate-400">Example: https://openlab.sps.cuny.edu/ai-club/</div>
+                    </div>
+
+                    {/* Facebook & LinkedIn (Optional) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="p-3.5 rounded-xl border border-slate-200 bg-white shadow-xs space-y-1.5">
+                        <label className="text-xs font-bold text-slate-900 block">Facebook Page URL (Optional)</label>
+                        <input
+                          type="text"
+                          value={facebookInput}
+                          onChange={(e) => setFacebookInput(e.target.value)}
+                          placeholder="https://www.facebook.com/..."
+                          className="w-full p-2 rounded-lg border border-slate-300 text-xs bg-white font-mono"
+                        />
+                      </div>
+                      <div className="p-3.5 rounded-xl border border-slate-200 bg-white shadow-xs space-y-1.5">
+                        <label className="text-xs font-bold text-slate-900 block">LinkedIn Page URL (Optional)</label>
+                        <input
+                          type="text"
+                          value={linkedinInput}
+                          onChange={(e) => setLinkedinInput(e.target.value)}
+                          placeholder="https://www.linkedin.com/..."
+                          className="w-full p-2 rounded-lg border border-slate-300 text-xs bg-white font-mono"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Club Description & Contact Email */}
+                    <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-3">
+                      <div>
+                        <label className="text-xs font-bold text-slate-900 block mb-1">Club Mission / Description</label>
+                        <textarea
+                          rows={2}
+                          value={clubDescInput}
+                          onChange={(e) => setClubDescInput(e.target.value)}
+                          className="w-full p-2.5 rounded-lg border border-slate-300 text-xs bg-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-slate-900 block mb-1">Club Contact Email</label>
+                        <input
+                          type="email"
+                          value={clubEmailInput}
+                          onChange={(e) => setClubEmailInput(e.target.value)}
+                          className="w-full p-2.5 rounded-lg border border-slate-300 text-xs bg-white font-mono"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="pt-2 flex items-center gap-3">
+                      <button
+                        type="submit"
+                        className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Save Social Media Accounts</span>
+                      </button>
+                      <span className="text-[11px] text-slate-500">
+                        Live updates apply across all student directories immediately.
+                      </span>
+                    </div>
+                  </form>
+
+                  {/* Preview of Public Channels */}
+                  <div className="p-4 rounded-xl border border-indigo-100 bg-indigo-50/50 space-y-2 max-w-2xl">
+                    <span className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
+                      <Share2 className="w-3.5 h-3.5 text-indigo-600" />
+                      Live Preview of Public Channels
+                    </span>
+                    <p className="text-[11px] text-indigo-800">
+                      Students visiting {currentClub.name}&apos;s profile on the public directory will see direct action buttons for:
+                    </p>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {whatsappInput.trim() && (
+                        <span className="px-2.5 py-1 rounded-lg bg-[#0F7A3E] text-white text-xs font-bold flex items-center gap-1">
+                          <MessageCircle className="w-3 h-3" /> WhatsApp
+                        </span>
+                      )}
+                      {instagramInput.trim() && (
+                        <span className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] text-white text-xs font-bold flex items-center gap-1">
+                          <Instagram className="w-3 h-3" /> Instagram
+                        </span>
+                      )}
+                      {websiteInput.trim() && (
+                        <span className="px-2.5 py-1 rounded-lg bg-[#0B0B0F] text-white text-xs font-bold flex items-center gap-1">
+                          <Globe className="w-3 h-3" /> Website
+                        </span>
+                      )}
+                      {!whatsappInput.trim() && !instagramInput.trim() && !websiteInput.trim() && (
+                        <span className="text-xs text-slate-400 italic">No channels configured yet.</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB: Space & Venue Requests (O-08) */}
+              {activeTab === 'space-requests' && (
+                <div className="space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
+                    <div>
+                      <h4 className="text-base font-bold text-slate-900">Campus Space &amp; Event Booking Requests</h4>
+                      <p className="text-xs text-slate-500">
+                        Request rooms or virtual slots for {currentClub.name} events and track Student Life approval notes.
+                      </p>
+                    </div>
+                    {isLeader && (
+                      <button
+                        type="button"
+                        onClick={() => setShowSpaceForm(!showSpaceForm)}
+                        className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs self-start cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>{showSpaceForm ? 'Cancel' : 'Request Event Space'}</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {showSpaceForm && (
+                    <form onSubmit={handleSpaceSubmit} className="p-4 bg-blue-50/60 border border-blue-200 rounded-xl space-y-3 text-xs">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block font-semibold text-slate-700 mb-1">Event Name *</label>
+                          <input
+                            type="text"
+                            required
+                            value={spaceEventTitle}
+                            onChange={(e) => setSpaceEventTitle(e.target.value)}
+                            placeholder="e.g., Spring Civic Tech Showcase"
+                            className="w-full p-2 rounded-lg border border-slate-300 bg-white text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-semibold text-slate-700 mb-1">Preferred Room / Venue *</label>
+                          <input
+                            type="text"
+                            required
+                            value={spaceRoom}
+                            onChange={(e) => setSpaceRoom(e.target.value)}
+                            placeholder="Room 402, 119 W 31st St Commons, or Any Available Room"
+                            className="w-full p-2 rounded-lg border border-slate-300 bg-white text-xs"
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div>
+                          <label className="block font-semibold text-slate-700 mb-1">Date *</label>
+                          <input type="date" required value={spaceDate} onChange={(e) => setSpaceDate(e.target.value)} className="w-full p-2 rounded-lg border border-slate-300 bg-white text-xs" />
+                        </div>
+                        <div>
+                          <label className="block font-semibold text-slate-700 mb-1">Start Time *</label>
+                          <input type="text" required value={spaceStartTime} onChange={(e) => setSpaceStartTime(e.target.value)} className="w-full p-2 rounded-lg border border-slate-300 bg-white text-xs" />
+                        </div>
+                        <div>
+                          <label className="block font-semibold text-slate-700 mb-1">End Time *</label>
+                          <input type="text" required value={spaceEndTime} onChange={(e) => setSpaceEndTime(e.target.value)} className="w-full p-2 rounded-lg border border-slate-300 bg-white text-xs" />
+                        </div>
+                        <div>
+                          <label className="block font-semibold text-slate-700 mb-1">Est. Attendees</label>
+                          <input type="number" min={5} value={spaceAttendance} onChange={(e) => setSpaceAttendance(Number(e.target.value))} className="w-full p-2 rounded-lg border border-slate-300 bg-white text-xs" />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <input
+                          type="text"
+                          value={spaceSetupNeeds}
+                          onChange={(e) => setSpaceSetupNeeds(e.target.value)}
+                          placeholder="Setup needs (chairs, AV/Zoom mic, catering...)"
+                          className="sm:col-span-2 p-2 rounded-lg border border-slate-300 bg-white text-xs"
+                        />
+                        <input
+                          type="number"
+                          min={0}
+                          value={spaceCost}
+                          onChange={(e) => setSpaceCost(Number(e.target.value))}
+                          placeholder="Est. Cost ($)"
+                          className="p-2 rounded-lg border border-slate-300 bg-white text-xs"
+                        />
+                      </div>
+                      <button type="submit" className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer">
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Submit Space Booking Request</span>
+                      </button>
+                    </form>
+                  )}
+
+                  <div className="space-y-3">
+                    {spaceRequests.length === 0 ? (
+                      <div className="p-8 text-center bg-slate-50 border border-dashed border-slate-200 rounded-xl text-xs text-slate-500">
+                        No space or venue requests submitted for {currentClub.name} yet.
+                      </div>
+                    ) : (
+                      spaceRequests.map((req) => (
+                        <div key={req.id} className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2 text-xs">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <div className="text-sm font-bold text-slate-900">{req.eventTitle}</div>
+                              <div className="text-slate-500">
+                                {req.date} · {req.startTime}–{req.endTime} · Venue: <strong>{req.room}</strong> · Est. {req.expectedAttendance} attendees
+                              </div>
+                            </div>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                                req.status === 'Approved'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : req.status === 'Declined'
+                                  ? 'bg-red-100 text-red-800'
+                                  : req.status === 'Changes Requested'
+                                  ? 'bg-purple-100 text-purple-800'
+                                  : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {req.status}
+                            </span>
+                          </div>
+                          <div className="text-slate-600">Setup: {req.setupNeeds}</div>
+                          {req.adminFeedback && (
+                            <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-950">
+                              <strong>Admin Decision ({req.reviewedBy}):</strong> {req.adminFeedback}
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Community & Operations Sub-Views (O-05 Questions, O-06 Blog, O-07 Forums, O-10 Resources, O-11 Analytics, O-12 Broadcasts) */}
+              {(activeTab === 'questions' ||
+                activeTab === 'blog' ||
+                activeTab === 'forums' ||
+                activeTab === 'resources' ||
+                activeTab === 'analytics' ||
+                activeTab === 'broadcasts') && (
+                <ClubCommunityToolsPanel
+                  club={currentClub}
+                  currentUser={currentUser}
+                  mode="officer"
+                  activeSection={activeTab}
+                  onNotify={(msg) => {
+                    setActionSuccessNotice(msg);
+                    setTimeout(() => setActionSuccessNotice(null), 3500);
+                  }}
+                />
+              )}
+            </>
           )}
-
-          {/* TAB 6: Official Social Media Accounts & Channels */}
-          {activeTab === 'socials' && (
-            <div className="space-y-6">
-              <div className="pb-2 border-b border-slate-200">
-                <h4 className="text-base font-bold text-slate-900">Official Social Media &amp; Communication Channels</h4>
-                <p className="text-xs text-slate-500">
-                  Configure WhatsApp community invite, Instagram profile, and official website / OpenLab portal for {currentClub.name}. Changes immediately reflect on the public student directory.
-                </p>
-              </div>
-
-              <form onSubmit={handleSocialsSubmit} className="space-y-4 max-w-2xl">
-                {/* WhatsApp */}
-                <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-[#25D366]/15 flex items-center justify-center text-[#25D366]">
-                      <MessageCircle className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <label className="text-xs font-bold text-slate-900 block">WhatsApp Group Invite URL</label>
-                      <span className="text-[11px] text-slate-500">Official group chat invite link for peer discussions &amp; build alerts</span>
-                    </div>
-                  </div>
-                  <input
-                    type="text"
-                    value={whatsappInput}
-                    onChange={(e) => setWhatsappInput(e.target.value)}
-                    placeholder="https://chat.whatsapp.com/..."
-                    className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white font-mono"
-                  />
-                  <div className="text-[10px] text-slate-400">Example: https://chat.whatsapp.com/LiEAv8DRlII7pMqN60PGj6</div>
-                </div>
-
-                {/* Instagram */}
-                <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-pink-100 flex items-center justify-center text-pink-600">
-                      <Instagram className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <label className="text-xs font-bold text-slate-900 block">Instagram Profile or Handle</label>
-                      <span className="text-[11px] text-slate-500">Promote meeting flyers, photo recaps, and stories to CUNY SPS students</span>
-                    </div>
-                  </div>
-                  <input
-                    type="text"
-                    value={instagramInput}
-                    onChange={(e) => setInstagramInput(e.target.value)}
-                    placeholder="@cuny_sps_ai_club or https://www.instagram.com/..."
-                    className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-pink-500 focus:outline-none bg-white font-mono"
-                  />
-                  <div className="text-[10px] text-slate-400">Example: @cuny_sps_ai_club or https://www.instagram.com/cuny_sps_ai_club/</div>
-                </div>
-
-                {/* Website / OpenLab */}
-                <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">
-                      <Globe className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <label className="text-xs font-bold text-slate-900 block">Official Website or OpenLab Project Hub</label>
-                      <span className="text-[11px] text-slate-500">Central website or OpenLab site where students learn more</span>
-                    </div>
-                  </div>
-                  <input
-                    type="url"
-                    value={websiteInput}
-                    onChange={(e) => setWebsiteInput(e.target.value)}
-                    placeholder="https://openlab.sps.cuny.edu/... or https://..."
-                    className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white font-mono"
-                  />
-                  <div className="text-[10px] text-slate-400">Example: https://openlab.sps.cuny.edu/ai-club/</div>
-                </div>
-
-                <div className="pt-2 flex items-center gap-3">
-                  <button
-                    type="submit"
-                    className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
-                  >
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Save Social Media Accounts</span>
-                  </button>
-                  <span className="text-[11px] text-slate-500">
-                    Live updates apply across all student directories immediately.
-                  </span>
-                </div>
-              </form>
-
-              {/* Preview of Public Channels */}
-              <div className="p-4 rounded-xl border border-indigo-100 bg-indigo-50/50 space-y-2 max-w-2xl">
-                <span className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
-                  <Share2 className="w-3.5 h-3.5 text-indigo-600" />
-                  Live Preview of Public Channels
-                </span>
-                <p className="text-[11px] text-indigo-800">
-                  Students visiting {currentClub.name}&apos;s profile on the public directory will see direct action buttons for:
-                </p>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {whatsappInput.trim() && (
-                    <span className="px-2.5 py-1 rounded-lg bg-[#25D366] text-white text-xs font-bold flex items-center gap-1">
-                      <MessageCircle className="w-3 h-3" /> WhatsApp
-                    </span>
-                  )}
-                  {instagramInput.trim() && (
-                    <span className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] text-white text-xs font-bold flex items-center gap-1">
-                      <Instagram className="w-3 h-3" /> Instagram
-                    </span>
-                  )}
-                  {websiteInput.trim() && (
-                    <span className="px-2.5 py-1 rounded-lg bg-[#0B0B0F] text-white text-xs font-bold flex items-center gap-1">
-                      <Globe className="w-3 h-3" /> Website
-                    </span>
-                  )}
-                  {!whatsappInput.trim() && !instagramInput.trim() && !websiteInput.trim() && (
-                    <span className="text-xs text-slate-400 italic">No channels configured yet.</span>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-        </>
-        )}
-      </div>
+        </div>
 
         {/* Footer */}
         <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 flex-shrink-0">

@@ -1,5 +1,5 @@
 import type { DiscoveryEvent } from '../data/clubDiscoveryData';
-import { campusDate, shiftCalendarDate } from './calendarDates';
+import { campusDate, campusTimeMs, shiftCalendarDate } from './calendarDates';
 
 export const CUNY_SPS_CALENDAR_LINKS = {
   openlabStudentLife: 'https://openlab.sps.cuny.edu/groups/cuny-sps-student-life/events/',
@@ -127,15 +127,22 @@ export function downloadAllEventsIcs(events: DiscoveryEvent[]): void {
 
 /**
  * Generates an Outlook Web Calendar (CUNY Student Webmail / Microsoft 365) deeplink.
+ * Converts New York local time (EST/EDT) into exact UTC ISO instants so events open at the correct local hour.
  */
 export function getOutlookCalendarUrl(ev: DiscoveryEvent): string {
   const { y, m, d, hh, mm } = parseEventTime(ev.date, ev.time, 0);
-  const start = new Date(Date.UTC(y, m, d, hh, mm, 0));
-  const end = new Date(start.getTime() + 60 * 60 * 1000); // 1 hour duration
-
   const pad = (n: number) => String(n).padStart(2, '0');
-  const formatIso = (dt: Date) =>
-    `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}:${pad(dt.getUTCMinutes())}:00Z`;
+  const wall24 = `${pad(hh)}:${pad(mm)}:00`;
+  let startMs = campusTimeMs(ev.date, wall24);
+
+  if (Number.isNaN(startMs)) {
+    // Fallback assuming standard EST (UTC-5) if date/time could not be parsed cleanly
+    startMs = Date.UTC(y, m, d, hh + 5, mm, 0);
+  }
+  const endMs = startMs + 60 * 60 * 1000; // 1 hour duration
+
+  const formatIsoUtc = (ms: number) =>
+    new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
 
   const details = `${ev.description}\n\nHosted by: ${ev.clubName}\nFormat: ${ev.format}\nDirect Link: ${ev.url || CUNY_SPS_CALENDAR_LINKS.openlabStudentLife}`;
 
@@ -143,8 +150,8 @@ export function getOutlookCalendarUrl(ev: DiscoveryEvent): string {
     path: '/calendar/action/compose',
     rru: 'addevent',
     subject: `[${ev.clubName}] ${ev.title}`,
-    startdt: formatIso(start),
-    enddt: formatIso(end),
+    startdt: formatIsoUtc(startMs),
+    enddt: formatIsoUtc(endMs),
     body: details,
     location: ev.location || 'Virtual (Zoom)',
   });
@@ -154,20 +161,17 @@ export function getOutlookCalendarUrl(ev: DiscoveryEvent): string {
 
 /**
  * Generates a Google Calendar Web event compose URL.
+ * Sends local wall time in YYYYMMDDTHHMMSS format paired with ctz=America/New_York
+ * so 6 PM+ / 7 PM+ events and daylight saving transitions remain on the exact right day and hour.
  */
 export function getGoogleCalendarUrl(ev: DiscoveryEvent): string {
-  const { y, m, d, hh, mm } = parseEventTime(ev.date, ev.time, 0);
-  // Estimate UTC time (EST is UTC-5 in winter, EDT UTC-4 in summer)
-  const utcHh = (hh + 5) % 24;
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const dClean = ev.date.replace(/-/g, '');
-  const startCode = `${dClean}T${pad(utcHh)}${pad(mm)}00Z`;
-  const endCode = `${dClean}T${pad((utcHh + 1) % 24)}${pad(mm)}00Z`;
+  const startCode = formatIcsDateTimeLocal(ev.date, ev.time, 0);
+  const endCode = formatIcsDateTimeLocal(ev.date, ev.time, 1);
   const details = `${ev.description}\n\nOrganization: ${ev.clubName}\nMeeting Format: ${ev.format}\nOfficial Event Link: ${ev.url || CUNY_SPS_CALENDAR_LINKS.openlabStudentLife}`;
 
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
     `[${ev.clubName}] ${ev.title}`
-  )}&dates=${startCode}/${endCode}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(
+  )}&dates=${startCode}/${endCode}&ctz=America%2FNew_York&details=${encodeURIComponent(details)}&location=${encodeURIComponent(
     ev.location || 'Zoom (Virtual)'
   )}`;
 }
@@ -240,6 +244,23 @@ export function loadCustomEvents(): DiscoveryEvent[] {
  */
 export function saveCustomEvent(newEvent: DiscoveryEvent): DiscoveryEvent[] {
   memoryCustomEvents = [newEvent, ...memoryCustomEvents.filter((e) => e.eventId !== newEvent.eventId)];
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(CUSTOM_EVENTS_STORAGE_KEY, JSON.stringify(memoryCustomEvents));
+    } catch {
+      // ignore
+    }
+  }
+  return memoryCustomEvents;
+}
+
+/**
+ * Updates an existing custom event by eventId.
+ */
+export function updateCustomEvent(eventId: string, updates: Partial<DiscoveryEvent>): DiscoveryEvent[] {
+  const existing = loadCustomEvents();
+  const next = existing.map((e) => (e.eventId === eventId ? { ...e, ...updates } : e));
+  memoryCustomEvents = next;
   if (typeof localStorage !== 'undefined') {
     try {
       localStorage.setItem(CUSTOM_EVENTS_STORAGE_KEY, JSON.stringify(memoryCustomEvents));

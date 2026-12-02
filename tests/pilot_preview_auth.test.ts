@@ -726,3 +726,154 @@ test('Feature: Admin Chartering and Adding New Clubs', () => {
   ecosystemStore.deleteClub(createdClub.clubId);
   assert.equal(CLUBS_DATA.some((c) => c.clubId === createdClub.clubId), false, 'Deleted club must be removed from catalog');
 });
+
+test('Leader Proposed Audit Features: Space bookings, Announcements, Member Hub tools, RSVPs, Contrast & Dialog Accessibility', () => {
+  // 1. Public site fixes F-03, F-04, F-05 rendered checks
+  const publicHtml = renderToString(React.createElement(StudentDiscoveryApp));
+  assert.doesNotMatch(publicHtml, /bg-\[#25D366\]/, 'Low-contrast WhatsApp button background must be replaced');
+  assert.match(publicHtml, /bg-\[#0F7A3E\]/, 'Accessible dark green WhatsApp button must be present');
+
+  // 2. Budget decline requires feedback note (A-04)
+  const bgt = ecosystemStore.submitBudgetRequest({
+    clubId: 'club-ai',
+    clubName: 'Artificial Intelligence Club',
+    submittedBy: 'Abdul Rahman',
+    submitterEmail: 'abdul.rahman45@login.cuny.edu',
+    title: 'Test Grant',
+    amount: 100,
+    category: 'Event Supplies & Refreshments',
+    justification: 'Supplies for workshop',
+  });
+  const missingNoteRes = ecosystemStore.reviewBudgetRequest(bgt.id, 'Rejected', 'Parsh', '   ');
+  assert.equal(missingNoteRes.success, false, 'Declining budget request without feedback note must fail');
+  const validNoteRes = ecosystemStore.reviewBudgetRequest(bgt.id, 'Rejected', 'Parsh', 'Please clarify vendor.');
+  assert.equal(validNoteRes.success, true, 'Declining budget request with feedback note must succeed');
+
+  // 3. Space booking overlap prevention (A-05 / O-08)
+  const sp1 = ecosystemStore.submitSpaceRequest({
+    clubId: 'club-ai',
+    clubName: 'Artificial Intelligence Club',
+    eventTitle: 'AI Meetup A',
+    date: '2026-12-10',
+    startTime: '6:00 PM',
+    endTime: '7:30 PM',
+    room: 'Room 402',
+    expectedAttendance: 30,
+    setupNeeds: 'Projector',
+    estimatedCost: 0,
+    submittedBy: 'Abdul Rahman',
+    submitterEmail: 'abdul.rahman45@login.cuny.edu',
+  });
+  const sp2 = ecosystemStore.submitSpaceRequest({
+    clubId: 'club-msa',
+    clubName: 'Muslim Students Association (MSA)',
+    eventTitle: 'MSA Study Night B',
+    date: '2026-12-10',
+    startTime: '6:30 PM',
+    endTime: '8:00 PM',
+    room: 'Room 402',
+    expectedAttendance: 40,
+    setupNeeds: 'Chairs',
+    estimatedCost: 0,
+    submittedBy: 'Vasilah Siddiqui',
+    submitterEmail: 'vasilah.siddiqui42@login.cuny.edu',
+  });
+  assert.equal(ecosystemStore.reviewSpaceRequest(sp1.id, 'Approved', 'Parsh', 'Approved').success, true);
+  const overlapRes = ecosystemStore.reviewSpaceRequest(sp2.id, 'Approved', 'Parsh', 'Approve conflict');
+  assert.equal(overlapRes.success, false, 'Must reject overlapping approved room bookings');
+
+  // 4. Platform Announcements (A-07)
+  const ann = ecosystemStore.addAnnouncement({
+    title: 'Audit Policy Notice',
+    message: 'All rooms booked 2 weeks ahead.',
+    priority: 'Critical',
+    pinned: true,
+    postedBy: 'Parsh',
+  });
+  assert.ok(ecosystemStore.getAnnouncements().some((a) => a.id === ann.id && a.pinned));
+  ecosystemStore.deleteAnnouncement(ann.id);
+
+  // 5. Member Questions, Blog Comments, Forums, Resources, RSVPs & Broadcasts (O-05..O-12, M-01..M-08)
+  const q = ecosystemStore.submitQuestion({
+    clubId: 'club-ai',
+    clubName: 'Artificial Intelligence Club',
+    studentName: 'Jordan Student',
+    studentEmail: 'jordan.student@spsmail.cuny.edu',
+    subject: 'Beginner friendly?',
+    question: 'Do I need Python first?',
+  });
+  assert.equal(q.status, 'Waiting for reply');
+  assert.equal(ecosystemStore.replyToQuestion(q.id, 'No prerequisites needed!', 'Abdul Rahman'), true);
+  assert.equal(ecosystemStore.getQuestions('club-ai', 'jordan.student@spsmail.cuny.edu')[0].status, 'Answered');
+
+  const post = ecosystemStore.saveBlogPost({
+    clubId: 'club-ai',
+    clubName: 'Artificial Intelligence Club',
+    title: 'December Demo Day',
+    content: 'Recap of December builds.',
+    tags: ['Demo'],
+    status: 'Published',
+    authorName: 'Abdul Rahman',
+  });
+  const cmt = ecosystemStore.addBlogComment(post.id, {
+    authorName: 'Jordan Student',
+    authorEmail: 'jordan.student@spsmail.cuny.edu',
+    text: 'Excited for this!',
+  });
+  assert.ok(cmt);
+  ecosystemStore.deleteBlogComment(post.id, cmt!.id);
+  ecosystemStore.deleteBlogPost(post.id);
+
+  const thread = ecosystemStore.createForumThread({
+    clubId: 'club-ai',
+    title: 'Study Group Schedule',
+    topic: 'Discussion',
+    message: 'What days work best?',
+    authorName: 'Jordan Student',
+    authorEmail: 'jordan.student@spsmail.cuny.edu',
+  });
+  assert.equal(
+    ecosystemStore.addForumReply(thread.id, {
+      authorName: 'Abdul Rahman',
+      authorEmail: 'abdul.rahman45@login.cuny.edu',
+      message: 'Thursdays at 7 PM!',
+    }).success,
+    true
+  );
+
+  const rsvp = ecosystemStore.toggleEventRsvp(
+    'evt-test-ai',
+    'club-ai',
+    'jordan.student@spsmail.cuny.edu',
+    'Jordan Student',
+    'Online'
+  );
+  assert.equal(rsvp.mode, 'Online');
+  assert.equal(ecosystemStore.getEventRsvps('evt-test-ai').length, 1);
+  ecosystemStore.cancelEventRsvp('evt-test-ai', 'jordan.student@spsmail.cuny.edu');
+  assert.equal(ecosystemStore.getEventRsvps('evt-test-ai').length, 0);
+
+  const bc = ecosystemStore.sendBroadcast({
+    clubId: 'club-ai',
+    clubName: 'Artificial Intelligence Club',
+    subject: 'Workshop Room Update',
+    priority: 'Important',
+    message: 'Zoom link posted inside portal.',
+    shareToWhatsapp: true,
+    sentBy: 'Abdul Rahman',
+  });
+  assert.ok(ecosystemStore.getBroadcasts('club-ai').some((b) => b.id === bc.id));
+
+  // 6. Member Hub route access check (L-02)
+  assert.equal(verifyRouteAccess('#member-hub', null).allowed, false, 'Guests must sign in to open Member Hub');
+  const memberUser: EcosystemUser = {
+    userId: 'mem-1',
+    name: 'Jordan Student',
+    email: 'jordan.student@spsmail.cuny.edu',
+    roleLayer: 'MEMBER',
+    title: 'Student Member',
+    departmentOrMajor: 'B.S. Information Systems',
+    avatarInitials: 'JS',
+  };
+  assert.equal(verifyRouteAccess('#member-hub', memberUser).allowed, true, 'Authenticated members can open Member Hub');
+});

@@ -97,6 +97,7 @@ export function ClubLeaderTasksBoard({
   // Filters & Search
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
+  const [assignedToMeOnly, setAssignedToMeOnly] = useState(false);
 
   // New Task Modal
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -265,7 +266,10 @@ export function ClubLeaderTasksBoard({
       (t.description && t.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
       t.assigneeName.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = categoryFilter === 'All' || t.category === categoryFilter;
-    return matchesQuery && matchesCategory;
+    const matchesMine =
+      !assignedToMeOnly ||
+      t.assigneeName.trim().toLowerCase() === (currentUser?.name || '').trim().toLowerCase();
+    return matchesQuery && matchesCategory && matchesMine;
   });
 
   return (
@@ -308,6 +312,18 @@ export function ClubLeaderTasksBoard({
               <option value="Outreach">Outreach</option>
             </select>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setAssignedToMeOnly(!assignedToMeOnly)}
+            className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+              assignedToMeOnly
+                ? 'bg-indigo-600 text-white border-indigo-600'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+            }`}
+          >
+            Assigned to me
+          </button>
         </div>
 
         {/* Action Button: Add Task */}
