@@ -1,6 +1,6 @@
 // CUNY SPS Club Social Hub Service Worker (PWA Offline Support)
 const CACHE_NAME = 'cuny-club-social-hub-v38';
-const CACHE_NAME = 'cuny-club-social-hub-v43';
+const CACHE_NAME = 'cuny-club-social-hub-v44';
 const CORE_ASSETS = [
   './',
   './index.html',

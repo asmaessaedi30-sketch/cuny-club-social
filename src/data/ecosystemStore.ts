@@ -1644,7 +1644,7 @@ class EcosystemStore {
   public submitJoinRequest(req: Omit<JoinClubRequest, 'id' | 'submittedAt' | 'status'>): JoinClubRequest {
     const newReq: JoinClubRequest = {
       ...req,
-      id: `req-join-${Date.now()}`,
+      id: `req-join-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       submittedAt: new Date().toISOString(),
       status: 'Pending',
     };
@@ -1678,7 +1678,7 @@ class EcosystemStore {
       const targetReq = this.joinRequests.find((r) => r.id === id);
       if (targetReq && !this.members.some((m) => m.email.toLowerCase() === targetReq.studentEmail.toLowerCase() && m.clubId === targetReq.clubId)) {
         newlyCreatedMember = {
-          memberId: `mem-${Date.now()}`,
+          memberId: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           clubId: targetReq.clubId,
           clubName: targetReq.clubName,
           name: targetReq.studentName,
@@ -1711,7 +1711,7 @@ class EcosystemStore {
   public submitBudgetRequest(req: Omit<BudgetRequest, 'id' | 'submittedAt' | 'status'>): BudgetRequest {
     const newReq: BudgetRequest = {
       ...req,
-      id: `bgt-${Date.now()}`,
+      id: `bgt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       submittedAt: new Date().toISOString(),
       status: 'Submitted',
     };

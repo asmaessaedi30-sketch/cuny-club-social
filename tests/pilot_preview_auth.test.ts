@@ -986,7 +986,7 @@ test('Feature: Admin CSV Roster Import, Member Removal & Roster-Gated Member OTP
   if (omarRecord) ecosystemStore.removeClubMember(omarRecord.memberId);
 });
 
-test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Person events respect format', () => {
+test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Person events respect format', async () => {
   assert.deepEqual(getAllowedRsvpModes('Virtual', 'Zoom (Virtual)'), {
     allowInPerson: false,
     allowOnline: true,
@@ -1173,4 +1173,22 @@ test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Per
   const overCapRes = ecosystemStore.reviewBudgetRequest(bgt200.id, 'Approved', 'Parshotam Lal (Parsh)', 'Try over cap');
   assert.equal(overCapRes.success, false, 'Must block approvals exceeding $500 semester cap');
   assert.match(overCapRes.error || '', /\$500\.00 semester budget cap/);
+
+  // Parsh and Anthony are pre-authorized as Level 3 Admins from the start across CUNY domains
+  for (const adminEmail of [
+    'parshotam.lal@login.cuny.edu',
+    'parshotam.lal@stu-mail.sps.cuny.edu',
+    'anthony.sweeney@login.cuny.edu',
+    'anthony.sweeney@sps.cuny.edu',
+  ]) {
+    clearPendingEmailOtp();
+    assert.equal(ecosystemStore.isEmailAuthorizedForExecutive(adminEmail), true, `${adminEmail} must be pre-authorized`);
+    const req = await requestCunyEmailOtp(adminEmail);
+    assert.equal(req.success, true, `${adminEmail} must receive 6-digit passcode`);
+    const pending = getPendingEmailOtp();
+    assert.ok(pending?.code);
+    const verified = await verifyCunyEmailOtp(adminEmail, pending.code);
+    assert.equal(verified.success, true);
+    assert.equal(verified.user?.roleLayer, 'ADMIN');
+  }
 });
