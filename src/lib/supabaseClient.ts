@@ -21,6 +21,9 @@ export function getActiveSupabaseCredentials(): { url: string; anonKey: string; 
     }
   }
 
+  url = url.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+  anonKey = anonKey.trim();
+
   const isConfigured = Boolean(
     url &&
       anonKey &&
