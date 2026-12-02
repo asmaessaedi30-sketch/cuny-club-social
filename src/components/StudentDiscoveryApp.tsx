@@ -106,6 +106,7 @@ function LinkedInIcon({ className = 'w-5 h-5' }: { className?: string }) {
 
 export interface StudentDiscoveryAppProps {
   currentUser?: EcosystemUser | null;
+  initialTab?: 'home' | 'clubs' | 'events' | 'club-profile' | 'resources';
   onOpenRoleModal?: () => void;
   onOpenAdminPortal?: () => void;
   onOpenLeaderPortal?: () => void;
@@ -114,13 +115,14 @@ export interface StudentDiscoveryAppProps {
 
 export function StudentDiscoveryApp({
   currentUser = null,
+  initialTab = 'home',
   onOpenRoleModal,
   onOpenAdminPortal,
   onOpenLeaderPortal,
   onOpenCunyLogin,
 }: StudentDiscoveryAppProps) {
   // Navigation: 'home' | 'clubs' | 'events' | 'club-profile' | 'resources'
-  const [currentTab, setCurrentTab] = useState<'home' | 'clubs' | 'events' | 'club-profile' | 'resources'>('home');
+  const [currentTab, setCurrentTab] = useState<'home' | 'clubs' | 'events' | 'club-profile' | 'resources'>(initialTab);
   const [selectedClubId, setSelectedClubId] = useState<string>('club-ai');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -133,6 +135,7 @@ export function StudentDiscoveryApp({
   const [showMemberDashboard, setShowMemberDashboard] = useState(false);
   const [pendingRequestsCount, setPendingRequestsCount] = useState(0);
   const [showEmailOtpModal, setShowEmailOtpModal] = useState(false);
+  const [publicBlogCommentDrafts, setPublicBlogCommentDrafts] = useState<Record<string, string>>({});
   const [, setStoreTick] = useState(0);
 
   useEffect(() => {
@@ -1153,6 +1156,49 @@ export function StudentDiscoveryApp({
                   </div>
                 </section>
 
+                {/* Latest Published Club Blog Stories (O-06) */}
+                {(() => {
+                  const latestStories = ecosystemStore.getBlogPosts(undefined, true).slice(0, 3);
+                  if (latestStories.length === 0) return null;
+                  return (
+                    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                        <div>
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold uppercase tracking-wider mb-1">
+                            <BookOpen className="w-3 h-3" />
+                            <span>Club Blog Stories</span>
+                          </div>
+                          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                            Latest Stories from Student Organizations
+                          </h2>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {latestStories.map((story) => (
+                          <article key={story.id} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between space-y-3">
+                            <div className="space-y-2">
+                              <div className="flex items-center justify-between text-[11px] text-slate-500">
+                                <span className="font-bold text-indigo-700">{story.clubName}</span>
+                                <span>{new Date(story.updatedAt).toLocaleDateString()}</span>
+                              </div>
+                              <h3 className="font-bold text-slate-900 text-sm line-clamp-2">{story.title}</h3>
+                              <p className="text-xs text-slate-600 line-clamp-3">{story.content}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => navigateTo('club-profile', story.clubId)}
+                              className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer self-start"
+                            >
+                              <span>Read on {story.clubName}</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          </article>
+                        ))}
+                      </div>
+                    </section>
+                  );
+                })()}
+
                 {/* ========================================================================= */}
                 {/* SCREENSHOT 3: SCHOOL PORTALS (OPENLAB & STUDENT LIFE)                     */}
                 {/* ========================================================================= */}
@@ -1899,6 +1945,161 @@ export function StudentDiscoveryApp({
                     </div>
                   )}
                 </div>
+
+                {/* Published Club Blog & Stories (O-06 / M-06: Published posts appear publicly; Drafts stay private) */}
+                {(() => {
+                  const publishedPosts = ecosystemStore.getBlogPosts(selectedClub.clubId, true);
+                  const clubThreads = ecosystemStore.getForumThreads(selectedClub.clubId);
+                  return (
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                      <div className="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
+                        <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                          <div>
+                            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                              <BookOpen className="w-5 h-5 text-indigo-600" />
+                              <span>Club Blog &amp; Stories ({publishedPosts.length})</span>
+                            </h3>
+                            <p className="text-xs text-slate-500">
+                              Published updates, recaps, and stories from {selectedClub.name} leadership
+                            </p>
+                          </div>
+                        </div>
+
+                        {publishedPosts.length === 0 ? (
+                          <div className="p-6 bg-slate-50 border border-slate-200 rounded-2xl text-center text-xs text-slate-500">
+                            No published blog stories yet for {selectedClub.name}. Officers can publish articles from the Leader Workspace.
+                          </div>
+                        ) : (
+                          <div className="space-y-4">
+                            {publishedPosts.map((post) => (
+                              <article key={post.id} className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <h4 className="font-bold text-slate-900 text-sm">{post.title}</h4>
+                                  <span className="text-[11px] text-slate-500">
+                                    By {post.authorName} · {new Date(post.updatedAt).toLocaleDateString()}
+                                  </span>
+                                </div>
+                                {post.coverImageUrl && (
+                                  <img
+                                    src={post.coverImageUrl}
+                                    alt={post.coverAltText || post.title}
+                                    className="w-full max-h-48 object-cover rounded-xl border border-slate-200"
+                                  />
+                                )}
+                                <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line">{post.content}</p>
+                                {post.tags.length > 0 && (
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {post.tags.map((tag, idx) => (
+                                      <span key={idx} className="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold text-slate-600">
+                                        #{tag}
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
+
+                                {/* Member Comments on Published Stories (M-06) */}
+                                <div className="pt-2.5 border-t border-slate-200/80 space-y-2">
+                                  <div className="text-[11px] font-bold text-slate-700">
+                                    Comments ({post.comments.length})
+                                  </div>
+                                  {post.comments.map((cmt) => (
+                                    <div key={cmt.id} className="p-2 rounded-lg bg-white border border-slate-200 text-xs">
+                                      <strong className="text-slate-900">{cmt.authorName}: </strong>
+                                      <span className="text-slate-700">{cmt.text}</span>
+                                    </div>
+                                  ))}
+                                  {currentUser ? (
+                                    <div className="flex items-center gap-2 pt-1">
+                                      <input
+                                        type="text"
+                                        placeholder="Write a comment on this story..."
+                                        value={publicBlogCommentDrafts[post.id] ?? ''}
+                                        onChange={(e) =>
+                                          setPublicBlogCommentDrafts((prev) => ({ ...prev, [post.id]: e.target.value }))
+                                        }
+                                        className="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const text = (publicBlogCommentDrafts[post.id] || '').trim();
+                                          if (!text) return;
+                                          ecosystemStore.addBlogComment(post.id, {
+                                            authorName: currentUser.name,
+                                            authorEmail: currentUser.email,
+                                            text,
+                                          });
+                                          setPublicBlogCommentDrafts((prev) => ({ ...prev, [post.id]: '' }));
+                                          setCalendarToast('Comment posted!');
+                                          setTimeout(() => setCalendarToast(null), 2500);
+                                        }}
+                                        className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
+                                      >
+                                        Comment
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <p className="text-[11px] text-slate-500">Sign in to comment on club stories.</p>
+                                  )}
+                                </div>
+                              </article>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Club Community Forum Card (O-07 / M-05: Active inside Member Hub & Leader Workspace) */}
+                      <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-4">
+                        <div className="space-y-3">
+                          <div className="pb-3 border-b border-slate-200">
+                            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                              <Users className="w-4 h-4 text-indigo-600" />
+                              <span>Member Forum ({clubThreads.length})</span>
+                            </h3>
+                            <p className="text-xs text-slate-500 mt-0.5">
+                              Member-only discussions, project ideas &amp; Q&amp;A threads for {selectedClub.name}.
+                            </p>
+                          </div>
+
+                          {clubThreads.length > 0 ? (
+                            <div className="space-y-2">
+                              {clubThreads.slice(0, 3).map((th) => (
+                                <div key={th.id} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                                  <div className="font-bold text-slate-900 line-clamp-1">{th.title}</div>
+                                  <div className="text-[11px] text-slate-500 mt-0.5">
+                                    {th.topic} · {th.replies.length} repl{th.replies.length === 1 ? 'y' : 'ies'}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="text-xs text-slate-500">
+                              No discussion threads yet. Club members can start conversations inside the Member Hub.
+                            </p>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (currentUser) {
+                              if (currentUser.roleLayer === 'LEADER' && onOpenLeaderPortal) {
+                                onOpenLeaderPortal();
+                              } else {
+                                setShowMemberDashboard(true);
+                              }
+                            } else {
+                              setShowEmailOtpModal(true);
+                            }
+                          }}
+                          className="w-full py-2.5 px-4 rounded-xl bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold transition-colors cursor-pointer"
+                        >
+                          {currentUser ? 'Open Club Forum in Dashboard' : 'Sign in to Join Club Forum'}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Verified Club Members & Leadership Directory */}
                 <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">

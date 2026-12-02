@@ -815,6 +815,23 @@ test('Leader Proposed Audit Features: Space bookings, Announcements, Member Hub 
     status: 'Published',
     authorName: 'Abdul Rahman',
   });
+  const draftPost = ecosystemStore.saveBlogPost({
+    clubId: 'club-ai',
+    clubName: 'Artificial Intelligence Club',
+    title: 'Secret Internal Draft',
+    content: 'Should not appear publicly.',
+    tags: [],
+    status: 'Draft',
+    authorName: 'Abdul Rahman',
+  });
+  const publishedHomeHtml = renderToString(React.createElement(StudentDiscoveryApp));
+  assert.match(publishedHomeHtml, /December Demo Day/, 'Published blog post must appear on Home stories feed');
+  assert.doesNotMatch(publishedHomeHtml, /Secret Internal Draft/, 'Draft blog post must remain hidden on Home feed');
+  const publishedClubHtml = renderToString(
+    React.createElement(StudentDiscoveryApp, { initialTab: 'club-profile' })
+  );
+  assert.match(publishedClubHtml, /December Demo Day/, 'Published blog post must appear on public club page');
+  assert.doesNotMatch(publishedClubHtml, /Secret Internal Draft/, 'Draft blog post must remain hidden on public club page');
   const cmt = ecosystemStore.addBlogComment(post.id, {
     authorName: 'Jordan Student',
     authorEmail: 'jordan.student@spsmail.cuny.edu',
@@ -823,6 +840,7 @@ test('Leader Proposed Audit Features: Space bookings, Announcements, Member Hub 
   assert.ok(cmt);
   ecosystemStore.deleteBlogComment(post.id, cmt!.id);
   ecosystemStore.deleteBlogPost(post.id);
+  ecosystemStore.deleteBlogPost(draftPost.id);
 
   const thread = ecosystemStore.createForumThread({
     clubId: 'club-ai',
