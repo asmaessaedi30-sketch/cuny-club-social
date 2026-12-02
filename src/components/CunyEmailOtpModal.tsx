@@ -220,16 +220,6 @@ export function CunyEmailOtpModal({
               {/* STEP 1: Email Input */}
               {step === 'email_input' && (
                 <div className="space-y-4 animate-in fade-in duration-150">
-                  <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-blue-900 space-y-1">
-                    <div className="font-bold flex items-center gap-1.5 text-blue-950">
-                      <Shield className="w-3.5 h-3.5 text-blue-600" />
-                      <span>Zero IT Registration Required</span>
-                    </div>
-                    <p className="text-[11px] leading-relaxed text-blue-800">
-                      We verify student and executive identity by sending a 6-digit confirmation code directly to your official <strong>@login.cuny.edu</strong> address.
-                    </p>
-                  </div>
-
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1.5">
                       Your Official CUNY Email:
