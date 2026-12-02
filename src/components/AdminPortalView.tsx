@@ -406,30 +406,42 @@ export function AdminPortalView({
     e.preventDefault();
     setImportSummaryNotice(null);
     const targetId = selectedClubRoster !== 'all' ? selectedClubRoster : importTargetClubId;
+    if (!csvPasteInput.trim()) {
+      const msg = 'Please choose a .csv file or paste student email rows before clicking Import CSV Roster.';
+      setImportSummaryNotice({ type: 'error', text: msg });
+      showToast(msg);
+      return;
+    }
+
     const result = ecosystemStore.importClubMembersCsv(targetId, csvPasteInput);
     const targetClubName = CLUBS_DATA.find((c) => c.clubId === targetId)?.name || targetId;
 
     if (result.error) {
       setImportSummaryNotice({ type: 'error', text: result.error });
+      showToast(result.error);
       return;
     }
 
     if (result.added === 0 && result.skipped === 0 && result.invalid.length === 0) {
-      setImportSummaryNotice({ type: 'error', text: 'Please paste CSV lines or email addresses before importing.' });
+      const msg = 'No valid email rows detected. Check that your CSV includes a CUNY Email column.';
+      setImportSummaryNotice({ type: 'error', text: msg });
+      showToast(msg);
       return;
     }
 
     const parts = [`Imported ${result.added} member(s) into ${targetClubName}`];
-    if (result.skipped > 0) parts.push(`${result.skipped} duplicate(s) skipped`);
+    if (result.skipped > 0) parts.push(`${result.skipped} duplicate(s) already active — skipped`);
     if (result.invalid.length > 0) parts.push(`${result.invalid.length} non-CUNY or invalid entry rejected (${result.invalid.slice(0, 3).join(', ')})`);
 
+    const summary = parts.join(' · ');
     setImportSummaryNotice({
       type: result.added > 0 ? 'success' : 'error',
-      text: parts.join(' · '),
+      text: summary,
     });
+    showToast(summary);
     if (result.added > 0) {
       setCsvPasteInput('');
-      showToast(`Imported ${result.added} approved student member(s) into ${targetClubName}.`);
+      setSelectedClubRoster(targetId);
     }
   };
 
@@ -438,14 +450,17 @@ export function AdminPortalView({
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (ev) => {
-      const content = String(ev.target?.result || '');
+      const content = String(ev.target?.result || '').replace(/^\uFEFF/, '');
       setCsvPasteInput(content);
+      const msg = `Loaded "${file.name}". Click the green "Import CSV Roster" button below to add them.`;
       setImportSummaryNotice({
         type: 'success',
-        text: `Loaded "${file.name}". Review the preview below and click "Import CSV Roster".`,
+        text: msg,
       });
+      showToast(msg);
     };
     reader.readAsText(file);
+    e.target.value = '';
   };
 
   const handleDownloadCsvTemplate = () => {
@@ -1613,16 +1628,46 @@ export function AdminPortalView({
                       placeholder={'Paste CSV rows or emails, e.g.\nJordan Alvarez, jordan.alvarez12@login.cuny.edu, B.S. Information Systems\nsarah.chen@stu-mail.sps.cuny.edu'}
                       className="w-full p-2.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                     />
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[11px] text-slate-500">Accepts CSV rows (Name, Email, Major) or email lists.</span>
-                      <button
-                        type="submit"
-                        className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer shrink-0 flex items-center gap-1.5"
-                      >
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>Import CSV Roster</span>
-                      </button>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {csvPasteInput.trim() && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCsvPasteInput('');
+                              setImportSummaryNotice(null);
+                            }}
+                            className="px-3 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-xs cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        )}
+                        <button
+                          type="submit"
+                          className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer flex items-center gap-1.5"
+                        >
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Import CSV Roster</span>
+                        </button>
+                      </div>
                     </div>
+                    {importSummaryNotice && (
+                      <div
+                        className={`p-2.5 rounded-lg text-[11px] font-semibold flex items-center gap-2 ${
+                          importSummaryNotice.type === 'success'
+                            ? 'bg-emerald-100/80 border border-emerald-300 text-emerald-900'
+                            : 'bg-red-50 border border-red-200 text-red-700'
+                        }`}
+                      >
+                        {importSummaryNotice.type === 'success' ? (
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        ) : (
+                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                        )}
+                        <span>{importSummaryNotice.text}</span>
+                      </div>
+                    )}
                   </form>
                 </div>
               </div>

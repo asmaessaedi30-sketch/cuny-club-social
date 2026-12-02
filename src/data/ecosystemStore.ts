@@ -1519,10 +1519,13 @@ class EcosystemStore {
     let skipped = 0;
     const invalid: string[] = [];
 
-    const lines = rawInput
-      .split(/\r?\n|;/)
+    const cleanedRaw = rawInput.replace(/^\uFEFF/, '');
+    const rawLines = cleanedRaw
+      .split(/\r\n|\r|\n/)
+      .flatMap((line) => (line.includes(';') && !line.includes(',') ? line.split(';') : [line]))
       .map((l) => l.trim())
       .filter(Boolean);
+    const lines = rawLines;
 
     if (lines.length === 0) {
       return { added: 0, skipped: 0, invalid: [] };

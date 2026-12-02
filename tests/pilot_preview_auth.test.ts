@@ -947,6 +947,14 @@ test('Feature: Admin CSV Roster Import, Member Removal & Roster-Gated Member OTP
   assert.equal(liam.name, "Liam O'Connor, Jr.");
   ecosystemStore.removeClubMember(liam.memberId);
 
+  // Mac Excel UTF-8 BOM + CR-only (\r) line endings
+  const macCsv = '\uFEFFFull Name,CUNY Email,Major\rJordan Alvarez,jordan.alvarez12@login.cuny.edu,B.S. Information Systems';
+  const macRes = ecosystemStore.importClubMembersCsv('club-ai', macCsv);
+  assert.equal(macRes.added, 1, 'Must handle UTF-8 BOM and CR-only line endings');
+  const jordan = ecosystemStore.getActiveMemberRecordsByEmail('jordan.alvarez12@login.cuny.edu')[0];
+  assert.equal(jordan.name, 'Jordan Alvarez');
+  ecosystemStore.removeClubMember(jordan.memberId);
+
   // 2. Approved roster member can request & verify 6-digit OTP to access Member Hub
   const otpReq = await requestCunyEmailOtp('maya.lin44@login.cuny.edu');
   assert.equal(otpReq.success, true, 'Rostered SPS member must receive OTP');
