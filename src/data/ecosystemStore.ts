@@ -1459,10 +1459,34 @@ class EcosystemStore {
     return { success: true, member: newMember };
   }
 
+  private splitCsvRow(line: string): string[] {
+    const out: string[] = [];
+    let current = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          current += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === ',' && !inQuotes) {
+        out.push(current.trim());
+        current = '';
+      } else {
+        current += ch;
+      }
+    }
+    out.push(current.trim());
+    return out;
+  }
+
   public importClubMembersCsv(
     clubId: string,
     rawInput: string
-  ): { added: number; skipped: number; invalid: string[] } {
+  ): { added: number; skipped: number; invalid: string[]; error?: string } {
     const club = CLUBS_DATA.find((c) => c.clubId === clubId);
     if (!club || !rawInput.trim()) {
       return { added: 0, skipped: 0, invalid: [] };
@@ -1477,15 +1501,53 @@ class EcosystemStore {
       .map((l) => l.trim())
       .filter(Boolean);
 
-    for (const line of lines) {
-      // Skip CSV header rows
-      if (/^full\s*name|email|student/i.test(line) && !line.includes('@')) continue;
+    if (lines.length === 0) {
+      return { added: 0, skipped: 0, invalid: [] };
+    }
 
-      const cols = line.split(',').map((c) => c.replace(/^["']|["']$/g, '').trim());
-      // Support both full CSV rows (Name, Email, Major) and simple email-only lists (col1@..., col2@...)
-      const allAreEmails = cols.length > 1 && cols.every((c) => c.includes('@'));
+    // If multi-column CSV without a single '@' anywhere, fail fast with a clear explanation
+    if (!rawInput.includes('@')) {
+      return {
+        added: 0,
+        skipped: 0,
+        invalid: [],
+        error:
+          'No email addresses were found in this file. Please upload a student roster CSV containing a CUNY Email column (@login.cuny.edu or @stu-mail.sps.cuny.edu).',
+      };
+    }
+
+    let startIndex = 0;
+    let firstNameIdx = -1;
+    let lastNameIdx = -1;
+    let nameIdx = -1;
+    let emailColIdx = -1;
+    let majorColIdx = -1;
+
+    const firstCols = this.splitCsvRow(lines[0]);
+    if (firstCols.length > 1 && !lines[0].includes('@')) {
+      startIndex = 1;
+      firstCols.forEach((h, idx) => {
+        const low = h.toLowerCase();
+        if (emailColIdx === -1 && (low.includes('email') || low.includes('mail'))) emailColIdx = idx;
+        else if (firstNameIdx === -1 && low.includes('first')) firstNameIdx = idx;
+        else if (lastNameIdx === -1 && low.includes('last')) lastNameIdx = idx;
+        else if (nameIdx === -1 && (low.includes('name') || low.includes('student'))) nameIdx = idx;
+        else if (majorColIdx === -1 && (low.includes('major') || low.includes('program') || low.includes('degree'))) majorColIdx = idx;
+      });
+    }
+
+    for (let i = startIndex; i < lines.length; i++) {
+      const line = lines[i];
+      const cols = this.splitCsvRow(line);
+      if (cols.length === 0) continue;
+
+      // Skip secondary header lines cleanly
+      if (/^(full\s*name|first\s*name|email|student)/i.test(line) && !line.includes('@')) continue;
+
+      // Support comma-separated email-only lists (e.g. "a@login.cuny.edu, b@stu-mail.sps.cuny.edu")
+      const allAreEmails = cols.length > 1 && cols.every((c) => !c || c.includes('@'));
       if (allAreEmails) {
-        for (const em of cols) {
+        for (const em of cols.filter(Boolean)) {
           const res = this.addClubMember({ clubId, name: '', email: em });
           if (res.success) added++;
           else if (res.error?.includes('already active')) skipped++;
@@ -1494,15 +1556,30 @@ class EcosystemStore {
         continue;
       }
 
-      const emailIdx = cols.findIndex((c) => c.includes('@'));
-      if (emailIdx === -1) {
-        if (line.includes('@') === false && !/name/i.test(line)) invalid.push(line);
+      const detectedEmailIdx =
+        emailColIdx >= 0 && cols[emailColIdx]?.includes('@')
+          ? emailColIdx
+          : cols.findIndex((c) => c.includes('@'));
+
+      if (detectedEmailIdx === -1) {
+        if (cols.some(Boolean)) invalid.push(cols[0]);
         continue;
       }
 
-      const email = cols[emailIdx];
-      const name = emailIdx > 0 ? cols[0] : (cols[1] && !cols[1].includes('@') ? cols[1] : '');
-      const major = cols.find((c, i) => i !== emailIdx && c !== name && c.length > 1) || '';
+      const email = cols[detectedEmailIdx];
+      let name = '';
+      if (firstNameIdx >= 0 || lastNameIdx >= 0) {
+        name = [cols[firstNameIdx] || '', cols[lastNameIdx] || ''].filter(Boolean).join(' ').trim();
+      } else if (nameIdx >= 0 && nameIdx !== detectedEmailIdx) {
+        name = cols[nameIdx] || '';
+      } else {
+        name = detectedEmailIdx > 0 ? cols[0] : (cols[1] && !cols[1].includes('@') ? cols[1] : '');
+      }
+
+      const major =
+        majorColIdx >= 0 && cols[majorColIdx]
+          ? cols[majorColIdx]
+          : cols.find((c, idx) => idx !== detectedEmailIdx && c !== name && c.length > 1) || '';
 
       const res = this.addClubMember({ clubId, name, email, major });
       if (res.success) added++;

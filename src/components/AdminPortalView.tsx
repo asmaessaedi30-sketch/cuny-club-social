@@ -408,6 +408,11 @@ export function AdminPortalView({
     const result = ecosystemStore.importClubMembersCsv(targetId, csvPasteInput);
     const targetClubName = CLUBS_DATA.find((c) => c.clubId === targetId)?.name || targetId;
 
+    if (result.error) {
+      setImportSummaryNotice({ type: 'error', text: result.error });
+      return;
+    }
+
     if (result.added === 0 && result.skipped === 0 && result.invalid.length === 0) {
       setImportSummaryNotice({ type: 'error', text: 'Please paste CSV lines or email addresses before importing.' });
       return;
@@ -434,8 +439,29 @@ export function AdminPortalView({
     reader.onload = (ev) => {
       const content = String(ev.target?.result || '');
       setCsvPasteInput(content);
+      setImportSummaryNotice({
+        type: 'success',
+        text: `Loaded "${file.name}". Review the preview below and click "Import CSV Roster".`,
+      });
     };
     reader.readAsText(file);
+  };
+
+  const handleDownloadCsvTemplate = () => {
+    const sample = [
+      'Full Name,CUNY Email,Major',
+      'Jordan Alvarez,jordan.alvarez12@login.cuny.edu,B.S. Information Systems',
+      'Sarah Chen,sarah.chen@stu-mail.sps.cuny.edu,M.S. Data Science',
+    ].join('\n');
+    const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'cuny-sps-club-member-import-template.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const handleRemoveMember = (member: ClubMemberRecord) => {
@@ -1560,15 +1586,24 @@ export function AdminPortalView({
                         <Upload className="w-4 h-4 text-emerald-700" />
                         <span>Upload CSV or Paste Approved Emails</span>
                       </h5>
-                      <label className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-semibold text-[11px] cursor-pointer">
-                        <span>Choose .CSV File</span>
-                        <input
-                          type="file"
-                          accept=".csv,.txt"
-                          onChange={handleCsvFileUpload}
-                          className="sr-only"
-                        />
-                      </label>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={handleDownloadCsvTemplate}
+                          className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-[11px] cursor-pointer"
+                        >
+                          CSV Template
+                        </button>
+                        <label className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-semibold text-[11px] cursor-pointer">
+                          <span>Choose .CSV File</span>
+                          <input
+                            type="file"
+                            accept=".csv,.txt"
+                            onChange={handleCsvFileUpload}
+                            className="sr-only"
+                          />
+                        </label>
+                      </div>
                     </div>
                     <textarea
                       rows={3}

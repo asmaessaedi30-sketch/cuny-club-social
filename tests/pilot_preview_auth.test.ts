@@ -921,6 +921,25 @@ test('Feature: Admin CSV Roster Import, Member Removal & Roster-Gated Member OTP
   assert.equal(importRes.added, 2, 'Must import 2 valid CUNY members');
   assert.equal(importRes.invalid.length, 1, 'Must reject non-CUNY email');
 
+  // Unrelated CSV without email column fails clearly
+  const unrelatedCsvRes = ecosystemStore.importClubMembersCsv(
+    'club-anime',
+    'pollster,published_date,sample_size\nEmerson College,2026-11-02,500'
+  );
+  assert.equal(unrelatedCsvRes.added, 0);
+  assert.match(unrelatedCsvRes.error || '', /No email addresses were found/i);
+
+  // CampusGroups/Microsoft Forms First Name + Last Name + quoted fields
+  const cgCsv = [
+    'First Name,Last Name,Email,Program',
+    'Liam,"O\'Connor, Jr.",liam.oconnor12@login.cuny.edu,B.S. Nursing',
+  ].join('\n');
+  const cgRes = ecosystemStore.importClubMembersCsv('club-ai', cgCsv);
+  assert.equal(cgRes.added, 1, 'Must parse First Name + Last Name + Email header mapping');
+  const liam = ecosystemStore.getActiveMemberRecordsByEmail('liam.oconnor12@login.cuny.edu')[0];
+  assert.equal(liam.name, "Liam O'Connor, Jr.");
+  ecosystemStore.removeClubMember(liam.memberId);
+
   // 2. Approved roster member can request & verify 6-digit OTP to access Member Hub
   const otpReq = await requestCunyEmailOtp('maya.lin44@login.cuny.edu');
   assert.equal(otpReq.success, true, 'Rostered SPS member must receive OTP');
