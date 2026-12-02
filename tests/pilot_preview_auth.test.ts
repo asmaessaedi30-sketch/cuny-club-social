@@ -1191,4 +1191,8 @@ test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Per
     assert.equal(verified.success, true);
     assert.equal(verified.user?.roleLayer, 'ADMIN');
   }
+
+  // Demo Student Member matches AI Club on public club profile too, while staying blocked from Anime Club
+  assert.equal(ecosystemStore.isUserMemberOfClub(demoMember, 'club-ai'), true);
+  assert.equal(ecosystemStore.isUserMemberOfClub(demoMember, 'club-anime'), false);
 });

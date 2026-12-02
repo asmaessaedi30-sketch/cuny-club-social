@@ -1032,9 +1032,20 @@ class EcosystemStore {
       if (savedMembers) {
         const parsedMembers: ClubMemberRecord[] = JSON.parse(savedMembers);
         // Clean up temporary v35 demo Anime membership seed if present in stale localStorage
-        this.members = Array.isArray(parsedMembers)
+        const cleanedMembers = Array.isArray(parsedMembers)
           ? parsedMembers.filter((m) => m.memberId !== 'mem-demo-anime-001')
           : INITIAL_MEMBERS;
+        // Ensure Demo Student Member AI Club membership is present when migrating older localStorage caches
+        const hasDemoAi = cleanedMembers.some(
+          (m) =>
+            m.memberId === 'mem-demo-ai-001' ||
+            (m.clubId === 'club-ai' && m.email.toLowerCase() === 'student.member@login.cuny.edu')
+        );
+        if (!hasDemoAi) {
+          const seed = INITIAL_MEMBERS.find((m) => m.memberId === 'mem-demo-ai-001');
+          if (seed) cleanedMembers.push(seed);
+        }
+        this.members = cleanedMembers;
       }
 
       const savedJoins = localStorage.getItem(STORAGE_KEYS.JOIN_REQUESTS);
@@ -2606,6 +2617,12 @@ class EcosystemStore {
       }
     });
     return CLUBS_DATA.filter((c) => clubIds.has(c.clubId));
+  }
+
+  public isUserMemberOfClub(user: EcosystemUser | null, clubId: string): boolean {
+    if (!user || !clubId) return false;
+    if (user.userId === 'demo-student-generic' && clubId === 'club-ai') return true;
+    return this.getUserMemberClubs(user.email).some((c) => c.clubId === clubId);
   }
 
   public getUserJoinRequestStatus(email?: string, clubId?: string): 'Member' | 'Pending' | 'Approved' | 'Rejected' | null {

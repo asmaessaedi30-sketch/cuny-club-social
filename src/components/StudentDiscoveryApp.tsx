@@ -1976,7 +1976,7 @@ export function StudentDiscoveryApp({
                     currentUser &&
                       (currentUser.roleLayer === 'ADMIN' ||
                         canLeaderAccessClub(currentUser, selectedClub.clubId) ||
-                        ecosystemStore.getUserMemberClubs(currentUser.email).some((c) => c.clubId === selectedClub.clubId))
+                        ecosystemStore.isUserMemberOfClub(currentUser, selectedClub.clubId))
                   );
                   return (
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -2193,7 +2193,7 @@ export function StudentDiscoveryApp({
                               <span>Executive Clearance Restricted to {currentUser.associatedClubName || 'Assigned Club'}</span>
                             </div>
                           )
-                        ) : ecosystemStore.getUserMemberClubs(currentUser.email).some((c) => c.clubId === selectedClub.clubId) ? (
+                        ) : ecosystemStore.isUserMemberOfClub(currentUser, selectedClub.clubId) ? (
                           <button
                             type="button"
                             onClick={() => {
