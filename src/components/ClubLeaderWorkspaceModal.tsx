@@ -265,6 +265,7 @@ export function ClubLeaderWorkspaceModal({
   const handleBudgetSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!budgetTitle.trim() || !budgetJustification.trim()) return;
+    const requested = Math.min(500, Math.max(1, Number(budgetAmount) || 0));
 
     ecosystemStore.submitBudgetRequest({
       clubId: currentClub.clubId,
@@ -272,7 +273,7 @@ export function ClubLeaderWorkspaceModal({
       submittedBy: currentUser.name,
       submitterEmail: currentUser.email,
       title: budgetTitle.trim(),
-      amount: Number(budgetAmount),
+      amount: requested,
       category: budgetCategory,
       justification: budgetJustification.trim(),
       intendedEventDate: budgetDate || undefined,
@@ -1090,11 +1091,11 @@ export function ClubLeaderWorkspaceModal({
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Amount Requested ($ USD):</label>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Amount Requested ($500 max USD):</label>
                           <input
                             type="number"
                             min={10}
-                            max={5000}
+                            max={500}
                             value={budgetAmount}
                             onChange={(e) => setBudgetAmount(Number(e.target.value))}
                             className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white"

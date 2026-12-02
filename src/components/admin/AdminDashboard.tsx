@@ -1256,7 +1256,7 @@ export function AdminDashboard({
                     <span>Pending Club Funding Increase Requests ({pendingBudgetRequests.length})</span>
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Club leaders start at a $500.00 semester cap and submit itemized requests for supplemental event funding.
+                    Every club has a $500.00 semester budget cap and submits itemized requests against that $500.00 allocation.
                   </p>
                 </div>
                 <button
@@ -1373,7 +1373,7 @@ export function AdminDashboard({
                     <span>Club Semester Budget Ledgers (Student Activity Fee)</span>
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Standard $500.00 starting allocation plus approved supplemental funding vs. encumbrances and payouts.
+                    Standard $500.00 semester allocation per club vs. approved requests and encumbrances.
                   </p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
@@ -2389,7 +2389,7 @@ export function AdminDashboard({
                 Club Funding Increase Requests ({filteredBudgetRequests.length})
               </h2>
               <p className="text-xs text-slate-600 mt-0.5">
-                Every club starts with a $500.00 Student Activity Fee allocation. Review itemized event justifications and approve or deny supplemental funding.
+                Every club has a $500.00 semester Student Activity Fee cap. Review itemized event justifications and approve or deny allocations within that $500.00 limit.
               </p>
             </div>
             <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-md">

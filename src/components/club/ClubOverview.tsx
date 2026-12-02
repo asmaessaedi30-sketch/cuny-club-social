@@ -604,7 +604,7 @@ export function ClubOverview({
                       type="text"
                       value={fundingBreakdown}
                       onChange={(e) => setFundingBreakdown(e.target.value)}
-                      placeholder="e.g., Catering ($1,150) · Speaker Fees & Honoraria ($850)"
+                      placeholder="e.g., Catering ($150) · Workshop Supplies ($100)"
                       className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded focus:outline-none focus:border-[#004B87]"
                     />
                   </div>
@@ -642,7 +642,7 @@ export function ClubOverview({
                     required
                     value={fundingReason}
                     onChange={(e) => setFundingReason(e.target.value)}
-                    placeholder="Explain why additional funding beyond the $500 baseline is required and how it benefits CUNY SPS students..."
+                    placeholder="Explain how this funding allocation (within the $500.00 semester cap) benefits CUNY SPS students..."
                     className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded focus:outline-none focus:border-[#004B87]"
                   />
                 </div>

@@ -341,13 +341,19 @@ export function AdminPortalView({
 
   const handleAdminGovernanceSave = (e: React.FormEvent) => {
     e.preventDefault();
-    const capVal = Number(adminBudgetCapInput);
+    const rawCap = Number(adminBudgetCapInput);
+    const clampedCap = Number.isNaN(rawCap) || rawCap < 0 ? 500 : Math.min(500, rawCap);
+    setAdminBudgetCapInput(String(clampedCap));
     ecosystemStore.updateClubGovernance(selectedManageClubId, {
       advisorName: adminAdvisorInput.trim(),
-      budgetCap: Number.isNaN(capVal) || capVal < 0 ? 500 : capVal,
+      budgetCap: clampedCap,
       suspended: adminClubSuspended,
     });
-    showToast(`Saved governance settings (advisor, budget cap, standing) for ${selectedManageClubObj.name}.`);
+    showToast(
+      rawCap > 500
+        ? `Capped ${selectedManageClubObj.name} semester budget at the $500.00 institutional limit.`
+        : `Saved governance settings (advisor, budget cap, standing) for ${selectedManageClubObj.name}.`
+    );
   };
 
   const handleToggleSuspendClub = () => {
@@ -2161,11 +2167,12 @@ export function AdminPortalView({
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Semester Budget Cap ($ USD)</label>
+                  <label className="block font-bold text-slate-700 mb-1">Semester Budget Cap ($500 max USD)</label>
                   <input
                     type="number"
                     min={0}
-                    step={50}
+                    max={500}
+                    step={25}
                     value={adminBudgetCapInput}
                     onChange={(e) => setAdminBudgetCapInput(e.target.value)}
                     className="w-full p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold"

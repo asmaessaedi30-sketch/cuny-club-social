@@ -110,8 +110,8 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
     setError('');
     setNotice('');
     const amount = Number(budgetCapInput);
-    if (!Number.isFinite(amount) || amount < 0) {
-      setError('Enter a valid non-negative annual Student Activity Fee cap.');
+    if (!Number.isFinite(amount) || amount < 0 || amount > 500) {
+      setError('Enter a valid semester Student Activity Fee cap between $0 and $500.');
       return;
     }
     setBusy(true);
@@ -121,7 +121,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
         body: JSON.stringify({ allocatedUsd: amount }),
       });
       setEditingBudgetClubId(null);
-      setNotice(`Updated annual Student Activity Fee budget cap to $${amount.toFixed(2)}.`);
+      setNotice(`Updated semester Student Activity Fee budget cap to $${amount.toFixed(2)}.`);
       await onRefresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update club budget allocation.');

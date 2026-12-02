@@ -1087,7 +1087,16 @@ class EcosystemStore {
         }
       };
 
-      this.clubGovernance = loadJson(STORAGE_KEYS.CLUB_GOVERNANCE, {});
+      const loadedGov = loadJson<Record<string, ClubGovernanceMeta>>(STORAGE_KEYS.CLUB_GOVERNANCE, {});
+      this.clubGovernance = Object.fromEntries(
+        Object.entries(loadedGov).map(([cid, meta]) => [
+          cid,
+          {
+            ...meta,
+            budgetCap: Math.min(500, Math.max(0, Number(meta?.budgetCap ?? 500))),
+          },
+        ])
+      );
       this.clubProfileOverrides = loadJson(STORAGE_KEYS.CLUB_PROFILES, {});
       this.applyClubProfilesToCatalog();
       this.spaceRequests = loadJson(STORAGE_KEYS.SPACE_REQUESTS, []);
@@ -1724,15 +1733,32 @@ class EcosystemStore {
     if (status === 'Rejected' && (!adminNotes || !adminNotes.trim())) {
       return { success: false, error: 'A feedback note is required when declining a budget request.' };
     }
-    let targetUpdated: BudgetRequest | undefined;
-    const prevReq = this.budgetRequests.find((b) => b.id === id);
+    const target = this.budgetRequests.find((b) => b.id === id);
+    if (!target) {
+      return { success: false, error: 'Budget request not found.' };
+    }
 
+    const finalAmount =
+      status === 'Approved' && typeof approvedAmount === 'number' && !Number.isNaN(approvedAmount) && approvedAmount > 0
+        ? approvedAmount
+        : target.amount;
+
+    if (status === 'Approved') {
+      const otherApprovedTotal = this.budgetRequests
+        .filter((b) => b.clubId === target.clubId && b.id !== id && b.status === 'Approved')
+        .reduce((sum, b) => sum + b.amount, 0);
+      const clubCap = this.getClubGovernance(target.clubId).budgetCap;
+      if (otherApprovedTotal + finalAmount > clubCap) {
+        return {
+          success: false,
+          error: `Exceeds the $${clubCap.toFixed(2)} semester budget cap for ${target.clubName} ($${Math.max(0, clubCap - otherApprovedTotal).toFixed(2)} remaining).`,
+        };
+      }
+    }
+
+    let targetUpdated: BudgetRequest | undefined;
     this.budgetRequests = this.budgetRequests.map((b) => {
       if (b.id === id) {
-        const finalAmount =
-          status === 'Approved' && typeof approvedAmount === 'number' && !Number.isNaN(approvedAmount) && approvedAmount > 0
-            ? approvedAmount
-            : b.amount;
         targetUpdated = {
           ...b,
           amount: finalAmount,
@@ -1746,10 +1772,14 @@ class EcosystemStore {
       return b;
     });
 
-    if (status === 'Approved' && targetUpdated && prevReq?.status !== 'Approved') {
+    if (targetUpdated) {
+      const totalApprovedSpent = this.budgetRequests
+        .filter((b) => b.clubId === targetUpdated!.clubId && b.status === 'Approved')
+        .reduce((sum, b) => sum + b.amount, 0);
       const gov = this.getClubGovernance(targetUpdated.clubId);
       this.updateClubGovernance(targetUpdated.clubId, {
-        budgetCap: gov.budgetCap + targetUpdated.amount,
+        budgetCap: Math.min(500, gov.budgetCap),
+        budgetSpent: totalApprovedSpent,
       });
     }
 
@@ -2054,15 +2084,18 @@ class EcosystemStore {
   }
 
   public getClubGovernance(clubId: string): ClubGovernanceMeta {
-    return (
-      this.clubGovernance[clubId] || {
-        clubId,
-        budgetCap: 500,
-        budgetSpent: 0,
-        advisorName: '',
-        suspended: false,
-      }
-    );
+    const approvedSpent = this.budgetRequests
+      .filter((b) => b.clubId === clubId && b.status === 'Approved')
+      .reduce((sum, b) => sum + b.amount, 0);
+    const stored = this.clubGovernance[clubId];
+    const cap = stored ? Math.min(500, Math.max(0, Number(stored.budgetCap ?? 500))) : 500;
+    return {
+      clubId,
+      budgetCap: cap,
+      budgetSpent: approvedSpent > 0 ? approvedSpent : (stored?.budgetSpent || 0),
+      advisorName: stored?.advisorName || '',
+      suspended: Boolean(stored?.suspended),
+    };
   }
 
   public updateClubGovernance(
@@ -2070,7 +2103,11 @@ class EcosystemStore {
     updates: Partial<Omit<ClubGovernanceMeta, 'clubId'>>
   ): ClubGovernanceMeta {
     const current = this.getClubGovernance(clubId);
-    const next: ClubGovernanceMeta = { ...current, ...updates, clubId };
+    const clampedCap =
+      updates.budgetCap !== undefined
+        ? Math.min(500, Math.max(0, updates.budgetCap))
+        : current.budgetCap;
+    const next: ClubGovernanceMeta = { ...current, ...updates, budgetCap: clampedCap, clubId };
     this.clubGovernance[clubId] = next;
     this.saveToStorage();
     return next;

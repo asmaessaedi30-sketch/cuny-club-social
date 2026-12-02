@@ -1142,4 +1142,35 @@ test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Per
   assert.match(leaderWorkspaceHtml, /Regular Club Members/);
   assert.match(leaderWorkspaceHtml, /Abdul Rahman/);
   assert.match(leaderWorkspaceHtml, /CUNY Student Member/);
+
+  // Strict $500 Semester Budget Cap enforcement
+  const bgt350 = ecosystemStore.submitBudgetRequest({
+    clubId: 'club-anime',
+    clubName: 'Anime Club',
+    submittedBy: 'Anime Officer',
+    submitterEmail: 'anime.officer@login.cuny.edu',
+    title: 'Screenings',
+    amount: 350,
+    category: 'Event Supplies & Refreshments',
+    justification: 'Supplies for screening night.',
+  });
+  const approve350 = ecosystemStore.reviewBudgetRequest(bgt350.id, 'Approved', 'Parshotam Lal (Parsh)', 'Approved in full by Parshotam Lal (Parsh).');
+  assert.equal(approve350.success, true);
+  const animeGov = ecosystemStore.getClubGovernance('club-anime');
+  assert.equal(animeGov.budgetCap, 500, 'Semester budget cap must stay $500');
+  assert.equal(animeGov.budgetSpent, 350, 'Approved amount deducts from $500 cap via budgetSpent');
+
+  const bgt200 = ecosystemStore.submitBudgetRequest({
+    clubId: 'club-anime',
+    clubName: 'Anime Club',
+    submittedBy: 'Anime Officer',
+    submitterEmail: 'anime.officer@login.cuny.edu',
+    title: 'Extra Merch',
+    amount: 200,
+    category: 'Marketing & Merchandise',
+    justification: 'Overflow request.',
+  });
+  const overCapRes = ecosystemStore.reviewBudgetRequest(bgt200.id, 'Approved', 'Parshotam Lal (Parsh)', 'Try over cap');
+  assert.equal(overCapRes.success, false, 'Must block approvals exceeding $500 semester cap');
+  assert.match(overCapRes.error || '', /\$500\.00 semester budget cap/);
 });
