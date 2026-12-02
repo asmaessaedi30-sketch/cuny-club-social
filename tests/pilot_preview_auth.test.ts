@@ -993,8 +993,30 @@ test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Per
     email: 'anime.tester@login.cuny.edu',
     name: 'Anime Tester',
     roleLayer: 'MEMBER',
-    associatedClubId: 'club-anime',
   };
+
+  // Without active roster membership or approved join request, student cannot access Anime Club Member Hub
+  const blockedHtml = renderToString(
+    React.createElement(MemberDashboardModal, {
+      isOpen: true,
+      onClose: () => {},
+      currentUser: animeMember,
+      isPageMode: true,
+    })
+  );
+  assert.match(blockedHtml, /No enrolled clubs yet/);
+  assert.match(blockedHtml, /Club Membership Required/);
+  assert.doesNotMatch(blockedHtml, /Anime Club Meeting/);
+
+  // Once added by Admin/Officer to Anime Club roster, member gains access to Anime Club Member Hub
+  const addedAnimeRecord = ecosystemStore.addClubMember({
+    clubId: 'club-anime',
+    clubName: 'Anime Club',
+    name: 'Anime Tester',
+    email: 'anime.tester@login.cuny.edu',
+    role: 'Member',
+    status: 'Active',
+  });
 
   const html = renderToString(
     React.createElement(MemberDashboardModal, {
@@ -1028,8 +1050,8 @@ test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Per
     title: 'Anime Ideas',
     topic: 'Discussion',
     message: 'Do you have any ideas for the upcoming event?',
-    authorName: 'CUNY Student Member',
-    authorEmail: 'student.member@login.cuny.edu',
+    authorName: 'Anime Tester',
+    authorEmail: 'anime.tester@login.cuny.edu',
   });
   const overviewHtml = renderToString(
     React.createElement(MemberDashboardModal, {
@@ -1043,7 +1065,9 @@ test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Per
   assert.match(overviewHtml, /Anime Ideas/);
   assert.match(overviewHtml, /Do you have any ideas for the upcoming event\?/);
 
-  // Demo Student Member has AI Club and Anime Club in My Clubs switcher + can target any club in Ask Officers
+  ecosystemStore.removeClubMember(addedAnimeRecord.memberId);
+
+  // Strict Member Isolation: Demo Student Member is enrolled ONLY in AI Club (not Anime Club)
   const demoMember = DEMO_ROLES[0].persona;
   const demoMemberHtml = renderToString(
     React.createElement(MemberDashboardModal, {
@@ -1053,18 +1077,24 @@ test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Per
       isPageMode: true,
     })
   );
-  assert.match(demoMemberHtml, /Active member of 2 student organizations/);
+  assert.match(demoMemberHtml, /Active member of 1 student organization/);
   assert.match(demoMemberHtml, /value="club-ai"[^>]*>Artificial Intelligence Club/);
-  assert.match(demoMemberHtml, /value="club-anime"[^>]*>Anime Club/);
+  assert.doesNotMatch(demoMemberHtml, /value="club-anime"/);
 
+  // Ask Officers inside Member Hub is strictly scoped to the enrolled club (no cross-club target dropdown)
   const askHtml = renderToString(
     React.createElement(ClubCommunityToolsPanel, {
-      club: CLUBS_DATA[0],
+      club: CLUBS_DATA[1],
       currentUser: demoMember,
       mode: 'member',
       activeSection: 'questions',
     })
   );
-  assert.match(askHtml, /aria-label="Target club for question"/);
-  assert.match(askHtml, /Artificial Intelligence Club/);
+  assert.doesNotMatch(askHtml, /aria-label="Target club for question"/);
+  assert.match(askHtml, /Ask Artificial Intelligence Club Officers/);
+
+  // Strict Leader Isolation: AI Club Leader cannot access or modify Anime Club
+  const demoLeader = DEMO_ROLES[1].persona;
+  assert.equal(canLeaderAccessClub(demoLeader, 'club-ai'), true);
+  assert.equal(canLeaderAccessClub(demoLeader, 'club-anime'), false);
 });

@@ -65,32 +65,36 @@ export function MemberDashboardModal({
     const enrolled = ecosystemStore.getUserMemberClubs(currentUser.email);
     if (enrolled.length > 0) return enrolled;
     if (currentUser.userId === 'demo-student-generic') {
-      return CLUBS_DATA.filter((c) => c.clubId === 'club-ai' || c.clubId === 'club-anime');
+      return CLUBS_DATA.filter((c) => c.clubId === 'club-ai');
     }
     return [];
   }, [currentUser.email, currentUser.userId, isOpen, version]);
 
-  const fallbackClub = myClubs[0] || CLUBS_DATA.find((c) => c.clubId === currentUser.associatedClubId) || CLUBS_DATA[0];
-  const activeClub = myClubs.find((c) => c.clubId === selectedClubId) || fallbackClub;
+  const activeClub = myClubs.find((c) => c.clubId === selectedClubId) || myClubs[0] || null;
 
   useEffect(() => {
-    if (isOpen && initialClubId && CLUBS_DATA.some((c) => c.clubId === initialClubId)) {
+    if (!isOpen) return;
+    if (initialClubId && myClubs.some((c) => c.clubId === initialClubId)) {
       setSelectedClubId(initialClubId);
-    } else if (isOpen && (!selectedClubId || !CLUBS_DATA.some((c) => c.clubId === selectedClubId))) {
-      setSelectedClubId(fallbackClub.clubId);
+    } else if (myClubs.length > 0 && !myClubs.some((c) => c.clubId === selectedClubId)) {
+      setSelectedClubId(myClubs[0].clubId);
+    } else if (myClubs.length === 0) {
+      setSelectedClubId('');
     }
-    if (isOpen && initialTab) {
+    if (initialTab && (myClubs.length > 0 || initialTab === 'directory')) {
       setActiveTab(initialTab);
+    } else if (myClubs.length === 0) {
+      setActiveTab('directory');
     }
-  }, [isOpen, fallbackClub.clubId, selectedClubId, initialClubId, initialTab]);
+  }, [isOpen, myClubs, selectedClubId, initialClubId, initialTab]);
 
   if (!isOpen) return null;
 
   const pinnedAnnouncements = ecosystemStore.getAnnouncements().filter((a) => a.pinned);
-  const clubEvents = ecosystemStore.getClubEvents(activeClub.clubId);
-  const clubBroadcasts = ecosystemStore.getBroadcasts(activeClub.clubId);
-  const clubForumThreads = ecosystemStore.getForumThreads(activeClub.clubId);
-  const clubPublishedBlogs = ecosystemStore.getBlogPosts(activeClub.clubId, true);
+  const clubEvents = activeClub ? ecosystemStore.getClubEvents(activeClub.clubId) : [];
+  const clubBroadcasts = activeClub ? ecosystemStore.getBroadcasts(activeClub.clubId) : [];
+  const clubForumThreads = activeClub ? ecosystemStore.getForumThreads(activeClub.clubId) : [];
+  const clubPublishedBlogs = activeClub ? ecosystemStore.getBlogPosts(activeClub.clubId, true) : [];
   const myJoinRequests = ecosystemStore
     .getJoinRequests()
     .filter((r) => r.studentEmail.toLowerCase() === currentUser.email.toLowerCase());
@@ -180,18 +184,22 @@ export function MemberDashboardModal({
             <div className="flex items-center gap-2 self-start sm:self-center">
               <div className="flex items-center gap-2 bg-white/10 border border-white/20 rounded-xl px-2.5 py-1.5 text-xs">
                 <span className="text-[11px] font-bold text-[#C4F500]">My Clubs:</span>
-                <select
-                  aria-label="Switch active club"
-                  value={activeClub.clubId}
-                  onChange={(e) => setSelectedClubId(e.target.value)}
-                  className="bg-transparent text-white font-bold text-xs focus:outline-none cursor-pointer max-w-[200px]"
-                >
-                  {(myClubs.length > 0 ? myClubs : [activeClub]).map((c) => (
-                    <option key={c.clubId} value={c.clubId} className="text-slate-900">
-                      {c.name} ({c.shortCode})
-                    </option>
-                  ))}
-                </select>
+                {myClubs.length > 0 && activeClub ? (
+                  <select
+                    aria-label="Switch active club"
+                    value={activeClub.clubId}
+                    onChange={(e) => setSelectedClubId(e.target.value)}
+                    className="bg-transparent text-white font-bold text-xs focus:outline-none cursor-pointer max-w-[200px]"
+                  >
+                    {myClubs.map((c) => (
+                      <option key={c.clubId} value={c.clubId} className="text-slate-900">
+                        {c.name} ({c.shortCode})
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className="text-xs font-semibold text-slate-200">No enrolled clubs yet</span>
+                )}
               </div>
 
               <button
@@ -262,7 +270,23 @@ export function MemberDashboardModal({
 
         {/* Body */}
         <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
-          {activeTab === 'overview' && (
+          {!activeClub && activeTab !== 'directory' && (
+            <div className="p-6 rounded-2xl border border-amber-200 bg-amber-50 text-center space-y-3">
+              <h4 className="text-sm font-bold text-amber-950">Club Membership Required</h4>
+              <p className="text-xs text-amber-900 max-w-lg mx-auto">
+                Each student can only view and participate in clubs where they are an active roster member or have an approved join request. Request to join a club under Browse &amp; My Requests, or have an Admin/Officer add you to the club roster.
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveTab('directory')}
+                className="px-4 py-2 rounded-xl bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold cursor-pointer"
+              >
+                Browse Campus Clubs &amp; Request Access
+              </button>
+            </div>
+          )}
+
+          {activeClub && activeTab === 'overview' && (
             <div className="space-y-6">
               {/* Club Header Card */}
               <div className="p-5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -566,19 +590,20 @@ export function MemberDashboardModal({
             </div>
           )}
 
-          {(activeTab === 'questions' ||
-            activeTab === 'forums' ||
-            activeTab === 'blog' ||
-            activeTab === 'resources' ||
-            activeTab === 'broadcasts') && (
-            <ClubCommunityToolsPanel
-              club={activeClub}
-              currentUser={currentUser}
-              mode="member"
-              activeSection={activeTab}
-              onNotify={showToast}
-            />
-          )}
+          {activeClub &&
+            (activeTab === 'questions' ||
+              activeTab === 'forums' ||
+              activeTab === 'blog' ||
+              activeTab === 'resources' ||
+              activeTab === 'broadcasts') && (
+              <ClubCommunityToolsPanel
+                club={activeClub}
+                currentUser={currentUser}
+                mode="member"
+                activeSection={activeTab}
+                onNotify={showToast}
+              />
+            )}
         </div>
 
         {/* Footer */}

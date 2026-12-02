@@ -58,6 +58,7 @@ import {
 } from '../utils/schoolCalendarSync';
 import { campusDate, shiftCalendarDate } from '../utils/calendarDates';
 import { EcosystemUser, ecosystemStore } from '../data/ecosystemStore';
+import { canLeaderAccessClub } from '../utils/rbac';
 import { DedicatedCalendarView } from './DedicatedCalendarView';
 import { StudentJoinClubModal } from './StudentJoinClubModal';
 import { ClubLeaderWorkspaceModal } from './ClubLeaderWorkspaceModal';
@@ -141,7 +142,7 @@ export function StudentDiscoveryApp({
   const [pendingRequestsCount, setPendingRequestsCount] = useState(0);
   const [showEmailOtpModal, setShowEmailOtpModal] = useState(false);
   const [publicBlogCommentDrafts, setPublicBlogCommentDrafts] = useState<Record<string, string>>({});
-  const [, setStoreTick] = useState(0);
+  const [storeTick, setStoreTick] = useState(0);
 
   useEffect(() => {
     const updateCount = () => {
@@ -194,8 +195,17 @@ export function StudentDiscoveryApp({
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const [calendarToast, setCalendarToast] = useState<string | null>(null);
 
-  // Event submission form inputs
+  // Event submission form inputs (strictly scoped to clubs the signed-in officer/admin can manage)
+  const allowedEventClubs = useMemo(
+    () => (currentUser ? CLUBS_DATA.filter((c) => canLeaderAccessClub(currentUser, c.clubId)) : []),
+    [currentUser, storeTick]
+  );
   const [newEventClubId, setNewEventClubId] = useState<string>('club-ai');
+  useEffect(() => {
+    if (allowedEventClubs.length > 0 && !allowedEventClubs.some((c) => c.clubId === newEventClubId)) {
+      setNewEventClubId(allowedEventClubs[0].clubId);
+    }
+  }, [allowedEventClubs, newEventClubId]);
   const [newEventTitle, setNewEventTitle] = useState('');
   const [newEventDate, setNewEventDate] = useState(() => campusDate());
   const [newEventTime, setNewEventTime] = useState('7:00 PM');
@@ -487,7 +497,12 @@ export function StudentDiscoveryApp({
     e.preventDefault();
     if (!newEventTitle.trim() || !newEventDate) return;
 
-    const matchedClub = CLUBS_DATA.find((c) => c.clubId === newEventClubId) || CLUBS_DATA[0];
+    const matchedClub = allowedEventClubs.find((c) => c.clubId === newEventClubId) || allowedEventClubs[0];
+    if (!currentUser || !matchedClub || !canLeaderAccessClub(currentUser, matchedClub.clubId)) {
+      setCalendarToast('Access Denied: You can only publish events for your assigned club.');
+      setTimeout(() => setCalendarToast(null), 4000);
+      return;
+    }
     const newEvent: DiscoveryEvent = {
       eventId: `event-custom-${Date.now()}`,
       clubId: matchedClub.clubId,
@@ -1955,6 +1970,12 @@ export function StudentDiscoveryApp({
                 {(() => {
                   const publishedPosts = ecosystemStore.getBlogPosts(selectedClub.clubId, true);
                   const clubThreads = ecosystemStore.getForumThreads(selectedClub.clubId);
+                  const canAccessSelectedClubCommunity = Boolean(
+                    currentUser &&
+                      (currentUser.roleLayer === 'ADMIN' ||
+                        canLeaderAccessClub(currentUser, selectedClub.clubId) ||
+                        ecosystemStore.getUserMemberClubs(currentUser.email).some((c) => c.clubId === selectedClub.clubId))
+                  );
                   return (
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                       <div className="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
@@ -2013,7 +2034,7 @@ export function StudentDiscoveryApp({
                                       <span className="text-slate-700">{cmt.text}</span>
                                     </div>
                                   ))}
-                                  {currentUser ? (
+                                  {canAccessSelectedClubCommunity ? (
                                     <div className="flex items-center gap-2 pt-1">
                                       <input
                                         type="text"
@@ -2028,7 +2049,7 @@ export function StudentDiscoveryApp({
                                         type="button"
                                         onClick={() => {
                                           const text = (publicBlogCommentDrafts[post.id] || '').trim();
-                                          if (!text) return;
+                                          if (!text || !currentUser) return;
                                           ecosystemStore.addBlogComment(post.id, {
                                             authorName: currentUser.name,
                                             authorEmail: currentUser.email,
@@ -2044,7 +2065,11 @@ export function StudentDiscoveryApp({
                                       </button>
                                     </div>
                                   ) : (
-                                    <p className="text-[11px] text-slate-500">Sign in to comment on club stories.</p>
+                                    <p className="text-[11px] text-slate-500">
+                                      {currentUser
+                                        ? `Only approved members or officers of ${selectedClub.name} can comment.`
+                                        : 'Sign in as a club member to comment on club stories.'}
+                                    </p>
                                   )}
                                 </div>
                               </article>
@@ -2066,7 +2091,7 @@ export function StudentDiscoveryApp({
                             </p>
                           </div>
 
-                          {currentUser ? (
+                          {canAccessSelectedClubCommunity ? (
                             clubThreads.length > 0 ? (
                               <div className="space-y-2">
                                 {clubThreads.slice(0, 3).map((th) => (
@@ -2091,7 +2116,7 @@ export function StudentDiscoveryApp({
                             )
                           ) : (
                             <p className="text-xs text-slate-500">
-                              Member forum threads are private to signed-in CUNY members of {selectedClub.name}.
+                              Member forum threads are private to approved members and officers of {selectedClub.name}. Request to join or be added to the club roster to access.
                             </p>
                           )}
                         </div>
@@ -2100,11 +2125,16 @@ export function StudentDiscoveryApp({
                           type="button"
                           onClick={() => {
                             if (currentUser) {
-                              if (currentUser.roleLayer === 'LEADER' && onOpenLeaderPortal) {
-                                onOpenLeaderPortal();
+                              if (canAccessSelectedClubCommunity) {
+                                if (currentUser.roleLayer === 'LEADER' && onOpenLeaderPortal) {
+                                  onOpenLeaderPortal();
+                                } else {
+                                  setMemberDashboardTarget({ clubId: selectedClub.clubId, tab: 'forums' });
+                                  setShowMemberDashboard(true);
+                                }
                               } else {
-                                setMemberDashboardTarget({ clubId: selectedClub.clubId, tab: 'forums' });
-                                setShowMemberDashboard(true);
+                                setJoinTargetClub(selectedClub);
+                                setShowJoinModal(true);
                               }
                             } else {
                               setShowEmailOtpModal(true);
@@ -2112,7 +2142,11 @@ export function StudentDiscoveryApp({
                           }}
                           className="w-full py-2.5 px-4 rounded-xl bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold transition-colors cursor-pointer"
                         >
-                          {currentUser ? 'Open Club Forum in Dashboard' : 'Sign in to Join Club Forum'}
+                          {canAccessSelectedClubCommunity
+                            ? 'Open Club Forum in Dashboard'
+                            : currentUser
+                              ? `Request to Join ${selectedClub.name}`
+                              : 'Sign in to Join Club Forum'}
                         </button>
                       </div>
                     </div>
@@ -2132,20 +2166,48 @@ export function StudentDiscoveryApp({
                     </div>
                     <div className="flex items-center gap-2">
                       {currentUser ? (
-                        currentUser.roleLayer === 'LEADER' && currentUser.associatedClubId !== selectedClub.clubId ? (
-                          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-200 text-xs font-medium">
-                            <Lock className="w-3.5 h-3.5 text-slate-400" />
-                            <span>Executive Clearance Restricted to {currentUser.associatedClubName || 'Assigned Club'}</span>
-                          </div>
-                        ) : (
+                        currentUser.roleLayer === 'ADMIN' ? (
                           <button
                             type="button"
-                            onClick={() => setShowLeaderWorkspace(true)}
+                            onClick={onOpenAdminPortal}
                             className="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border border-indigo-200 shadow-2xs"
                           >
                             <Users className="w-3.5 h-3.5 text-indigo-600" />
-                            <span>{currentUser.roleLayer === 'LEADER' ? 'Manage My Club Roster' : currentUser.roleLayer === 'ADMIN' ? 'Manage Roster (Admin)' : 'Member Directory'}</span>
+                            <span>Manage Roster (Admin)</span>
                           </button>
+                        ) : currentUser.roleLayer === 'LEADER' ? (
+                          canLeaderAccessClub(currentUser, selectedClub.clubId) ? (
+                            <button
+                              type="button"
+                              onClick={() => setShowLeaderWorkspace(true)}
+                              className="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border border-indigo-200 shadow-2xs"
+                            >
+                              <Users className="w-3.5 h-3.5 text-indigo-600" />
+                              <span>Manage My Club Roster</span>
+                            </button>
+                          ) : (
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-200 text-xs font-medium">
+                              <Lock className="w-3.5 h-3.5 text-slate-400" />
+                              <span>Executive Clearance Restricted to {currentUser.associatedClubName || 'Assigned Club'}</span>
+                            </div>
+                          )
+                        ) : ecosystemStore.getUserMemberClubs(currentUser.email).some((c) => c.clubId === selectedClub.clubId) ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMemberDashboardTarget({ clubId: selectedClub.clubId, tab: 'overview' });
+                              setShowMemberDashboard(true);
+                            }}
+                            className="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border border-indigo-200 shadow-2xs"
+                          >
+                            <Users className="w-3.5 h-3.5 text-indigo-600" />
+                            <span>Open Member Hub</span>
+                          </button>
+                        ) : (
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-200 text-xs font-medium">
+                            <Lock className="w-3.5 h-3.5 text-slate-400" />
+                            <span>Request Approval Required for Club Access</span>
+                          </div>
                         )
                       ) : (
                         <button
@@ -3502,7 +3564,7 @@ export function StudentDiscoveryApp({
                   onChange={(e) => setNewEventClubId(e.target.value)}
                   className="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0B0B0F]"
                 >
-                  {CLUBS_DATA.map((c) => (
+                  {allowedEventClubs.map((c) => (
                     <option key={c.clubId} value={c.clubId}>
                       {c.name} ({c.shortCode})
                     </option>
