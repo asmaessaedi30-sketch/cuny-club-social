@@ -24,7 +24,7 @@ import {
   canLeaderAccessClub,
   verifyRouteAccess,
 } from '../src/utils/rbac';
-import { ecosystemStore, EcosystemUser } from '../src/data/ecosystemStore';
+import { ecosystemStore, EcosystemUser, SHARED_STUDENT_LIFE_TEMPLATES } from '../src/data/ecosystemStore';
 import { CLUBS_DATA, DiscoveryEvent } from '../src/data/clubDiscoveryData';
 import { ClubLeaderTasksBoard } from '../src/components/ClubLeaderTasksBoard';
 import { ClubLeaderWorkspaceModal } from '../src/components/ClubLeaderWorkspaceModal';
@@ -1007,4 +1007,17 @@ test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Per
   assert.match(html, /Anime Club Meeting/);
   assert.match(html, /RSVP Online/);
   assert.doesNotMatch(html, /RSVP In-Person/);
+
+  assert.equal(
+    SHARED_STUDENT_LIFE_TEMPLATES.some(
+      (t) => t.urlOrRef === 'https://sps.cuny.edu/student-success/student-life/activities-and-events-guidelines'
+    ),
+    true
+  );
+  assert.equal(
+    SHARED_STUDENT_LIFE_TEMPLATES.some(
+      (t) => t.urlOrRef === 'https://openlab.sps.cuny.edu/help-documentation/accessibility-of-the-openlab/'
+    ),
+    true
+  );
 });

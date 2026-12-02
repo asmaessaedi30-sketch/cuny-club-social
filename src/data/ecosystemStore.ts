@@ -272,17 +272,24 @@ export interface ClubBroadcastMessage {
 export const SHARED_STUDENT_LIFE_TEMPLATES: Omit<ClubResourceItem, 'clubId' | 'addedBy' | 'createdAt'>[] = [
   {
     id: 'sl-tpl-1',
-    title: 'CUNY SPS Club Event Proposal & Budget Handbook',
-    description: 'Official Student Life guidelines for campus space requests, co-sponsorships, and SAF funding.',
+    title: 'CUNY SPS Activities & Events Guidelines',
+    description: 'Official Student Life policies for Event Request submissions, Student Activity Fees (SAF) fiscal rules, and club programming.',
     resourceType: 'Link',
-    urlOrRef: 'https://sps.cuny.edu/student-success/student-life/student-clubs-and-organizations',
+    urlOrRef: 'https://sps.cuny.edu/student-success/student-life/activities-and-events-guidelines',
   },
   {
     id: 'sl-tpl-2',
-    title: 'OpenLab Club Publishing & Accessibility Checklist',
-    description: 'Standards for alt-text, Zoom captions, and brand assets on CUNY SPS OpenLab sites.',
+    title: 'OpenLab Accessibility Documentation',
+    description: 'Official SPS OpenLab help guide covering alt-text, video captions, readable formatting, and accessible site publishing.',
     resourceType: 'Link',
-    urlOrRef: 'https://openlab.sps.cuny.edu/groups/cuny-sps-student-life/',
+    urlOrRef: 'https://openlab.sps.cuny.edu/help-documentation/accessibility-of-the-openlab/',
+  },
+  {
+    id: 'sl-tpl-3',
+    title: 'CUNY SPS Club & Organization Toolkit',
+    description: 'Official handbook and starter toolkit for recognized CUNY SPS clubs, officers, and Student Life advisement.',
+    resourceType: 'Link',
+    urlOrRef: 'https://sps.cuny.edu/student-success/student-life/student-clubs-and-organizations/club-and-organization-toolkit',
   },
 ];
 
