@@ -351,13 +351,16 @@ export async function requestCunyEmailOtp(email: string): Promise<{
     };
   }
 
-  // Strict Executive Officer Security Policy:
-  // Only active executive officers on the Admin's verified registry can receive an institutional verification code.
-  if (!ecosystemStore.isEmailAuthorizedForExecutive(normalized)) {
+  // Strict Roster Security Policy:
+  // Only active executive officers or approved club members on a roster can receive a verification code.
+  // Unlisted @login.cuny.edu accounts (e.g. students from other CUNY campuses) are blocked.
+  const isAuthorizedExec = ecosystemStore.isEmailAuthorizedForExecutive(normalized);
+  const isAuthorizedMember = ecosystemStore.isEmailAuthorizedForMember(normalized);
+  if (!isAuthorizedExec && !isAuthorizedMember) {
     return {
       success: false,
       message:
-        'Access Denied: This email is not listed on the active CUNY SPS Executive Officer Registry. Please contact Student Life or your club administrator.',
+        'Access Denied: This email is not listed on the active CUNY SPS Executive Officer Registry or an approved Club Member Roster. Please contact Student Life or your club administrator.',
       isRealEmailDispatched: false,
       expiresInMinutes: 0,
     };
@@ -478,12 +481,14 @@ export async function verifyCunyEmailOtp(
   // Success! Resolve persona
   clearPendingEmailOtp();
 
-  // Strict Executive Officer Security Policy:
-  if (!ecosystemStore.isEmailAuthorizedForExecutive(normalizedEmail)) {
+  // Strict Roster Security Policy (Executives + Approved Club Members):
+  const isAuthorizedExec = ecosystemStore.isEmailAuthorizedForExecutive(normalizedEmail);
+  const isAuthorizedMember = ecosystemStore.isEmailAuthorizedForMember(normalizedEmail);
+  if (!isAuthorizedExec && !isAuthorizedMember) {
     return {
       success: false,
       error:
-        'Access Denied: This email is not listed on the active CUNY SPS Executive Officer Registry. Please contact Student Life or your club administrator.',
+        'Access Denied: This email is not listed on the active CUNY SPS Executive Officer Registry or an approved Club Member Roster. Please contact Student Life or your club administrator.',
     };
   }
 
@@ -510,12 +515,19 @@ export async function verifyCunyEmailOtp(
       isPlatformAdmin: isAdmin,
     };
   } else {
-    // Generate new verified student persona
+    // Resolve approved Club Member from verified roster entries
+    const memberRecords = ecosystemStore.getActiveMemberRecordsByEmail(normalizedEmail);
+    const primaryMember = memberRecords[0];
+    const memberClubIds = Array.from(new Set(memberRecords.map((m) => m.clubId)));
+    const memberClubNames = Array.from(new Set(memberRecords.map((m) => m.clubName)));
+
     const namePrefix = normalizedEmail.split('@')[0];
-    const formattedName = namePrefix
-      .split(/[._-]/)
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join(' ');
+    const formattedName =
+      primaryMember?.name ||
+      namePrefix
+        .split(/[._-]/)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(' ');
 
     const initials = formattedName
       .split(' ')
@@ -525,12 +537,15 @@ export async function verifyCunyEmailOtp(
       .toUpperCase();
 
     resolvedUser = {
-      userId: `user-sps-${Date.now()}`,
-      name: formattedName || 'CUNY SPS Student',
+      userId: primaryMember?.memberId || `user-sps-${Date.now()}`,
+      name: formattedName || 'CUNY SPS Student Member',
       email: normalizedEmail,
       roleLayer: 'MEMBER',
-      title: 'Verified CUNY SPS Student Member',
-      departmentOrMajor: 'Information Systems / CUNY SPS Student',
+      title: 'Verified CUNY SPS Club Member',
+      departmentOrMajor: primaryMember?.major || 'CUNY SPS Student',
+      associatedClubId: memberClubIds[0],
+      associatedClubIds: memberClubIds.length > 0 ? memberClubIds : undefined,
+      associatedClubName: memberClubNames.join(' & ') || undefined,
       avatarInitials: initials || 'CS',
     };
   }

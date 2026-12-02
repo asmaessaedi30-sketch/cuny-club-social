@@ -895,3 +895,49 @@ test('Leader Proposed Audit Features: Space bookings, Announcements, Member Hub 
   };
   assert.equal(verifyRouteAccess('#member-hub', memberUser).allowed, true, 'Authenticated members can open Member Hub');
 });
+
+test('Feature: Admin CSV Roster Import, Member Removal & Roster-Gated Member OTP Authentication', async () => {
+  clearPendingEmailOtp();
+
+  // 1. Bulk CSV import into AI Club roster (handles Name+Email+Major, bare @stu-mail.sps.cuny.edu, duplicates, and blocks non-CUNY)
+  const csvSample = [
+    'Full Name,Email,Major',
+    'Maya Lin,maya.lin44@login.cuny.edu,B.S. Data Science',
+    'omar.farooq@stu-mail.sps.cuny.edu',
+    'outsider@gmail.com',
+  ].join('\n');
+
+  const importRes = ecosystemStore.importClubMembersCsv('club-ai', csvSample);
+  assert.equal(importRes.added, 2, 'Must import 2 valid CUNY members');
+  assert.equal(importRes.invalid.length, 1, 'Must reject non-CUNY email');
+
+  // 2. Approved roster member can request & verify 6-digit OTP to access Member Hub
+  const otpReq = await requestCunyEmailOtp('maya.lin44@login.cuny.edu');
+  assert.equal(otpReq.success, true, 'Rostered SPS member must receive OTP');
+  const code = getPendingEmailOtp()!.code;
+
+  const verifyRes = await verifyCunyEmailOtp('maya.lin44@login.cuny.edu', code);
+  assert.equal(verifyRes.success, true);
+  assert.equal(verifyRes.user?.roleLayer, 'MEMBER');
+  assert.equal(verifyRes.user?.name, 'Maya Lin');
+  assert.equal(verifyRes.user?.associatedClubId, 'club-ai');
+
+  // 3. Unlisted @login.cuny.edu student (e.g. from another CUNY college) is blocked
+  clearPendingEmailOtp();
+  const outsiderReq = await requestCunyEmailOtp('hunter.student99@login.cuny.edu');
+  assert.equal(outsiderReq.success, false);
+  assert.match(outsiderReq.message, /Access Denied/i);
+
+  // 4. Removing member immediately revokes Member OTP access
+  const mayaRecord = ecosystemStore.getActiveMemberRecordsByEmail('maya.lin44@login.cuny.edu')[0];
+  assert.ok(mayaRecord);
+  assert.equal(ecosystemStore.removeClubMember(mayaRecord.memberId), true);
+  assert.equal(ecosystemStore.isEmailAuthorizedForMember('maya.lin44@login.cuny.edu'), false);
+  const removedReq = await requestCunyEmailOtp('maya.lin44@login.cuny.edu');
+  assert.equal(removedReq.success, false, 'Removed member must be blocked from OTP login');
+  assert.match(removedReq.message, /Access Denied/i);
+
+  // Clean up remaining test member
+  const omarRecord = ecosystemStore.getActiveMemberRecordsByEmail('omar.farooq@stu-mail.sps.cuny.edu')[0];
+  if (omarRecord) ecosystemStore.removeClubMember(omarRecord.memberId);
+});

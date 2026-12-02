@@ -38,7 +38,8 @@ import {
   Megaphone,
   Pin,
   Edit3,
-  Ban
+  Ban,
+  Upload
 } from 'lucide-react';
 import {
   ecosystemStore,
@@ -73,6 +74,16 @@ export function AdminPortalView({
   const [selectedExecClub, setSelectedExecClub] = useState<string>('all');
   const [searchMemberQuery, setSearchMemberQuery] = useState('');
   const [searchExecQuery, setSearchExecQuery] = useState('');
+
+  // Member Roster Import / Add Member State
+  const [showImportMemberPanel, setShowImportMemberPanel] = useState(false);
+  const [importTargetClubId, setImportTargetClubId] = useState<string>('club-ai');
+  const [csvPasteInput, setCsvPasteInput] = useState('');
+  const [importSummaryNotice, setImportSummaryNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [newMemberName, setNewMemberName] = useState('');
+  const [newMemberEmail, setNewMemberEmail] = useState('');
+  const [newMemberMajor, setNewMemberMajor] = useState('');
+  const [newMemberRole, setNewMemberRole] = useState<ClubMemberRecord['role']>('Active Member');
 
   // Local state synced with store
   const [budgetRequests, setBudgetRequests] = useState<BudgetRequest[]>([]);
@@ -361,6 +372,74 @@ export function AdminPortalView({
     setAnnMessage('');
     setAnnDeadline('');
     showToast(annPin ? 'Announcement posted & pinned to all dashboards.' : 'Announcement posted.');
+  };
+
+  // Member Roster Add / CSV Import / Remove Handlers
+  const handleAddSingleMember = (e: React.FormEvent) => {
+    e.preventDefault();
+    setImportSummaryNotice(null);
+    const targetId = selectedClubRoster !== 'all' ? selectedClubRoster : importTargetClubId;
+    const res = ecosystemStore.addClubMember({
+      clubId: targetId,
+      name: newMemberName.trim(),
+      email: newMemberEmail.trim(),
+      major: newMemberMajor.trim(),
+      role: newMemberRole,
+    });
+    if (!res.success) {
+      setImportSummaryNotice({ type: 'error', text: res.error || 'Unable to add member.' });
+      return;
+    }
+    setNewMemberName('');
+    setNewMemberEmail('');
+    setNewMemberMajor('');
+    setImportSummaryNotice({
+      type: 'success',
+      text: `Added ${res.member?.name} (${res.member?.email}) to ${res.member?.clubName}. They can now verify with their 6-digit CUNY OTP.`,
+    });
+    showToast(`Added ${res.member?.name} to ${res.member?.clubName}.`);
+  };
+
+  const handleImportCsvSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setImportSummaryNotice(null);
+    const targetId = selectedClubRoster !== 'all' ? selectedClubRoster : importTargetClubId;
+    const result = ecosystemStore.importClubMembersCsv(targetId, csvPasteInput);
+    const targetClubName = CLUBS_DATA.find((c) => c.clubId === targetId)?.name || targetId;
+
+    if (result.added === 0 && result.skipped === 0 && result.invalid.length === 0) {
+      setImportSummaryNotice({ type: 'error', text: 'Please paste CSV lines or email addresses before importing.' });
+      return;
+    }
+
+    const parts = [`Imported ${result.added} member(s) into ${targetClubName}`];
+    if (result.skipped > 0) parts.push(`${result.skipped} duplicate(s) skipped`);
+    if (result.invalid.length > 0) parts.push(`${result.invalid.length} non-CUNY or invalid entry rejected (${result.invalid.slice(0, 3).join(', ')})`);
+
+    setImportSummaryNotice({
+      type: result.added > 0 ? 'success' : 'error',
+      text: parts.join(' · '),
+    });
+    if (result.added > 0) {
+      setCsvPasteInput('');
+      showToast(`Imported ${result.added} approved student member(s) into ${targetClubName}.`);
+    }
+  };
+
+  const handleCsvFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const content = String(ev.target?.result || '');
+      setCsvPasteInput(content);
+    };
+    reader.readAsText(file);
+  };
+
+  const handleRemoveMember = (member: ClubMemberRecord) => {
+    ecosystemStore.removeClubMember(member.memberId);
+    showToast(`Removed ${member.name} (${member.email}) from ${member.clubName} roster.`);
   };
 
   const handleAdminDeleteEvent = (eventId: string, title: string) => {
@@ -1248,121 +1327,314 @@ export function AdminPortalView({
           </div>
         )}
 
-        {/* TAB 2: Member Rosters & Email List Puller */}
+        {/* TAB 2: Member Rosters & CSV Import (Matching Clubs, Channels & Events Layout) */}
         {activeTab === 'rosters' && (
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <div className="space-y-6 animate-in fade-in duration-200">
+            {/* Top Control Bar: Select any club dropdown + Import CSV / Add Member */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
-                <h3 className="text-base font-bold text-slate-900">Member Data &amp; Institutional Email Puller</h3>
+                <span className="text-xs font-bold uppercase tracking-wider text-blue-600 block mb-1">
+                  Verified Student Access Control (Roster Gate)
+                </span>
+                <h3 className="text-lg font-extrabold text-slate-900">Club Member Rosters &amp; CSV Import</h3>
                 <p className="text-xs text-slate-500">
-                  Pull verified member rosters and student emails for administrative reporting and announcements.
+                  Select any club to inspect its roster, upload/paste Student Life approved CUNY emails, or remove members. Only listed members can receive 6-digit login codes.
                 </p>
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex items-center gap-2">
+                  <label htmlFor="roster-club-select" className="text-xs font-bold text-slate-700 shrink-0">
+                    Select Club:
+                  </label>
+                  <select
+                    id="roster-club-select"
+                    value={selectedClubRoster}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSelectedClubRoster(val);
+                      if (val !== 'all') setImportTargetClubId(val);
+                    }}
+                    className="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-xs truncate cursor-pointer shadow-xs"
+                  >
+                    <option value="all">All {CLUBS_DATA.length} Clubs ({allMembers.length} Members Total)</option>
+                    {CLUBS_DATA.map((c) => {
+                      const count = allMembers.filter((m) => m.clubId === c.clubId).length;
+                      return (
+                        <option key={c.clubId} value={c.clubId}>
+                          {c.name} ({c.shortCode}) · {count}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+
                 <button
+                  type="button"
+                  onClick={() => {
+                    setShowImportMemberPanel(!showImportMemberPanel);
+                    setImportSummaryNotice(null);
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{showImportMemberPanel ? 'Close Import / Add' : 'Import CSV / Add Member'}</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={handleCopyEmails}
-                  className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
+                  className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
                 >
                   <Copy className="w-3.5 h-3.5 text-blue-400" />
-                  <span>Copy Emails for Broadcast</span>
+                  <span>Copy Emails</span>
                 </button>
 
                 <button
+                  type="button"
                   onClick={handleDownloadCsv}
-                  className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
+                  className="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Export Full CSV Roster</span>
+                  <span>Export CSV</span>
                 </button>
               </div>
             </div>
 
-            {/* Filter and Search Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <div className="flex flex-wrap items-center gap-3">
-                <label className="font-semibold text-slate-700 flex items-center gap-1">
-                  <Filter className="w-3.5 h-3.5 text-slate-500" />
-                  <span>Club Roster:</span>
-                </label>
-                <select
-                  value={selectedClubRoster}
-                  onChange={(e) => setSelectedClubRoster(e.target.value)}
-                  className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                >
-                  <option value="all">All {CLUBS_DATA.length} Clubs ({allMembers.length} Members Total)</option>
-                  {CLUBS_DATA.map((c) => (
-                    <option key={c.clubId} value={c.clubId}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+            {/* Import CSV / Paste Student Emails / Add Single Member Panel */}
+            {showImportMemberPanel && (
+              <div className="bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 sm:p-6 space-y-5 animate-in fade-in duration-150">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                  <div>
+                    <h4 className="text-sm font-extrabold text-slate-900">
+                      Add Verified CUNY SPS Student Members to Roster
+                    </h4>
+                    <p className="text-xs text-slate-500">
+                      Only official CUNY emails (@login.cuny.edu, @stu-mail.sps.cuny.edu, @spsmail.cuny.edu, @cuny.edu) are accepted.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs">
+                    <label htmlFor="import-target-club" className="font-bold text-slate-700 shrink-0">
+                      Target Club:
+                    </label>
+                    <select
+                      id="import-target-club"
+                      value={selectedClubRoster !== 'all' ? selectedClubRoster : importTargetClubId}
+                      onChange={(e) => {
+                        setImportTargetClubId(e.target.value);
+                        if (selectedClubRoster !== 'all') setSelectedClubRoster(e.target.value);
+                      }}
+                      className="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-xs max-w-xs"
+                    >
+                      {CLUBS_DATA.map((c) => (
+                        <option key={c.clubId} value={c.clubId}>
+                          {c.name} ({c.shortCode})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {importSummaryNotice && (
+                  <div
+                    className={`p-3 rounded-xl text-xs font-semibold flex items-center gap-2 ${
+                      importSummaryNotice.type === 'success'
+                        ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+                        : 'bg-red-50 border border-red-200 text-red-700'
+                    }`}
+                  >
+                    {importSummaryNotice.type === 'success' ? (
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    ) : (
+                      <AlertTriangle className="w-4 h-4 shrink-0" />
+                    )}
+                    <span>{importSummaryNotice.text}</span>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Left: Single Quick Add Member */}
+                  <form onSubmit={handleAddSingleMember} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
+                    <h5 className="font-bold text-slate-900 flex items-center gap-1.5">
+                      <UserPlus className="w-4 h-4 text-blue-600" />
+                      <span>Add Single Student Member</span>
+                    </h5>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <input
+                        type="text"
+                        required
+                        placeholder="Full Name *"
+                        value={newMemberName}
+                        onChange={(e) => setNewMemberName(e.target.value)}
+                        className="p-2 rounded-lg border border-slate-300 bg-white text-xs"
+                      />
+                      <input
+                        type="email"
+                        required
+                        placeholder="CUNY Email * (@login.cuny.edu)"
+                        value={newMemberEmail}
+                        onChange={(e) => setNewMemberEmail(e.target.value)}
+                        className="p-2 rounded-lg border border-slate-300 bg-white text-xs font-mono"
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <input
+                        type="text"
+                        placeholder="Degree Program / Major (Optional)"
+                        value={newMemberMajor}
+                        onChange={(e) => setNewMemberMajor(e.target.value)}
+                        className="p-2 rounded-lg border border-slate-300 bg-white text-xs"
+                      />
+                      <select
+                        value={newMemberRole}
+                        onChange={(e) => setNewMemberRole(e.target.value as ClubMemberRecord['role'])}
+                        className="p-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold"
+                      >
+                        <option value="Active Member">Active Member</option>
+                        <option value="Social Media Lead">Social Media Lead</option>
+                        <option value="Secretary">Secretary</option>
+                        <option value="Treasurer">Treasurer</option>
+                        <option value="Vice President">Vice President</option>
+                        <option value="President / Co-Chair">President / Co-Chair</option>
+                      </select>
+                    </div>
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs cursor-pointer flex items-center gap-1.5"
+                    >
+                      <UserPlus className="w-3.5 h-3.5" />
+                      <span>Add Member to Roster</span>
+                    </button>
+                  </form>
+
+                  {/* Right: Upload CSV / Paste Student Emails */}
+                  <form onSubmit={handleImportCsvSubmit} className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-3 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h5 className="font-bold text-slate-900 flex items-center gap-1.5">
+                        <Upload className="w-4 h-4 text-emerald-700" />
+                        <span>Upload CSV or Paste Approved Emails</span>
+                      </h5>
+                      <label className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-semibold text-[11px] cursor-pointer">
+                        <span>Choose .CSV File</span>
+                        <input
+                          type="file"
+                          accept=".csv,.txt"
+                          onChange={handleCsvFileUpload}
+                          className="sr-only"
+                        />
+                      </label>
+                    </div>
+                    <textarea
+                      rows={3}
+                      value={csvPasteInput}
+                      onChange={(e) => setCsvPasteInput(e.target.value)}
+                      placeholder={'Paste CSV rows or emails, e.g.\nJordan Alvarez, jordan.alvarez12@login.cuny.edu, B.S. Information Systems\nsarah.chen@stu-mail.sps.cuny.edu'}
+                      className="w-full p-2.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
+                    />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-slate-500">Accepts CSV rows (Name, Email, Major) or email lists.</span>
+                      <button
+                        type="submit"
+                        className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer shrink-0 flex items-center gap-1.5"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Import CSV Roster</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {/* Roster Table Card */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm">
+                    {selectedClubRoster === 'all'
+                      ? `All Recognized Clubs (${displayedMembers.length} matching members)`
+                      : `${CLUBS_DATA.find((c) => c.clubId === selectedClubRoster)?.name || 'Club'} Roster (${displayedMembers.length} members)`}
+                  </h4>
+                  <p className="text-[11px] text-slate-500">
+                    Students listed here as Active can verify via 6-digit OTP to open their Member Hub.
+                  </p>
+                </div>
+
+                <div className="relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-2" />
+                  <input
+                    type="text"
+                    placeholder="Search by name, email, or club..."
+                    value={searchMemberQuery}
+                    onChange={(e) => setSearchMemberQuery(e.target.value)}
+                    className="pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs w-full sm:w-64 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  />
+                </div>
               </div>
 
-              <div className="relative">
-                <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-2" />
-                <input
-                  type="text"
-                  placeholder="Search by name, email, or club..."
-                  value={searchMemberQuery}
-                  onChange={(e) => setSearchMemberQuery(e.target.value)}
-                  className="pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs w-64 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            {/* Roster Table */}
-            <div className="overflow-x-auto border border-slate-200 rounded-xl">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-[10px]">
-                  <tr>
-                    <th className="p-3">Student Name</th>
-                    <th className="p-3">CUNY Email</th>
-                    <th className="p-3">Club Organization</th>
-                    <th className="p-3">Role Designation</th>
-                    <th className="p-3">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 font-medium text-slate-800">
-                  {displayedMembers.length === 0 ? (
+              <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-[10px]">
                     <tr>
-                      <td colSpan={5} className="p-8 text-center text-slate-400 text-xs">
-                        No members matching current criteria.
-                      </td>
+                      <th className="p-3">Student Name</th>
+                      <th className="p-3">CUNY Email</th>
+                      <th className="p-3">Club Organization</th>
+                      <th className="p-3">Role Designation</th>
+                      <th className="p-3">Status</th>
+                      <th className="p-3 text-right">Actions</th>
                     </tr>
-                  ) : (
-                    displayedMembers.map((m) => (
-                      <tr key={m.memberId} className="hover:bg-slate-50 transition-colors">
-                        <td className="p-3 font-bold text-slate-900">{m.name}</td>
-                        <td className="p-3 text-blue-600">
-                          <a href={`mailto:${m.email}`} className="hover:underline">
-                            {m.email}
-                          </a>
-                        </td>
-                        <td className="p-3 text-indigo-700">{m.clubName}</td>
-                        <td className="p-3">
-                          <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                              m.role.includes('President') || m.role.includes('Chair')
-                                ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                                : 'bg-slate-100 text-slate-700'
-                            }`}
-                          >
-                            {m.role}
-                          </span>
-                        </td>
-                        <td className="p-3">
-                          <span className="text-emerald-700 font-semibold flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            {m.status}
-                          </span>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-medium text-slate-800">
+                    {displayedMembers.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="p-8 text-center text-slate-400 text-xs">
+                          No members matching current criteria. Use &quot;Import CSV / Add Member&quot; above to add students.
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+                    ) : (
+                      displayedMembers.map((m) => (
+                        <tr key={m.memberId} className="hover:bg-slate-50 transition-colors">
+                          <td className="p-3 font-bold text-slate-900">{m.name}</td>
+                          <td className="p-3 text-blue-600 font-mono">
+                            <a href={`mailto:${m.email}`} className="hover:underline">
+                              {m.email}
+                            </a>
+                          </td>
+                          <td className="p-3 text-indigo-700">{m.clubName}</td>
+                          <td className="p-3">
+                            <span
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                m.role.includes('President') || m.role.includes('Chair')
+                                  ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                                  : 'bg-slate-100 text-slate-700'
+                              }`}
+                            >
+                              {m.role}
+                            </span>
+                          </td>
+                          <td className="p-3">
+                            <span className="text-emerald-700 font-semibold flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                              {m.status}
+                            </span>
+                          </td>
+                          <td className="p-3 text-right">
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveMember(m)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-semibold transition-colors cursor-pointer"
+                              title={`Remove ${m.name} from ${m.clubName}`}
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>Remove Member</span>
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}

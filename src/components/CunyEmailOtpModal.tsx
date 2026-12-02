@@ -126,7 +126,7 @@ export function CunyEmailOtpModal({
             onLoginSuccess(result.user!);
           }
           const designated = resolveDesignatedDashboard(result.user!);
-          window.location.hash = designated.hash;
+          window.location.hash = result.user!.roleLayer === 'MEMBER' ? 'member-hub' : designated.hash;
           onClose();
         }, 1600);
       } else {

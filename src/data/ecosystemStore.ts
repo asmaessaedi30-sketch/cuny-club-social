@@ -1374,6 +1374,145 @@ class EcosystemStore {
     return counts;
   }
 
+  public getActiveMemberRecordsByEmail(email: string): ClubMemberRecord[] {
+    if (!email) return [];
+    const normalized = email.trim().toLowerCase();
+    return this.members.filter(
+      (m) => m.status === 'Active' && m.email.trim().toLowerCase() === normalized
+    );
+  }
+
+  public isEmailAuthorizedForMember(email: string): boolean {
+    return this.getActiveMemberRecordsByEmail(email).length > 0;
+  }
+
+  public addClubMember(data: {
+    clubId: string;
+    name: string;
+    email: string;
+    major?: string;
+    role?: ClubMemberRecord['role'];
+  }): { success: boolean; member?: ClubMemberRecord; error?: string } {
+    const cleanEmail = data.email.trim().toLowerCase();
+    if (!isCunyEmailAddress(cleanEmail)) {
+      return { success: false, error: `Invalid CUNY email: ${cleanEmail}` };
+    }
+    const club = CLUBS_DATA.find((c) => c.clubId === data.clubId);
+    if (!club) {
+      return { success: false, error: 'Selected club not found.' };
+    }
+    const existing = this.members.find(
+      (m) => m.clubId === data.clubId && m.email.trim().toLowerCase() === cleanEmail
+    );
+    if (existing) {
+      if (existing.status !== 'Active') {
+        const reactivated: ClubMemberRecord = {
+          ...existing,
+          name: data.name.trim() || existing.name,
+          major: data.major?.trim() || existing.major,
+          role: data.role || existing.role,
+          status: 'Active',
+        };
+        this.members = this.members.map((m) => (m.memberId === existing.memberId ? reactivated : m));
+        this.saveToStorage();
+        if (isSupabaseConfigured) upsertMemberToSupabase(reactivated);
+        return { success: true, member: reactivated };
+      }
+      return { success: false, error: `${cleanEmail} is already active in ${club.name}.` };
+    }
+
+    const derivedName =
+      data.name.trim() ||
+      cleanEmail
+        .split('@')[0]
+        .replace(/\d+$/, '')
+        .split(/[._-]/)
+        .filter(Boolean)
+        .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+        .join(' ');
+
+    const newMember: ClubMemberRecord = {
+      memberId: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      clubId: club.clubId,
+      clubName: club.name,
+      name: derivedName || 'CUNY SPS Student',
+      email: cleanEmail,
+      major: data.major?.trim() || 'CUNY SPS Student',
+      role: data.role || 'Active Member',
+      joinedDate: new Date().toISOString().split('T')[0],
+      status: 'Active',
+    };
+
+    this.members = [newMember, ...this.members];
+    this.saveToStorage();
+    if (isSupabaseConfigured) {
+      upsertMemberToSupabase(newMember);
+    }
+    return { success: true, member: newMember };
+  }
+
+  public importClubMembersCsv(
+    clubId: string,
+    rawInput: string
+  ): { added: number; skipped: number; invalid: string[] } {
+    const club = CLUBS_DATA.find((c) => c.clubId === clubId);
+    if (!club || !rawInput.trim()) {
+      return { added: 0, skipped: 0, invalid: [] };
+    }
+
+    let added = 0;
+    let skipped = 0;
+    const invalid: string[] = [];
+
+    const lines = rawInput
+      .split(/\r?\n|;/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+
+    for (const line of lines) {
+      // Skip CSV header rows
+      if (/^full\s*name|email|student/i.test(line) && !line.includes('@')) continue;
+
+      const cols = line.split(',').map((c) => c.replace(/^["']|["']$/g, '').trim());
+      // Support both full CSV rows (Name, Email, Major) and simple email-only lists (col1@..., col2@...)
+      const allAreEmails = cols.length > 1 && cols.every((c) => c.includes('@'));
+      if (allAreEmails) {
+        for (const em of cols) {
+          const res = this.addClubMember({ clubId, name: '', email: em });
+          if (res.success) added++;
+          else if (res.error?.includes('already active')) skipped++;
+          else invalid.push(em);
+        }
+        continue;
+      }
+
+      const emailIdx = cols.findIndex((c) => c.includes('@'));
+      if (emailIdx === -1) {
+        if (line.includes('@') === false && !/name/i.test(line)) invalid.push(line);
+        continue;
+      }
+
+      const email = cols[emailIdx];
+      const name = emailIdx > 0 ? cols[0] : (cols[1] && !cols[1].includes('@') ? cols[1] : '');
+      const major = cols.find((c, i) => i !== emailIdx && c !== name && c.length > 1) || '';
+
+      const res = this.addClubMember({ clubId, name, email, major });
+      if (res.success) added++;
+      else if (res.error?.includes('already active')) skipped++;
+      else invalid.push(email);
+    }
+
+    return { added, skipped, invalid };
+  }
+
+  public removeClubMember(memberId: string): boolean {
+    const before = this.members.length;
+    this.members = this.members.filter((m) => m.memberId !== memberId);
+    if (this.members.length === before) return false;
+    this.saveToStorage();
+    return true;
+  }
+
   // Student -> Club Join Requests
   public getJoinRequests(clubId?: string): JoinClubRequest[] {
     if (clubId) {
