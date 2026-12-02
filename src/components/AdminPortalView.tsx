@@ -1153,7 +1153,7 @@ export function AdminPortalView({
                               className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 flex items-center gap-1 shadow-xs"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Approve as Admin</span>
+                              <span>Approve Member</span>
                             </button>
                           </div>
                         )}
