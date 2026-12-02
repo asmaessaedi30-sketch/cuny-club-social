@@ -32,7 +32,11 @@ import { CunyLoginPortalView } from '../src/components/CunyLoginPortalView';
 import { AdminPortalView } from '../src/components/AdminPortalView';
 import { MemberDashboardModal } from '../src/components/MemberDashboardModal';
 import { ClubCommunityToolsPanel } from '../src/components/ClubCommunityToolsPanel';
-import { getAllowedRsvpModes } from '../src/utils/schoolCalendarSync';
+import {
+  getAllowedRsvpModes,
+  resolveLocationOnFormatChange,
+  sanitizeEventLocationForFormat,
+} from '../src/utils/schoolCalendarSync';
 
 // Ensure in-memory localStorage for Node test runner
 if (typeof globalThis.localStorage === 'undefined' || !globalThis.localStorage?.getItem) {
@@ -1097,4 +1101,22 @@ test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Per
   const demoLeader = DEMO_ROLES[1].persona;
   assert.equal(canLeaderAccessClub(demoLeader, 'club-ai'), true);
   assert.equal(canLeaderAccessClub(demoLeader, 'club-anime'), false);
+
+  // Format changes automatically replace default Zoom placeholder and format priority gates RSVP buttons
+  assert.equal(
+    resolveLocationOnFormatChange('In-Person', 'Zoom (Virtual)'),
+    'CUNY SPS Campus (119 W 31st St, Room TBD)'
+  );
+  assert.equal(
+    resolveLocationOnFormatChange('Hybrid', 'CUNY SPS Campus (119 W 31st St, Room TBD)'),
+    'CUNY SPS Campus + Zoom (Hybrid)'
+  );
+  assert.equal(
+    sanitizeEventLocationForFormat('In-Person', 'Zoom (Virtual)'),
+    'CUNY SPS Campus (119 W 31st St, Room TBD)'
+  );
+  assert.deepEqual(getAllowedRsvpModes('In-Person', 'Zoom (Virtual)'), {
+    allowInPerson: true,
+    allowOnline: false,
+  });
 });

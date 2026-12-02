@@ -54,7 +54,9 @@ import {
   getEventDateBadge,
   loadCustomEvents,
   saveCustomEvent,
-  getAllowedRsvpModes
+  getAllowedRsvpModes,
+  resolveLocationOnFormatChange,
+  sanitizeEventLocationForFormat
 } from '../utils/schoolCalendarSync';
 import { campusDate, shiftCalendarDate } from '../utils/calendarDates';
 import { EcosystemUser, ecosystemStore } from '../data/ecosystemStore';
@@ -512,7 +514,7 @@ export function StudentDiscoveryApp({
       date: newEventDate,
       time: newEventTime.trim() || '7:00 PM',
       format: newEventFormat,
-      location: newEventLocation.trim() || 'Zoom (Virtual)',
+      location: sanitizeEventLocationForFormat(newEventFormat, newEventLocation),
       url: newEventUrl.trim() || CUNY_SPS_CALENDAR_LINKS.openlabStudentLife,
     };
 
@@ -1155,7 +1157,7 @@ export function StudentDiscoveryApp({
                               </p>
                               <div className="flex items-center gap-1.5 text-xs text-slate-300 mt-2">
                                 <MapPin className="w-3.5 h-3.5 text-[#C4F500] shrink-0" />
-                                <span>{ev.format} · {ev.location}</span>
+                                <span>{ev.format} · {sanitizeEventLocationForFormat(ev.format, ev.location)}</span>
                               </div>
                             </div>
 
@@ -1931,7 +1933,7 @@ export function StudentDiscoveryApp({
                             <p className="text-xs text-slate-600 mt-1 line-clamp-2">{ev.description}</p>
                             <div className="mt-3 flex items-center gap-2 text-[11px] text-slate-500">
                               <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                              <span>{ev.format} · {ev.location}</span>
+                              <span>{ev.format} · {sanitizeEventLocationForFormat(ev.format, ev.location)}</span>
                             </div>
                           </div>
 
@@ -2596,7 +2598,7 @@ export function StudentDiscoveryApp({
                                 <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
                                   <span className="inline-flex items-center gap-1 font-medium">
                                     <MapPin className="w-3.5 h-3.5 text-slate-700" />
-                                    {ev.format} ({ev.location})
+                                    {ev.format} ({sanitizeEventLocationForFormat(ev.format, ev.location)})
                                   </span>
                                 </div>
                               </div>
@@ -2702,7 +2704,7 @@ export function StudentDiscoveryApp({
                               <div className="mt-2.5 flex items-center gap-3 text-xs text-slate-500 flex-wrap">
                                 <span className="inline-flex items-center gap-1">
                                   <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                                  {ev.format} ({ev.location})
+                                  {ev.format} ({sanitizeEventLocationForFormat(ev.format, ev.location)})
                                 </span>
                               </div>
                             </div>
@@ -3617,7 +3619,11 @@ export function StudentDiscoveryApp({
                   <select
                     id="add-event-format"
                     value={newEventFormat}
-                    onChange={(e) => setNewEventFormat(e.target.value)}
+                    onChange={(e) => {
+                      const nextFmt = e.target.value;
+                      setNewEventFormat(nextFmt);
+                      setNewEventLocation((prev) => resolveLocationOnFormatChange(nextFmt, prev));
+                    }}
                     className="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0B0B0F]"
                   >
                     <option value="Virtual">Virtual (Zoom / Teams)</option>

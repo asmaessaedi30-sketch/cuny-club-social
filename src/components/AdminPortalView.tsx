@@ -53,6 +53,7 @@ import {
 } from '../data/ecosystemStore';
 import { CLUBS_DATA, DiscoveryEvent } from '../data/clubDiscoveryData';
 import { isValidCunyEmail } from '../lib/cunyAuth';
+import { resolveLocationOnFormatChange, sanitizeEventLocationForFormat } from '../utils/schoolCalendarSync';
 
 interface AdminPortalViewProps {
   currentAdmin?: EcosystemUser;
@@ -303,7 +304,7 @@ export function AdminPortalView({
         date: adminEventDate,
         time: adminEventTime.trim() || '7:00 PM',
         format: adminEventFormat,
-        location: adminEventLocation.trim() || 'Zoom (Virtual)',
+        location: sanitizeEventLocationForFormat(adminEventFormat, adminEventLocation),
         url: adminEventUrl.trim() || undefined,
       });
       setAdminEditingEventId(null);
@@ -324,7 +325,7 @@ export function AdminPortalView({
       date: adminEventDate,
       time: adminEventTime.trim() || '7:00 PM',
       format: adminEventFormat,
-      location: adminEventLocation.trim() || 'Zoom (Virtual)',
+      location: sanitizeEventLocationForFormat(adminEventFormat, adminEventLocation),
       url: adminEventUrl.trim() || undefined,
     };
 
@@ -1945,7 +1946,11 @@ export function AdminPortalView({
                         <label className="block font-semibold text-slate-700 mb-1">Format *</label>
                         <select
                           value={adminEventFormat}
-                          onChange={(e) => setAdminEventFormat(e.target.value)}
+                          onChange={(e) => {
+                            const nextFmt = e.target.value;
+                            setAdminEventFormat(nextFmt);
+                            setAdminEventLocation((prev) => resolveLocationOnFormatChange(nextFmt, prev));
+                          }}
                           className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white font-medium"
                         >
                           <option value="Virtual">Virtual (Zoom / Teams)</option>

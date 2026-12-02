@@ -54,7 +54,7 @@ export function buildVEventBlock(ev: DiscoveryEvent): string {
   const dtStart = formatIcsDateTimeLocal(ev.date, ev.time, 0);
   const dtEnd = formatIcsDateTimeLocal(ev.date, ev.time, 1);
   const summary = escapeIcs(`[${ev.clubName}] ${ev.title}`);
-  const location = escapeIcs(ev.location || 'Virtual / Zoom');
+  const location = escapeIcs(sanitizeEventLocationForFormat(ev.format, ev.location));
   const description = escapeIcs(
     `${ev.description}\n\nOrganization: ${ev.clubName}\nMeeting Format: ${ev.format}\nDirect URL: ${ev.url || CUNY_SPS_CALENDAR_LINKS.openlabStudentLife}`
   );
@@ -153,7 +153,7 @@ export function getOutlookCalendarUrl(ev: DiscoveryEvent): string {
     startdt: formatIsoUtc(startMs),
     enddt: formatIsoUtc(endMs),
     body: details,
-    location: ev.location || 'Virtual (Zoom)',
+    location: sanitizeEventLocationForFormat(ev.format, ev.location),
   });
 
   return `https://outlook.office.com/calendar/0/deeplink/compose?${params.toString()}`;
@@ -172,7 +172,7 @@ export function getGoogleCalendarUrl(ev: DiscoveryEvent): string {
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
     `[${ev.clubName}] ${ev.title}`
   )}&dates=${startCode}/${endCode}&ctz=America%2FNew_York&details=${encodeURIComponent(details)}&location=${encodeURIComponent(
-    ev.location || 'Zoom (Virtual)'
+    sanitizeEventLocationForFormat(ev.format, ev.location)
   )}`;
 }
 
@@ -286,30 +286,83 @@ export function deleteCustomEvent(eventId: string): DiscoveryEvent[] {
   return memoryCustomEvents;
 }
 
+const FORMAT_DEFAULT_LOCATIONS = {
+  virtual: 'Zoom (Virtual)',
+  inPerson: 'CUNY SPS Campus (119 W 31st St, Room TBD)',
+  hybrid: 'CUNY SPS Campus + Zoom (Hybrid)',
+} as const;
+
+/**
+ * Returns a sensible default location label matching the chosen event format.
+ */
+export function getDefaultLocationForFormat(format?: string): string {
+  const f = (format || '').toLowerCase();
+  if (f.includes('hybrid')) return FORMAT_DEFAULT_LOCATIONS.hybrid;
+  if (f.includes('in-person') || f.includes('in person')) return FORMAT_DEFAULT_LOCATIONS.inPerson;
+  return FORMAT_DEFAULT_LOCATIONS.virtual;
+}
+
+/**
+ * Updates the Location input when switching formats if it still holds a blank or default placeholder.
+ */
+export function resolveLocationOnFormatChange(nextFormat: string, currentLocation: string): string {
+  const trimmed = currentLocation.trim().toLowerCase();
+  const isDefault =
+    !trimmed ||
+    trimmed === FORMAT_DEFAULT_LOCATIONS.virtual.toLowerCase() ||
+    trimmed === FORMAT_DEFAULT_LOCATIONS.inPerson.toLowerCase() ||
+    trimmed === FORMAT_DEFAULT_LOCATIONS.hybrid.toLowerCase();
+  return isDefault ? getDefaultLocationForFormat(nextFormat) : currentLocation;
+}
+
+/**
+ * Ensures saved or displayed event location never shows stale "Zoom (Virtual)" when format is In-Person.
+ */
+export function sanitizeEventLocationForFormat(format?: string, location?: string): string {
+  const f = (format || '').toLowerCase();
+  const loc = (location || '').trim();
+  const isInPersonOnly =
+    (f.includes('in-person') || f.includes('in person')) && !f.includes('hybrid') && !f.includes('virtual');
+  const isVirtualOnly =
+    (f.includes('virtual') || f.includes('online') || f.includes('zoom')) && !f.includes('hybrid') && !f.includes('in-person');
+
+  if (!loc) return getDefaultLocationForFormat(format);
+  if (isInPersonOnly && loc.toLowerCase() === FORMAT_DEFAULT_LOCATIONS.virtual.toLowerCase()) {
+    return FORMAT_DEFAULT_LOCATIONS.inPerson;
+  }
+  if (isVirtualOnly && loc.toLowerCase() === FORMAT_DEFAULT_LOCATIONS.inPerson.toLowerCase()) {
+    return FORMAT_DEFAULT_LOCATIONS.virtual;
+  }
+  return loc;
+}
+
 /**
  * Determines which RSVP attendance modes (In-Person and/or Online) apply to an event
- * based on its format and location strings.
+ * based on its format (priority) and location strings.
  */
 export function getAllowedRsvpModes(
   format?: string,
   location?: string
 ): { allowInPerson: boolean; allowOnline: boolean } {
-  const combined = `${format || ''} ${location || ''}`.toLowerCase();
-  const hasOnlineCue =
-    combined.includes('virtual') ||
-    combined.includes('zoom') ||
-    combined.includes('online') ||
-    combined.includes('teams');
-  const hasInPersonCue = combined.includes('in-person') || combined.includes('in person');
+  const fmt = (format || '').toLowerCase().trim();
+  const fmtHasOnline =
+    fmt.includes('virtual') || fmt.includes('zoom') || fmt.includes('online') || fmt.includes('teams');
+  const fmtHasInPerson = fmt.includes('in-person') || fmt.includes('in person');
 
-  if (combined.includes('hybrid') || (hasInPersonCue && hasOnlineCue)) {
+  if (fmt.includes('hybrid') || (fmtHasInPerson && fmtHasOnline)) {
     return { allowInPerson: true, allowOnline: true };
   }
-  if (hasOnlineCue && !hasInPersonCue) {
+  if (fmtHasOnline) {
     return { allowInPerson: false, allowOnline: true };
   }
-  if (hasInPersonCue && !hasOnlineCue) {
+  if (fmtHasInPerson) {
     return { allowInPerson: true, allowOnline: false };
   }
+
+  const loc = (location || '').toLowerCase();
+  const locHasOnline = loc.includes('virtual') || loc.includes('zoom') || loc.includes('online') || loc.includes('teams');
+  const locHasInPerson = loc.includes('in-person') || loc.includes('in person');
+  if (locHasOnline && !locHasInPerson) return { allowInPerson: false, allowOnline: true };
+  if (locHasInPerson && !locHasOnline) return { allowInPerson: true, allowOnline: false };
   return { allowInPerson: true, allowOnline: true };
 }

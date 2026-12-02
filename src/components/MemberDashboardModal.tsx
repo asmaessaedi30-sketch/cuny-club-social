@@ -20,7 +20,7 @@ import {
 import { ecosystemStore, EcosystemUser } from '../data/ecosystemStore';
 import { ClubDiscoveryItem, CLUBS_DATA } from '../data/clubDiscoveryData';
 import { ClubCommunityToolsPanel } from './ClubCommunityToolsPanel';
-import { getGoogleCalendarUrl, getOutlookCalendarUrl, getAllowedRsvpModes } from '../utils/schoolCalendarSync';
+import { getGoogleCalendarUrl, getOutlookCalendarUrl, getAllowedRsvpModes, sanitizeEventLocationForFormat } from '../utils/schoolCalendarSync';
 
 interface MemberDashboardModalProps {
   isOpen: boolean;
@@ -352,7 +352,7 @@ export function MemberDashboardModal({
                             <p className="text-xs text-slate-600 line-clamp-2">{ev.description}</p>
                             <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
                               <MapPin className="w-3.5 h-3.5" />
-                              <span>{ev.format} · {ev.location}</span>
+                              <span>{ev.format} · {sanitizeEventLocationForFormat(ev.format, ev.location)}</span>
                             </div>
                           </div>
 

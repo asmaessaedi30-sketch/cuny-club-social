@@ -52,6 +52,7 @@ import { CLUBS_DATA, DiscoveryEvent } from '../data/clubDiscoveryData';
 import { ClubLeaderTasksBoard } from './ClubLeaderTasksBoard';
 import { ClubCommunityToolsPanel } from './ClubCommunityToolsPanel';
 import { canLeaderAccessClub } from '../utils/rbac';
+import { resolveLocationOnFormatChange, sanitizeEventLocationForFormat } from '../utils/schoolCalendarSync';
 
 interface ClubLeaderWorkspaceModalProps {
   isOpen: boolean;
@@ -308,7 +309,7 @@ export function ClubLeaderWorkspaceModal({
         date: newEventDate,
         time: newEventTime.trim() || '7:00 PM',
         format: newEventFormat,
-        location: newEventLocation.trim() || 'Zoom (Virtual)',
+        location: sanitizeEventLocationForFormat(newEventFormat, newEventLocation),
         url: newEventUrl.trim() || undefined,
       });
       setEditingEventId(null);
@@ -330,7 +331,7 @@ export function ClubLeaderWorkspaceModal({
       date: newEventDate,
       time: newEventTime.trim() || '7:00 PM',
       format: newEventFormat,
-      location: newEventLocation.trim() || 'Zoom (Virtual)',
+      location: sanitizeEventLocationForFormat(newEventFormat, newEventLocation),
       url: newEventUrl.trim() || undefined,
     };
 
@@ -1296,7 +1297,11 @@ export function ClubLeaderWorkspaceModal({
                           <label className="block text-[11px] font-semibold text-slate-700 mb-1">Format *</label>
                           <select
                             value={newEventFormat}
-                            onChange={(e) => setNewEventFormat(e.target.value)}
+                            onChange={(e) => {
+                              const nextFmt = e.target.value;
+                              setNewEventFormat(nextFmt);
+                              setNewEventLocation((prev) => resolveLocationOnFormatChange(nextFmt, prev));
+                            }}
                             className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white font-medium"
                           >
                             <option value="Virtual">Virtual (Zoom / Teams)</option>
@@ -1379,7 +1384,7 @@ export function ClubLeaderWorkspaceModal({
                             <div className="text-xs text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1">
                               <span>📅 {ev.date}</span>
                               <span>⏰ {ev.time}</span>
-                              <span>📍 {ev.location}</span>
+                              <span>📍 {sanitizeEventLocationForFormat(ev.format, ev.location)}</span>
                             </div>
                             {ev.description && (
                               <p className="text-xs text-slate-500 line-clamp-2 pt-1">{ev.description}</p>
