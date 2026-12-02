@@ -3,8 +3,8 @@
 -- Supabase / PostgreSQL Production Schema & Real-Time Sync Setup
 -- ==============================================================================
 -- Supports 3-Layer Access Control:
---   Layer 1: General Students & Public Visitors (Browse clubs, view events, submit join requests)
---   Layer 2: Club Members & Club Leaders / Executives (Member directories, manage events, review join requests, submit budget & collab requests)
+--   Layer 1: Authenticated Club Members (Member Hub, club-scoped forums & RSVPs)
+--   Layer 2: Club Leaders / Executives (Scoped to assigned club roster, events, budget & collab requests)
 --   Layer 3: Student Association & Platform Admins (Parsh, Anthony - Governance, approvals, CSV reports)
 -- ==============================================================================
 
@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS public.clubs (
     instagram_handle TEXT,
     discord_url TEXT,
     website_url TEXT,
-    semester_budget_allocated NUMERIC(10, 2) DEFAULT 500.00,
+    semester_budget_allocated NUMERIC(10, 2) DEFAULT 500.00 CHECK (semester_budget_allocated >= 0 AND semester_budget_allocated <= 500.00),
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
     title TEXT,
     department_or_major TEXT,
     associated_club_id TEXT REFERENCES public.clubs(id) ON DELETE SET NULL,
+    associated_club_ids TEXT[] DEFAULT ARRAY[]::TEXT[],
     is_platform_admin BOOLEAN DEFAULT FALSE,
     avatar_initials TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -56,6 +57,7 @@ CREATE TABLE IF NOT EXISTS public.club_memberships (
         'Secretary',
         'Social Media Lead',
         'Active Member',
+        'Member',
         'Faculty Advisor'
     )),
     joined_date DATE DEFAULT CURRENT_DATE,
@@ -78,7 +80,7 @@ CREATE TABLE IF NOT EXISTS public.join_requests (
     reviewed_at TIMESTAMPTZ
 );
 
--- 5. CLUB BUDGET REQUESTS (Layer 2 -> Layer 3)
+-- 5. CLUB BUDGET REQUESTS (Layer 2 -> Layer 3, $500 Semester Cap)
 CREATE TABLE IF NOT EXISTS public.budget_requests (
     id TEXT PRIMARY KEY,
     club_id TEXT NOT NULL REFERENCES public.clubs(id) ON DELETE CASCADE,
@@ -86,7 +88,7 @@ CREATE TABLE IF NOT EXISTS public.budget_requests (
     submitted_by TEXT NOT NULL,
     submitter_email TEXT NOT NULL,
     title TEXT NOT NULL,
-    amount NUMERIC(10, 2) NOT NULL CHECK (amount > 0),
+    amount NUMERIC(10, 2) NOT NULL CHECK (amount > 0 AND amount <= 500.00),
     category TEXT NOT NULL CHECK (category IN (
         'Event Supplies & Refreshments',
         'Guest Speaker Honorarium',
@@ -146,28 +148,38 @@ ALTER TABLE public.join_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.budget_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.collaboration_requests ENABLE ROW LEVEL SECURITY;
 
--- Clubs catalog: Publicly readable by all students & visitors
+-- Clubs catalog
 DROP POLICY IF EXISTS "Clubs are viewable by everyone" ON public.clubs;
 CREATE POLICY "Clubs are viewable by everyone" ON public.clubs
     FOR SELECT USING (true);
 
--- Profiles: Viewable by authenticated users & public roster display
+-- Profiles
 DROP POLICY IF EXISTS "Profiles are viewable by everyone" ON public.profiles;
 CREATE POLICY "Profiles are viewable by everyone" ON public.profiles
     FOR SELECT USING (true);
 
--- Club Memberships: Viewable by all users to browse member directories
+-- Club Memberships (Read, Insert, Update, Delete for roster management)
 DROP POLICY IF EXISTS "Memberships are viewable by everyone" ON public.club_memberships;
 CREATE POLICY "Memberships are viewable by everyone" ON public.club_memberships
     FOR SELECT USING (true);
 
--- Join Requests:
--- 1. Any student / public visitor can submit a join request
+DROP POLICY IF EXISTS "Memberships can be inserted" ON public.club_memberships;
+CREATE POLICY "Memberships can be inserted" ON public.club_memberships
+    FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Memberships can be updated" ON public.club_memberships;
+CREATE POLICY "Memberships can be updated" ON public.club_memberships
+    FOR UPDATE USING (true);
+
+DROP POLICY IF EXISTS "Memberships can be deleted" ON public.club_memberships;
+CREATE POLICY "Memberships can be deleted" ON public.club_memberships
+    FOR DELETE USING (true);
+
+-- Join Requests
 DROP POLICY IF EXISTS "Anyone can insert a join request" ON public.join_requests;
 CREATE POLICY "Anyone can insert a join request" ON public.join_requests
     FOR INSERT WITH CHECK (true);
 
--- 2. Join requests are viewable and updatable by club leaders & admins
 DROP POLICY IF EXISTS "Join requests viewable by all" ON public.join_requests;
 CREATE POLICY "Join requests viewable by all" ON public.join_requests
     FOR SELECT USING (true);
@@ -176,7 +188,7 @@ DROP POLICY IF EXISTS "Join requests updatable by leaders and admins" ON public.
 CREATE POLICY "Join requests updatable by leaders and admins" ON public.join_requests
     FOR UPDATE USING (true);
 
--- Budget Requests: Viewable and updatable by leaders & admins
+-- Budget Requests
 DROP POLICY IF EXISTS "Budget requests are viewable by everyone" ON public.budget_requests;
 CREATE POLICY "Budget requests are viewable by everyone" ON public.budget_requests
     FOR SELECT USING (true);
@@ -189,7 +201,7 @@ DROP POLICY IF EXISTS "Budget requests can be updated by admins" ON public.budge
 CREATE POLICY "Budget requests can be updated by admins" ON public.budget_requests
     FOR UPDATE USING (true);
 
--- Collaboration Requests: Viewable and manageable by club leads
+-- Collaboration Requests
 DROP POLICY IF EXISTS "Collab requests viewable by everyone" ON public.collaboration_requests;
 CREATE POLICY "Collab requests viewable by everyone" ON public.collaboration_requests
     FOR SELECT USING (true);
@@ -203,94 +215,114 @@ CREATE POLICY "Collab requests can be updated" ON public.collaboration_requests
     FOR UPDATE USING (true);
 
 -- 9. REAL-TIME SUBSCRIPTIONS (Cross-Device Live Sync)
--- When a student submits on mobile, the officer's desktop immediately updates!
 DO $$
 BEGIN
     IF NOT EXISTS (
-        SELECT 1 FROM pg_publication_tables 
+        SELECT 1 FROM pg_publication_tables
         WHERE pubname = 'supabase_realtime' AND tablename = 'join_requests'
     ) THEN
         ALTER PUBLICATION supabase_realtime ADD TABLE public.join_requests;
     END IF;
 
     IF NOT EXISTS (
-        SELECT 1 FROM pg_publication_tables 
+        SELECT 1 FROM pg_publication_tables
         WHERE pubname = 'supabase_realtime' AND tablename = 'budget_requests'
     ) THEN
         ALTER PUBLICATION supabase_realtime ADD TABLE public.budget_requests;
     END IF;
 
     IF NOT EXISTS (
-        SELECT 1 FROM pg_publication_tables 
+        SELECT 1 FROM pg_publication_tables
         WHERE pubname = 'supabase_realtime' AND tablename = 'collaboration_requests'
     ) THEN
         ALTER PUBLICATION supabase_realtime ADD TABLE public.collaboration_requests;
     END IF;
 
     IF NOT EXISTS (
-        SELECT 1 FROM pg_publication_tables 
+        SELECT 1 FROM pg_publication_tables
         WHERE pubname = 'supabase_realtime' AND tablename = 'club_memberships'
     ) THEN
         ALTER PUBLICATION supabase_realtime ADD TABLE public.club_memberships;
     END IF;
 END $$;
 
--- 10. SEED DATA: CLUBS, EXECUTIVE BOARDS & INITIAL REQUESTS
-
--- Primary Clubs
-INSERT INTO public.clubs (id, name, short_code, category, description, faculty_advisor)
+-- 10. SEED DATA: ALL 32 RECOGNIZED CUNY SPS CLUBS, PROFILES & VERIFIED EXECUTIVE BOARDS
+INSERT INTO public.clubs (id, name, short_code, category, description, faculty_advisor, semester_budget_allocated)
 VALUES
-    ('club-ai', 'AI Club', 'AIC', 'Academic & Professional', 'CUNY SPS Artificial Intelligence Club focusing on machine learning, generative AI, student hackathons, and industry mentorship.', 'Prof. Jordan Reyes'),
-    ('club-msa', 'Muslim Students Association (MSA)', 'MSA', 'Identity, Faith & Cultural', 'CUNY SPS Muslim Students Association fostering spiritual fellowship, interfaith dialogue, community service, and cultural enrichment.', 'Prof. Tariq Siddiqui'),
-    ('club-book', 'Book Club', 'BOOK', 'Arts, Media & Creative', 'Literary dialogue, diverse contemporary fiction, author reading circles, and peer discussions.', 'Prof. Julian Brooks'),
-    ('club-bsu', 'Black Student Union (BSU)', 'BSU', 'Identity, Faith & Cultural', 'Fostering academic excellence, leadership development, cultural awareness, and solidarity.', 'Dr. Angela Davis')
+    ('club-anime', 'Anime Club', 'ANIME', 'Arts, Media & Creative', 'A welcoming, inclusive community where CUNY SPS students connect over anime, manga, watch parties, and creative fandom discussions.', NULL, 500.00),
+    ('club-ai', 'Artificial Intelligence Club', 'AI-CLUB', 'Academic & Technology', 'Student-led organization dedicated to helping CUNY SPS students of all backgrounds explore artificial intelligence, hands-on technical projects, and ethical innovation.', NULL, 500.00),
+    ('club-arts-crafts', 'Arts and Crafts Club', 'CRAFTS', 'Arts, Media & Creative', 'Creative community for DIY workshops, sketching, fiber arts, digital illustration, and stress-relief craft socials.', NULL, 500.00),
+    ('club-bsu', 'Black Student Union', 'BSU', 'Identity, Faith & Cultural', 'Empowering Black and African diaspora students at CUNY SPS through leadership development, cultural celebration, mentorship, and advocacy.', NULL, 500.00),
+    ('club-book', 'Book Club', 'BOOK', 'Arts, Media & Creative', 'Monthly virtual and hybrid reading discussions spanning contemporary fiction, memoirs, social sciences, and student recommendations.', NULL, 500.00),
+    ('club-christian-fellowship', 'Christian Fellowship Club', 'CFC', 'Identity, Faith & Cultural', 'Fellowship, spiritual reflection, community service, and supportive dialogue welcoming CUNY SPS students of all backgrounds.', NULL, 500.00),
+    ('club-creative-writing', 'Creative Writing Club', 'CWC', 'Arts, Media & Creative', 'Peer critique circles, poetry slams, short-story prompts, and literary publishing workshops for aspiring writers.', NULL, 500.00),
+    ('club-delta-alpha-pi', 'Delta Alpha Pi Honor Society', 'DAPi', 'Honor Societies', 'International honor society recognizing high-achieving college students with disabilities while advancing leadership and campus accessibility.', NULL, 500.00),
+    ('club-disability-access', 'Disability and Access Coalition', 'DAC', 'Advocacy & Community', 'Student advocacy group championing universal design, assistive technology awareness, and inclusive student experiences at CUNY SPS.', NULL, 500.00),
+    ('club-film-tv', 'Film & Television Club', 'FILM', 'Arts, Media & Creative', 'Screenings, cinematography breakdowns, screenwriting discussions, and media criticism for cinema and television enthusiasts.', NULL, 500.00),
+    ('club-green', 'Green Club', 'GREEN', 'Advocacy & Community', 'Environmental sustainability, climate literacy, urban ecology initiatives, and NYC green-space volunteer events.', NULL, 500.00),
+    ('club-hian', 'Health Information and Administration Network (HIAN) Leadership', 'HIAN', 'Academic & Professional', 'Professional network connecting Health Information Management and Health Services Administration students with healthcare leaders.', NULL, 500.00),
+    ('club-human-relations-soc', 'Human Relations and Sociology Club', 'HRSC', 'Academic & Professional', 'Exploring organizational dynamics, social research, workplace equity, and community sociology through panels and peer exchange.', NULL, 500.00),
+    ('club-latinx', 'Latinx Student Union', 'LSU', 'Identity, Faith & Cultural', 'Celebrating Latinx heritage, academic persistence, cultural programming, and community solidarity across CUNY SPS.', NULL, 500.00),
+    ('club-makeup-beauty', 'Makeup and Beauty Club', 'MBC', 'Social & Special Interest', 'Creative expression, skincare education, artistry tutorials, and inclusive beauty industry conversations.', NULL, 500.00),
+    ('club-melo', 'Management and Entrepreneur Leadership Organization (MELO)', 'MELO', 'Academic & Professional', 'Business strategy, startup pitch nights, executive leadership workshops, and alumni mentorship for management students.', NULL, 500.00),
+    ('club-mental-health', 'Mental Health Club', 'MHC', 'Wellness & Peer Support', 'Destigmatizing mental wellness, mindfulness workshops, and peer support programming tailored for online and adult learners.', NULL, 500.00),
+    ('club-museum-studies', 'Museum Studies Club', 'MSC', 'Academic & Professional', 'Curatorial dialogue, museum accessibility, archival preservation, and cultural institution tours across New York City.', NULL, 500.00),
+    ('club-msa', 'Muslim Student Association (MSA)', 'MSA', 'Identity, Faith & Cultural', 'CUNY SPS Muslim Student Association fostering spiritual fellowship, cultural dialogue, community service, and inclusive campus events for Muslim students and allies.', NULL, 500.00),
+    ('club-neurodiversity', 'Neurodiversity Club', 'NEURO', 'Wellness & Peer Support', 'Peer community celebrating neurodivergent learners through sensory-friendly study spaces, executive-function tools, and advocacy.', NULL, 500.00),
+    ('club-parent', 'Parent Club', 'PARENT', 'Advocacy & Community', 'Supporting parenting students and family caregivers at CUNY SPS with peer resource sharing, family-friendly meetups, and advocacy.', NULL, 500.00),
+    ('club-photography', 'Photography Club', 'PHOTO', 'Arts, Media & Creative', 'Visual storytelling, photo walks across NYC, lighting critiques, and digital editing workshops for all experience levels.', NULL, 500.00),
+    ('club-psychology', 'Psychology Club', 'PSYCH', 'Academic & Professional', 'Academic colloquia, graduate school preparation, behavioral research spotlights, and community mental health initiatives.', NULL, 500.00),
+    ('club-retail-therapy', 'Retail Therapy Roundtable Club', 'RTRC', 'Social & Special Interest', 'Exploring consumer trends, merchandising, e-commerce strategy, and personal style in relaxed roundtable conversations.', NULL, 500.00),
+    ('club-shrm', 'SHRM Student Chapter', 'SHRM', 'Academic & Professional', 'Society for Human Resource Management student chapter offering HR certification prep, talent strategy panels, and career networking.', NULL, 500.00),
+    ('club-sigma-beta-delta', 'Sigma Beta Delta Honor Society', 'SBD', 'Honor Societies', 'International honor society recognizing academic excellence among undergraduate and graduate business, management, and administration students.', NULL, 500.00),
+    ('club-social-impact', 'Social Impact & Activism Club', 'SIAC', 'Advocacy & Community', 'Driving civic awareness, housing and disability justice dialogue, environmental advocacy, and changemaker workshops across CUNY.', NULL, 500.00),
+    ('club-sasu', 'South Asian Student Union', 'SASU', 'Identity, Faith & Cultural', 'Building community among South Asian students and allies through cultural showcases, chai chats, and peer mentorship.', NULL, 500.00),
+    ('club-svo', 'Student Veterans Organization', 'SVO', 'Advocacy & Community', 'Peer support, academic transition resources, career advocacy, and camaraderie for military-connected and veteran CUNY SPS students.', NULL, 500.00),
+    ('club-study-lounge', 'Study Lounge Club', 'LOUNGE', 'Social & Special Interest', 'Co-working Pomodoro sessions, finals accountability circles, and cross-major peer study meetups for online students.', NULL, 500.00),
+    ('club-women-stem', 'Women in STEM Club', 'WSTEM', 'Academic & Technology', 'Advancing women and non-binary scholars in computing, data, health informatics, and quantitative sciences via mentorship and build nights.', NULL, 500.00),
+    ('club-youth-studies', 'Youth Studies Club', 'YSC', 'Academic & Professional', 'Connecting Youth Studies and Education scholars around youth advocacy, community programming, and research colloquia.', NULL, 500.00)
 ON CONFLICT (id) DO UPDATE SET
     name = EXCLUDED.name,
+    short_code = EXCLUDED.short_code,
     category = EXCLUDED.category,
-    description = EXCLUDED.description;
+    description = EXCLUDED.description,
+    faculty_advisor = EXCLUDED.faculty_advisor,
+    semester_budget_allocated = EXCLUDED.semester_budget_allocated;
 
--- Real Profiles: Platform Admins & Executive Board Members
-INSERT INTO public.profiles (id, email, name, role_layer, title, department_or_major, associated_club_id, is_platform_admin, avatar_initials)
+-- Profiles: Platform Admins & Executive Board Members (1 row per unique email)
+INSERT INTO public.profiles (id, email, name, role_layer, title, department_or_major, associated_club_id, associated_club_ids, is_platform_admin, avatar_initials)
 VALUES
-    -- Layer 3: Platform Admins
-    ('admin-parsh', 'Parshotam.Lal@cuny.edu', 'Parshotam Lal (Parsh)', 'ADMIN', 'Student Association Co-Chair / Platform Admin', 'Student Association Executive Board', NULL, TRUE, 'PL'),
-    ('admin-anthony', 'anthony.sweeney@cuny.edu', 'Anthony Sweeney', 'ADMIN', 'Student Life Systems Admin', 'Office of Student Life', NULL, TRUE, 'AS'),
-
-    -- Layer 2: AI Club Executive Board
-    ('usr-ai-abdul', 'ABDUL.RAHMAN45@stu-mail.sps.cuny.edu', 'Abdul Rahman', 'LEADER', 'AI Club President', 'CUNY SPS', 'club-ai', FALSE, 'AR'),
-    ('usr-ai-mehreen', 'MEHREEN.GILLANI42@stu-mail.sps.cuny.edu', 'Mehreen Gillani', 'LEADER', 'AI Club Secretary', 'CUNY SPS', 'club-ai', FALSE, 'MG'),
-    ('usr-ai-alina', 'alina.repin79@login.cuny.edu', 'Alina Repin', 'LEADER', 'AI Club Treasurer', 'CUNY SPS', 'club-ai', FALSE, 'AR'),
-
-    -- Layer 2: MSA Executive Board
-    ('usr-msa-abdul', 'ABDUL.RAHMAN45@stu-mail.sps.cuny.edu', 'Abdul Rahman', 'LEADER', 'MSA President', 'CUNY SPS', 'club-msa', FALSE, 'AR'),
-    ('usr-msa-vasilah', 'Vasilah.Siddiqui42@login.cuny.edu', 'Vasilah Siddiqui', 'LEADER', 'MSA Vice President', 'CUNY SPS', 'club-msa', FALSE, 'VS'),
-    ('usr-msa-sarosh', 'SAROSH.KARIM45@login.cuny.edu', 'Sarosh Karim', 'LEADER', 'MSA Secretary', 'CUNY SPS', 'club-msa', FALSE, 'SK'),
-    ('usr-msa-mehreen', 'MEHREEN.GILLANI42@stu-mail.sps.cuny.edu', 'Mehreen Gillani', 'LEADER', 'MSA Treasurer', 'CUNY SPS', 'club-msa', FALSE, 'MG'),
-    ('usr-msa-asma', 'ASMA.ESSAEDI89@stu-mail.sps.cuny.edu', 'Asma Essaedi', 'LEADER', 'Marketing Lead & Social Media Coordinator', 'CUNY SPS', 'club-msa', FALSE, 'AE')
-ON CONFLICT (id) DO UPDATE SET
-    email = EXCLUDED.email,
+    ('admin-parsh', 'parshotam.lal@login.cuny.edu', 'Parshotam Lal (Parsh)', 'ADMIN', 'Student Association Co-Chair / Platform Admin', 'Student Association Executive Board', NULL, ARRAY[]::TEXT[], TRUE, 'PL'),
+    ('admin-anthony', 'anthony.sweeney@login.cuny.edu', 'Anthony Sweeney', 'ADMIN', 'Student Life Systems Admin', 'Office of Student Life', NULL, ARRAY[]::TEXT[], TRUE, 'AS'),
+    ('usr-abdul', 'abdul.rahman45@login.cuny.edu', 'Abdul Rahman', 'LEADER', 'AI Club & MSA President', 'CUNY SPS Student', 'club-ai', ARRAY['club-ai', 'club-msa'], FALSE, 'AR'),
+    ('usr-mehreen', 'mehreen.gillani42@login.cuny.edu', 'Mehreen Gillani', 'LEADER', 'AI Club Secretary & MSA Treasurer', 'CUNY SPS Student', 'club-ai', ARRAY['club-ai', 'club-msa'], FALSE, 'MG'),
+    ('usr-ai-alina', 'alina.repin79@login.cuny.edu', 'Alina Repin', 'LEADER', 'AI Club Treasurer', 'CUNY SPS Student', 'club-ai', ARRAY['club-ai'], FALSE, 'AR'),
+    ('usr-msa-vasilah', 'vasilah.siddiqui42@login.cuny.edu', 'Vasilah Siddiqui', 'LEADER', 'MSA Vice President', 'CUNY SPS Student', 'club-msa', ARRAY['club-msa'], FALSE, 'VS'),
+    ('usr-msa-sarosh', 'sarosh.karim45@login.cuny.edu', 'Sarosh Karim', 'LEADER', 'MSA Secretary', 'CUNY SPS Student', 'club-msa', ARRAY['club-msa'], FALSE, 'SK'),
+    ('usr-msa-asma', 'asma.essaedi89@login.cuny.edu', 'Asma Essaedi', 'LEADER', 'MSA Marketing Lead & Social Media Coordinator', 'CUNY SPS Student', 'club-msa', ARRAY['club-msa'], FALSE, 'AE')
+ON CONFLICT (email) DO UPDATE SET
     name = EXCLUDED.name,
     role_layer = EXCLUDED.role_layer,
-    title = EXCLUDED.title;
+    title = EXCLUDED.title,
+    associated_club_id = EXCLUDED.associated_club_id,
+    associated_club_ids = EXCLUDED.associated_club_ids,
+    is_platform_admin = EXCLUDED.is_platform_admin;
 
--- Real Club Memberships: AI Club & MSA Verified Rosters (Zero Fabricated Records)
+-- Club Memberships: Initial Verified Executive & Member Rosters
 INSERT INTO public.club_memberships (id, club_id, club_name, name, email, role, status)
 VALUES
-    -- AI Club Verified Executive Board
-    ('mem-ai-001', 'club-ai', 'AI Club', 'Abdul Rahman', 'ABDUL.RAHMAN45@stu-mail.sps.cuny.edu', 'President / Co-Chair', 'Active'),
-    ('mem-ai-002', 'club-ai', 'AI Club', 'Mehreen Gillani', 'MEHREEN.GILLANI42@stu-mail.sps.cuny.edu', 'Secretary', 'Active'),
-    ('mem-ai-003', 'club-ai', 'AI Club', 'Alina Repin', 'alina.repin79@login.cuny.edu', 'Treasurer', 'Active'),
-
-    -- MSA Verified Executive Board
-    ('mem-msa-001', 'club-msa', 'Muslim Students Association (MSA)', 'Abdul Rahman', 'ABDUL.RAHMAN45@stu-mail.sps.cuny.edu', 'President / Co-Chair', 'Active'),
-    ('mem-msa-002', 'club-msa', 'Muslim Students Association (MSA)', 'Vasilah Siddiqui', 'Vasilah.Siddiqui42@login.cuny.edu', 'Vice President', 'Active'),
-    ('mem-msa-003', 'club-msa', 'Muslim Students Association (MSA)', 'Sarosh Karim', 'SAROSH.KARIM45@login.cuny.edu', 'Secretary', 'Active'),
-    ('mem-msa-004', 'club-msa', 'Muslim Students Association (MSA)', 'Mehreen Gillani', 'MEHREEN.GILLANI42@stu-mail.sps.cuny.edu', 'Treasurer', 'Active'),
-    ('mem-msa-005', 'club-msa', 'Muslim Students Association (MSA)', 'Asma Essaedi', 'ASMA.ESSAEDI89@stu-mail.sps.cuny.edu', 'Social Media Lead', 'Active')
+    ('mem-ai-001', 'club-ai', 'Artificial Intelligence Club', 'Abdul Rahman', 'abdul.rahman45@login.cuny.edu', 'President / Co-Chair', 'Active'),
+    ('mem-ai-002', 'club-ai', 'Artificial Intelligence Club', 'Mehreen Gillani', 'mehreen.gillani42@login.cuny.edu', 'Secretary', 'Active'),
+    ('mem-ai-003', 'club-ai', 'Artificial Intelligence Club', 'Alina Repin', 'alina.repin79@login.cuny.edu', 'Treasurer', 'Active'),
+    ('mem-msa-001', 'club-msa', 'Muslim Student Association (MSA)', 'Abdul Rahman', 'abdul.rahman45@login.cuny.edu', 'President / Co-Chair', 'Active'),
+    ('mem-msa-002', 'club-msa', 'Muslim Student Association (MSA)', 'Vasilah Siddiqui', 'vasilah.siddiqui42@login.cuny.edu', 'Vice President', 'Active'),
+    ('mem-msa-003', 'club-msa', 'Muslim Student Association (MSA)', 'Sarosh Karim', 'sarosh.karim45@login.cuny.edu', 'Secretary', 'Active'),
+    ('mem-msa-004', 'club-msa', 'Muslim Student Association (MSA)', 'Mehreen Gillani', 'mehreen.gillani42@login.cuny.edu', 'Treasurer', 'Active'),
+    ('mem-msa-005', 'club-msa', 'Muslim Student Association (MSA)', 'Asma Essaedi', 'asma.essaedi89@login.cuny.edu', 'Social Media Lead', 'Active'),
+    ('mem-demo-ai-001', 'club-ai', 'Artificial Intelligence Club', 'CUNY Student Member', 'student.member@login.cuny.edu', 'Member', 'Active')
 ON CONFLICT (id) DO UPDATE SET
+    club_name = EXCLUDED.club_name,
     name = EXCLUDED.name,
     email = EXCLUDED.email,
-    role = EXCLUDED.role;
-
--- Dynamic tables start clean without dummy requests
--- Records are populated directly as students and leaders submit requests in the app.
+    role = EXCLUDED.role,
+    status = EXCLUDED.status;
