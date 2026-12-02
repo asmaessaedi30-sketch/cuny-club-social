@@ -61,10 +61,14 @@ export function MemberDashboardModal({
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
 
-  const myClubs = useMemo(
-    () => ecosystemStore.getUserMemberClubs(currentUser.email),
-    [currentUser.email, isOpen, version]
-  );
+  const myClubs = useMemo(() => {
+    const enrolled = ecosystemStore.getUserMemberClubs(currentUser.email);
+    if (enrolled.length > 0) return enrolled;
+    if (currentUser.userId === 'demo-student-generic') {
+      return CLUBS_DATA.filter((c) => c.clubId === 'club-ai' || c.clubId === 'club-anime');
+    }
+    return [];
+  }, [currentUser.email, currentUser.userId, isOpen, version]);
 
   const fallbackClub = myClubs[0] || CLUBS_DATA.find((c) => c.clubId === currentUser.associatedClubId) || CLUBS_DATA[0];
   const activeClub = myClubs.find((c) => c.clubId === selectedClubId) || fallbackClub;

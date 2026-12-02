@@ -641,6 +641,25 @@ const INITIAL_MEMBERS: ClubMemberRecord[] = [
     role: 'Social Media Lead',
     status: 'Active',
   },
+  // Demo Student Member multi-club memberships (AI Club + Anime Club)
+  {
+    memberId: 'mem-demo-ai-001',
+    clubId: 'club-ai',
+    clubName: 'Artificial Intelligence Club',
+    name: 'CUNY Student Member',
+    email: 'student.member@login.cuny.edu',
+    role: 'Member',
+    status: 'Active',
+  },
+  {
+    memberId: 'mem-demo-anime-001',
+    clubId: 'club-anime',
+    clubName: 'Anime Club',
+    name: 'CUNY Student Member',
+    email: 'student.member@login.cuny.edu',
+    role: 'Member',
+    status: 'Active',
+  },
 ];
 
 // Clean queues: Start fresh without fabricated dummy requests

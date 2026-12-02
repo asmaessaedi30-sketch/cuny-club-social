@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   HelpCircle,
   BookOpen,
@@ -56,6 +56,10 @@ export function ClubCommunityToolsPanel({
   const bump = () => setVersion((v) => v + 1);
 
   // Questions state
+  const [askClubId, setAskClubId] = useState(club.clubId);
+  useEffect(() => {
+    setAskClubId(club.clubId);
+  }, [club.clubId]);
   const [questionFilter, setQuestionFilter] = useState<'All' | 'Waiting for reply' | 'Answered'>('All');
   const [qSubject, setQSubject] = useState('');
   const [qBody, setQBody] = useState('');
@@ -102,9 +106,13 @@ export function ClubCommunityToolsPanel({
   // 1. QUESTIONS INBOX (O-05) / ASK THE CLUB (M-04)
   // =========================================================================
   if (activeSection === 'questions') {
+    const activeCatalogClubs = ecosystemStore.getActiveCatalogClubs();
+    const askTargetClub = isOfficer
+      ? club
+      : activeCatalogClubs.find((c) => c.clubId === askClubId) || club;
     const allQuestions = isOfficer
       ? ecosystemStore.getQuestions(club.clubId)
-      : ecosystemStore.getQuestions(club.clubId, currentUser.email);
+      : ecosystemStore.getQuestions(askTargetClub.clubId, currentUser.email);
     const waitingCount = allQuestions.filter((q) => q.status === 'Waiting for reply').length;
     const visibleQuestions = allQuestions.filter(
       (q) => questionFilter === 'All' || q.status === questionFilter
@@ -114,8 +122,8 @@ export function ClubCommunityToolsPanel({
       e.preventDefault();
       if (!qSubject.trim() || !qBody.trim()) return;
       ecosystemStore.submitQuestion({
-        clubId: club.clubId,
-        clubName: club.name,
+        clubId: askTargetClub.clubId,
+        clubName: askTargetClub.name,
         studentName: currentUser.name,
         studentEmail: currentUser.email,
         subject: qSubject.trim(),
@@ -123,7 +131,7 @@ export function ClubCommunityToolsPanel({
       });
       setQSubject('');
       setQBody('');
-      notify(`Question sent to ${club.name} officers.`);
+      notify(`Question sent to ${askTargetClub.name} officers.`);
     };
 
     const handleReplyQuestion = (id: string) => {
@@ -140,12 +148,12 @@ export function ClubCommunityToolsPanel({
           <div>
             <h4 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <HelpCircle className="w-4 h-4 text-indigo-600" />
-              <span>{isOfficer ? `Member Questions Inbox (${waitingCount} Waiting)` : `Ask ${club.name} Officers`}</span>
+              <span>{isOfficer ? `Member Questions Inbox (${waitingCount} Waiting)` : `Ask ${askTargetClub.name} Officers`}</span>
             </h4>
             <p className="text-xs text-slate-500">
               {isOfficer
                 ? 'Answer incoming questions from student members cleanly inside your dashboard.'
-                : 'Send questions to club officers and track their replies right here.'}
+                : 'Send questions to any club’s officers and track their replies right here.'}
             </p>
           </div>
           <div className="flex items-center gap-1.5 text-xs">
@@ -166,7 +174,24 @@ export function ClubCommunityToolsPanel({
 
         {!isOfficer && (
           <form onSubmit={handleSubmitQuestion} className="p-4 rounded-xl border border-indigo-200 bg-indigo-50/50 space-y-3">
-            <h5 className="text-xs font-bold text-indigo-950">Ask a New Question</h5>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h5 className="text-xs font-bold text-indigo-950">Ask a New Question</h5>
+              <label className="flex items-center gap-2 text-[11px] font-semibold text-indigo-950">
+                <span>Club:</span>
+                <select
+                  aria-label="Target club for question"
+                  value={askTargetClub.clubId}
+                  onChange={(e) => setAskClubId(e.target.value)}
+                  className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 text-xs font-semibold"
+                >
+                  {activeCatalogClubs.map((c) => (
+                    <option key={c.clubId} value={c.clubId}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
             <input
               type="text"
               required

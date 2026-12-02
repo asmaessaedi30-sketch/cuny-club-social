@@ -31,6 +31,7 @@ import { ClubLeaderWorkspaceModal } from '../src/components/ClubLeaderWorkspaceM
 import { CunyLoginPortalView } from '../src/components/CunyLoginPortalView';
 import { AdminPortalView } from '../src/components/AdminPortalView';
 import { MemberDashboardModal } from '../src/components/MemberDashboardModal';
+import { ClubCommunityToolsPanel } from '../src/components/ClubCommunityToolsPanel';
 import { getAllowedRsvpModes } from '../src/utils/schoolCalendarSync';
 
 // Ensure in-memory localStorage for Node test runner
@@ -1041,4 +1042,29 @@ test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Per
   assert.match(overviewHtml, /Recent Club Forum Threads/);
   assert.match(overviewHtml, /Anime Ideas/);
   assert.match(overviewHtml, /Do you have any ideas for the upcoming event\?/);
+
+  // Demo Student Member has AI Club and Anime Club in My Clubs switcher + can target any club in Ask Officers
+  const demoMember = DEMO_ROLES[0].persona;
+  const demoMemberHtml = renderToString(
+    React.createElement(MemberDashboardModal, {
+      isOpen: true,
+      onClose: () => {},
+      currentUser: demoMember,
+      isPageMode: true,
+    })
+  );
+  assert.match(demoMemberHtml, /Active member of 2 student organizations/);
+  assert.match(demoMemberHtml, /value="club-ai"[^>]*>Artificial Intelligence Club/);
+  assert.match(demoMemberHtml, /value="club-anime"[^>]*>Anime Club/);
+
+  const askHtml = renderToString(
+    React.createElement(ClubCommunityToolsPanel, {
+      club: CLUBS_DATA[0],
+      currentUser: demoMember,
+      mode: 'member',
+      activeSection: 'questions',
+    })
+  );
+  assert.match(askHtml, /aria-label="Target club for question"/);
+  assert.match(askHtml, /Artificial Intelligence Club/);
 });
