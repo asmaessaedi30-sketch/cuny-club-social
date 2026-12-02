@@ -1182,7 +1182,10 @@ export function ClubLeaderWorkspaceModal({
 
                         {bgt.adminDecisionNotes && (
                           <div className="p-2.5 bg-amber-50/70 border border-amber-200 rounded-lg text-xs text-amber-900">
-                            <strong>Admin Feedback ({bgt.reviewedBy}):</strong> {bgt.adminDecisionNotes}
+                            <strong>Admin Feedback ({bgt.reviewedBy}):</strong>{' '}
+                            {bgt.reviewedBy
+                              ? bgt.adminDecisionNotes.replace('Student Association Admin', bgt.reviewedBy)
+                              : bgt.adminDecisionNotes}
                           </div>
                         )}
                       </div>

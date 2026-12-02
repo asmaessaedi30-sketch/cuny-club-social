@@ -203,7 +203,9 @@ export function AdminPortalView({
       setRequestActionError('Feedback note is required when declining a budget request.');
       return;
     }
-    const notes = rawNote.trim() || (status === 'Approved' ? 'Approved in full by Student Association Admin.' : 'Marked under review.');
+    const notes =
+      rawNote.trim() ||
+      (status === 'Approved' ? `Approved in full by ${adminUser.name}.` : `Marked under review by ${adminUser.name}.`);
     const editedAmount = approvedAmountInput[id] ? Number(approvedAmountInput[id]) : undefined;
     const res = ecosystemStore.reviewBudgetRequest(id, status, adminUser.name, notes, editedAmount);
     if (!res.success) {
@@ -220,7 +222,7 @@ export function AdminPortalView({
     publishToCalendar = false
   ) => {
     setRequestActionError(null);
-    const note = (decisionNotesInput[req.id] || '').trim() || (status === 'Approved' ? 'Venue approved by Student Life.' : '');
+    const note = (decisionNotesInput[req.id] || '').trim() || (status === 'Approved' ? `Venue approved by ${adminUser.name}.` : '');
     const res = ecosystemStore.reviewSpaceRequest(req.id, status, adminUser.name, note);
     if (!res.success) {
       setRequestActionError(res.error || 'Unable to process space request.');
@@ -981,7 +983,10 @@ export function AdminPortalView({
 
                         {bgt.adminDecisionNotes && (
                           <div className="text-xs text-amber-900 bg-amber-50 p-2.5 rounded-lg border border-amber-200">
-                            <strong>Recorded Decision ({bgt.reviewedBy}):</strong> {bgt.adminDecisionNotes}
+                            <strong>Recorded Decision ({bgt.reviewedBy}):</strong>{' '}
+                            {bgt.reviewedBy
+                              ? bgt.adminDecisionNotes.replace('Student Association Admin', bgt.reviewedBy)
+                              : bgt.adminDecisionNotes}
                           </div>
                         )}
 
