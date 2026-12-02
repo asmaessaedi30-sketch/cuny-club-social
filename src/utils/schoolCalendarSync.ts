@@ -285,3 +285,31 @@ export function deleteCustomEvent(eventId: string): DiscoveryEvent[] {
   }
   return memoryCustomEvents;
 }
+
+/**
+ * Determines which RSVP attendance modes (In-Person and/or Online) apply to an event
+ * based on its format and location strings.
+ */
+export function getAllowedRsvpModes(
+  format?: string,
+  location?: string
+): { allowInPerson: boolean; allowOnline: boolean } {
+  const combined = `${format || ''} ${location || ''}`.toLowerCase();
+  const hasOnlineCue =
+    combined.includes('virtual') ||
+    combined.includes('zoom') ||
+    combined.includes('online') ||
+    combined.includes('teams');
+  const hasInPersonCue = combined.includes('in-person') || combined.includes('in person');
+
+  if (combined.includes('hybrid') || (hasInPersonCue && hasOnlineCue)) {
+    return { allowInPerson: true, allowOnline: true };
+  }
+  if (hasOnlineCue && !hasInPersonCue) {
+    return { allowInPerson: false, allowOnline: true };
+  }
+  if (hasInPersonCue && !hasOnlineCue) {
+    return { allowInPerson: true, allowOnline: false };
+  }
+  return { allowInPerson: true, allowOnline: true };
+}

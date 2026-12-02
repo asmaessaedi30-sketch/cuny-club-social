@@ -20,7 +20,7 @@ import {
 import { ecosystemStore, EcosystemUser } from '../data/ecosystemStore';
 import { ClubDiscoveryItem, CLUBS_DATA } from '../data/clubDiscoveryData';
 import { ClubCommunityToolsPanel } from './ClubCommunityToolsPanel';
-import { getGoogleCalendarUrl, getOutlookCalendarUrl } from '../utils/schoolCalendarSync';
+import { getGoogleCalendarUrl, getOutlookCalendarUrl, getAllowedRsvpModes } from '../utils/schoolCalendarSync';
 
 interface MemberDashboardModalProps {
   isOpen: boolean;
@@ -301,6 +301,7 @@ export function MemberDashboardModal({
                     {clubEvents.map((ev) => {
                       const rsvps = ecosystemStore.getEventRsvps(ev.eventId);
                       const myRsvp = ecosystemStore.getUserRsvpForEvent(ev.eventId, currentUser.email);
+                      const { allowInPerson, allowOnline } = getAllowedRsvpModes(ev.format, ev.location);
                       return (
                         <div key={ev.eventId} className="p-4 rounded-2xl border border-slate-200 bg-white shadow-xs space-y-3 flex flex-col justify-between">
                           <div className="space-y-1.5">
@@ -333,28 +334,32 @@ export function MemberDashboardModal({
                             </div>
 
                             <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                              <button
-                                type="button"
-                                onClick={() => handleRsvp(ev.eventId, ev.clubId, 'In-Person')}
-                                className={`px-2.5 py-1.5 rounded-lg font-bold cursor-pointer ${
-                                  myRsvp?.mode === 'In-Person'
-                                    ? 'bg-emerald-600 text-white'
-                                    : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
-                                }`}
-                              >
-                                RSVP In-Person
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleRsvp(ev.eventId, ev.clubId, 'Online')}
-                                className={`px-2.5 py-1.5 rounded-lg font-bold cursor-pointer ${
-                                  myRsvp?.mode === 'Online'
-                                    ? 'bg-indigo-600 text-white'
-                                    : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
-                                }`}
-                              >
-                                RSVP Online
-                              </button>
+                              {allowInPerson && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleRsvp(ev.eventId, ev.clubId, 'In-Person')}
+                                  className={`px-2.5 py-1.5 rounded-lg font-bold cursor-pointer ${
+                                    myRsvp?.mode === 'In-Person'
+                                      ? 'bg-emerald-600 text-white'
+                                      : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                                  }`}
+                                >
+                                  RSVP In-Person
+                                </button>
+                              )}
+                              {allowOnline && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleRsvp(ev.eventId, ev.clubId, 'Online')}
+                                  className={`px-2.5 py-1.5 rounded-lg font-bold cursor-pointer ${
+                                    myRsvp?.mode === 'Online'
+                                      ? 'bg-indigo-600 text-white'
+                                      : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                                  }`}
+                                >
+                                  RSVP Online
+                                </button>
+                              )}
                               {myRsvp && (
                                 <button
                                   type="button"

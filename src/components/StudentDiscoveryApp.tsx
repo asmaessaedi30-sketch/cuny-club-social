@@ -53,7 +53,8 @@ import {
   isEventUpcoming,
   getEventDateBadge,
   loadCustomEvents,
-  saveCustomEvent
+  saveCustomEvent,
+  getAllowedRsvpModes
 } from '../utils/schoolCalendarSync';
 import { campusDate, shiftCalendarDate } from '../utils/calendarDates';
 import { EcosystemUser, ecosystemStore } from '../data/ecosystemStore';
@@ -2682,42 +2683,47 @@ export function StudentDiscoveryApp({
                           {currentUser && (() => {
                             const rsvps = ecosystemStore.getEventRsvps(ev.eventId);
                             const myRsvp = ecosystemStore.getUserRsvpForEvent(ev.eventId, currentUser.email);
+                            const { allowInPerson, allowOnline } = getAllowedRsvpModes(ev.format, ev.location);
                             return (
                               <div className="w-full pt-2.5 mt-1 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
                                 <span className="font-bold text-indigo-700">
                                   RSVP Count: {rsvps.length}
                                 </span>
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      ecosystemStore.toggleEventRsvp(ev.eventId, ev.clubId, currentUser.email, currentUser.name, 'In-Person');
-                                      setCalendarToast(`RSVP confirmed (In-Person) for "${ev.title}"!`);
-                                      setTimeout(() => setCalendarToast(null), 3000);
-                                    }}
-                                    className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer ${
-                                      myRsvp?.mode === 'In-Person'
-                                        ? 'bg-emerald-600 text-white'
-                                        : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
-                                    }`}
-                                  >
-                                    In-Person RSVP
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      ecosystemStore.toggleEventRsvp(ev.eventId, ev.clubId, currentUser.email, currentUser.name, 'Online');
-                                      setCalendarToast(`RSVP confirmed (Online) for "${ev.title}"!`);
-                                      setTimeout(() => setCalendarToast(null), 3000);
-                                    }}
-                                    className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer ${
-                                      myRsvp?.mode === 'Online'
-                                        ? 'bg-indigo-600 text-white'
-                                        : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
-                                    }`}
-                                  >
-                                    Online RSVP
-                                  </button>
+                                  {allowInPerson && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        ecosystemStore.toggleEventRsvp(ev.eventId, ev.clubId, currentUser.email, currentUser.name, 'In-Person');
+                                        setCalendarToast(`RSVP confirmed (In-Person) for "${ev.title}"!`);
+                                        setTimeout(() => setCalendarToast(null), 3000);
+                                      }}
+                                      className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer ${
+                                        myRsvp?.mode === 'In-Person'
+                                          ? 'bg-emerald-600 text-white'
+                                          : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                                      }`}
+                                    >
+                                      In-Person RSVP
+                                    </button>
+                                  )}
+                                  {allowOnline && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        ecosystemStore.toggleEventRsvp(ev.eventId, ev.clubId, currentUser.email, currentUser.name, 'Online');
+                                        setCalendarToast(`RSVP confirmed (Online) for "${ev.title}"!`);
+                                        setTimeout(() => setCalendarToast(null), 3000);
+                                      }}
+                                      className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer ${
+                                        myRsvp?.mode === 'Online'
+                                          ? 'bg-indigo-600 text-white'
+                                          : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                                      }`}
+                                    >
+                                      Online RSVP
+                                    </button>
+                                  )}
                                   {myRsvp && (
                                     <button
                                       type="button"

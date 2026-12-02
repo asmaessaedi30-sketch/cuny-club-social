@@ -30,6 +30,8 @@ import { ClubLeaderTasksBoard } from '../src/components/ClubLeaderTasksBoard';
 import { ClubLeaderWorkspaceModal } from '../src/components/ClubLeaderWorkspaceModal';
 import { CunyLoginPortalView } from '../src/components/CunyLoginPortalView';
 import { AdminPortalView } from '../src/components/AdminPortalView';
+import { MemberDashboardModal } from '../src/components/MemberDashboardModal';
+import { getAllowedRsvpModes } from '../src/utils/schoolCalendarSync';
 
 // Ensure in-memory localStorage for Node test runner
 if (typeof globalThis.localStorage === 'undefined' || !globalThis.localStorage?.getItem) {
@@ -969,4 +971,40 @@ test('Feature: Admin CSV Roster Import, Member Removal & Roster-Gated Member OTP
   // Clean up remaining test member
   const omarRecord = ecosystemStore.getActiveMemberRecordsByEmail('omar.farooq@stu-mail.sps.cuny.edu')[0];
   if (omarRecord) ecosystemStore.removeClubMember(omarRecord.memberId);
+});
+
+test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Person events respect format', () => {
+  assert.deepEqual(getAllowedRsvpModes('Virtual', 'Zoom (Virtual)'), {
+    allowInPerson: false,
+    allowOnline: true,
+  });
+  assert.deepEqual(getAllowedRsvpModes('In-Person', 'Room 402'), {
+    allowInPerson: true,
+    allowOnline: false,
+  });
+  assert.deepEqual(getAllowedRsvpModes('Hybrid', 'Room 402 + Zoom'), {
+    allowInPerson: true,
+    allowOnline: true,
+  });
+
+  const animeMember: EcosystemUser = {
+    userId: 'mem-anime-test',
+    email: 'anime.tester@login.cuny.edu',
+    name: 'Anime Tester',
+    roleLayer: 'MEMBER',
+    associatedClubId: 'club-anime',
+  };
+
+  const html = renderToString(
+    React.createElement(MemberDashboardModal, {
+      isOpen: true,
+      onClose: () => {},
+      currentUser: animeMember,
+      isPageMode: true,
+    })
+  );
+
+  assert.match(html, /Anime Club Meeting/);
+  assert.match(html, /RSVP Online/);
+  assert.doesNotMatch(html, /RSVP In-Person/);
 });
