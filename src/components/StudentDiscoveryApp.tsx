@@ -56,7 +56,9 @@ import {
   saveCustomEvent,
   getAllowedRsvpModes,
   resolveLocationOnFormatChange,
-  sanitizeEventLocationForFormat
+  sanitizeEventLocationForFormat,
+  formatEventLocationLabel,
+  validateAndNormalizeEventInput
 } from '../utils/schoolCalendarSync';
 import { campusDate, shiftCalendarDate } from '../utils/calendarDates';
 import { EcosystemUser, ecosystemStore } from '../data/ecosystemStore';
@@ -215,6 +217,7 @@ export function StudentDiscoveryApp({
   const [newEventLocation, setNewEventLocation] = useState('Zoom (Virtual)');
   const [newEventUrl, setNewEventUrl] = useState('');
   const [newEventDescription, setNewEventDescription] = useState('');
+  const [newEventError, setNewEventError] = useState<string | null>(null);
 
   // PWA beforeinstallprompt handler & install state
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -441,8 +444,10 @@ export function StudentDiscoveryApp({
   }, [eventsFilter, upcomingEvents, pastEvents, allEvents, eventSearch]);
 
   const clubEvents = useMemo(() => {
-    return allEvents.filter((ev) => ev.clubId === selectedClub.clubId);
-  }, [allEvents, selectedClub.clubId]);
+    return allEvents
+      .filter((ev) => ev.clubId === selectedClub.clubId && isEventUpcoming(ev, currentCampusDate))
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }, [allEvents, selectedClub.clubId, currentCampusDate]);
 
   const featuredClubs = useMemo(() => {
     return CLUBS_DATA.filter((c) => c.isFeatured);
@@ -497,25 +502,45 @@ export function StudentDiscoveryApp({
   // Submit and add a new event directly
   const handleAddNewEvent = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newEventTitle.trim() || !newEventDate) return;
+    setNewEventError(null);
 
     const matchedClub = allowedEventClubs.find((c) => c.clubId === newEventClubId) || allowedEventClubs[0];
     if (!currentUser || !matchedClub || !canLeaderAccessClub(currentUser, matchedClub.clubId)) {
-      setCalendarToast('Access Denied: You can only publish events for your assigned club.');
+      const msg = 'Access Denied: You can only publish events for your assigned club.';
+      setNewEventError(msg);
+      setCalendarToast(msg);
       setTimeout(() => setCalendarToast(null), 4000);
       return;
     }
+
+    const validation = validateAndNormalizeEventInput({
+      title: newEventTitle,
+      date: newEventDate,
+      time: newEventTime,
+      format: newEventFormat,
+      location: newEventLocation,
+      url: newEventUrl,
+      description: newEventDescription,
+      clubName: matchedClub.name,
+      minDate: currentCampusDate,
+    });
+
+    if (!validation.ok) {
+      setNewEventError(validation.error);
+      return;
+    }
+
     const newEvent: DiscoveryEvent = {
       eventId: `event-custom-${Date.now()}`,
       clubId: matchedClub.clubId,
       clubName: matchedClub.name,
-      title: newEventTitle.trim(),
-      description: newEventDescription.trim() || `Official meeting for ${matchedClub.name} on CUNY SPS Campus.`,
-      date: newEventDate,
-      time: newEventTime.trim() || '7:00 PM',
-      format: newEventFormat,
-      location: sanitizeEventLocationForFormat(newEventFormat, newEventLocation),
-      url: newEventUrl.trim() || CUNY_SPS_CALENDAR_LINKS.openlabStudentLife,
+      title: validation.data.title,
+      description: validation.data.description,
+      date: validation.data.date,
+      time: validation.data.time,
+      format: validation.data.format,
+      location: validation.data.location,
+      url: validation.data.url || CUNY_SPS_CALENDAR_LINKS.openlabStudentLife,
     };
 
     const updated = saveCustomEvent(newEvent);
@@ -526,6 +551,7 @@ export function StudentDiscoveryApp({
     setNewEventTitle('');
     setNewEventDescription('');
     setNewEventUrl('');
+    setNewEventError(null);
 
     setCalendarToast(`Event "${newEvent.title}" added to calendar!`);
     setTimeout(() => setCalendarToast(null), 4000);
@@ -628,7 +654,7 @@ export function StudentDiscoveryApp({
                 currentTab === 'events'
                   ? 'bg-[#C4F500]/20 text-[#C4F500]'
                   : 'bg-slate-200 text-slate-700'
-              }`}>{EVENTS_DATA.length}</span>
+              }`}>{upcomingEvents.length}</span>
             </button>
             <button
               type="button"
@@ -1157,7 +1183,7 @@ export function StudentDiscoveryApp({
                               </p>
                               <div className="flex items-center gap-1.5 text-xs text-slate-300 mt-2">
                                 <MapPin className="w-3.5 h-3.5 text-[#C4F500] shrink-0" />
-                                <span>{ev.format} · {sanitizeEventLocationForFormat(ev.format, ev.location)}</span>
+                                <span>{ev.format} · {formatEventLocationLabel(ev.format, ev.location)}</span>
                               </div>
                             </div>
 
@@ -1933,7 +1959,7 @@ export function StudentDiscoveryApp({
                             <p className="text-xs text-slate-600 mt-1 line-clamp-2">{ev.description}</p>
                             <div className="mt-3 flex items-center gap-2 text-[11px] text-slate-500">
                               <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                              <span>{ev.format} · {sanitizeEventLocationForFormat(ev.format, ev.location)}</span>
+                              <span>{ev.format} · {formatEventLocationLabel(ev.format, ev.location)}</span>
                             </div>
                           </div>
 
@@ -2598,7 +2624,7 @@ export function StudentDiscoveryApp({
                                 <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
                                   <span className="inline-flex items-center gap-1 font-medium">
                                     <MapPin className="w-3.5 h-3.5 text-slate-700" />
-                                    {ev.format} ({sanitizeEventLocationForFormat(ev.format, ev.location)})
+                                    {ev.format} ({formatEventLocationLabel(ev.format, ev.location)})
                                   </span>
                                 </div>
                               </div>
@@ -2704,7 +2730,7 @@ export function StudentDiscoveryApp({
                               <div className="mt-2.5 flex items-center gap-3 text-xs text-slate-500 flex-wrap">
                                 <span className="inline-flex items-center gap-1">
                                   <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                                  {ev.format} ({sanitizeEventLocationForFormat(ev.format, ev.location)})
+                                  {ev.format} ({formatEventLocationLabel(ev.format, ev.location)})
                                 </span>
                               </div>
                             </div>
@@ -3271,7 +3297,7 @@ export function StudentDiscoveryApp({
                       <div className="text-[10px] text-slate-500 font-normal">Meetings &amp; Workshops</div>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 text-[10px] font-extrabold bg-[#C4F500]/20 text-[#C4F500] rounded-full">{EVENTS_DATA.length}</span>
+                  <span className="px-2 py-0.5 text-[10px] font-extrabold bg-[#C4F500]/20 text-[#C4F500] rounded-full">{upcomingEvents.length}</span>
                 </button>
 
                 <button
@@ -3557,6 +3583,11 @@ export function StudentDiscoveryApp({
             </div>
 
             <form onSubmit={handleAddNewEvent} className="space-y-4">
+              {newEventError && (
+                <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">
+                  {newEventError}
+                </div>
+              )}
               <div>
                 <label htmlFor="add-event-club" className="block text-xs font-bold text-slate-700 mb-1">Hosting Organization</label>
                 <select
@@ -3675,7 +3706,10 @@ export function StudentDiscoveryApp({
               <div className="flex items-center justify-end gap-2.5 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowAddEventModal(false)}
+                  onClick={() => {
+                    setShowAddEventModal(false);
+                    setNewEventError(null);
+                  }}
                   className="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
                 >
                   Cancel

@@ -52,7 +52,12 @@ import { CLUBS_DATA, DiscoveryEvent } from '../data/clubDiscoveryData';
 import { ClubLeaderTasksBoard } from './ClubLeaderTasksBoard';
 import { ClubCommunityToolsPanel } from './ClubCommunityToolsPanel';
 import { canLeaderAccessClub } from '../utils/rbac';
-import { resolveLocationOnFormatChange, sanitizeEventLocationForFormat } from '../utils/schoolCalendarSync';
+import {
+  resolveLocationOnFormatChange,
+  formatEventLocationLabel,
+  validateAndNormalizeEventInput
+} from '../utils/schoolCalendarSync';
+import { campusDate } from '../utils/calendarDates';
 
 interface ClubLeaderWorkspaceModalProps {
   isOpen: boolean;
@@ -172,12 +177,25 @@ export function ClubLeaderWorkspaceModal({
   const [showAddEventForm, setShowAddEventForm] = useState(false);
   const [editingEventId, setEditingEventId] = useState<string | null>(null);
   const [newEventTitle, setNewEventTitle] = useState('');
-  const [newEventDate, setNewEventDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [newEventDate, setNewEventDate] = useState(() => campusDate());
   const [newEventTime, setNewEventTime] = useState('7:00 PM');
   const [newEventFormat, setNewEventFormat] = useState('Virtual');
   const [newEventLocation, setNewEventLocation] = useState('Zoom (Virtual)');
   const [newEventUrl, setNewEventUrl] = useState('');
   const [newEventDescription, setNewEventDescription] = useState('');
+  const [newEventError, setNewEventError] = useState<string | null>(null);
+
+  const resetEventForm = () => {
+    setEditingEventId(null);
+    setNewEventTitle('');
+    setNewEventDate(campusDate());
+    setNewEventTime('7:00 PM');
+    setNewEventFormat('Virtual');
+    setNewEventLocation('Zoom (Virtual)');
+    setNewEventUrl('');
+    setNewEventDescription('');
+    setNewEventError(null);
+  };
 
   // Social accounts & club profile state
   const [whatsappInput, setWhatsappInput] = useState('');
@@ -317,24 +335,38 @@ export function ClubLeaderWorkspaceModal({
   const handleEventSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isAccessDenied) return;
-    if (!newEventTitle.trim() || !newEventDate) return;
+    setNewEventError(null);
+
+    const validation = validateAndNormalizeEventInput({
+      title: newEventTitle,
+      date: newEventDate,
+      time: newEventTime,
+      format: newEventFormat,
+      location: newEventLocation,
+      url: newEventUrl,
+      description: newEventDescription,
+      clubName: currentClub.name,
+      minDate: editingEventId ? undefined : campusDate(),
+    });
+
+    if (!validation.ok) {
+      setNewEventError(validation.error);
+      return;
+    }
 
     if (editingEventId) {
       ecosystemStore.updateEvent(editingEventId, {
-        title: newEventTitle.trim(),
-        description: newEventDescription.trim() || `Official meeting for ${currentClub.name} on CUNY SPS Campus.`,
-        date: newEventDate,
-        time: newEventTime.trim() || '7:00 PM',
-        format: newEventFormat,
-        location: sanitizeEventLocationForFormat(newEventFormat, newEventLocation),
-        url: newEventUrl.trim() || undefined,
+        title: validation.data.title,
+        description: validation.data.description,
+        date: validation.data.date,
+        time: validation.data.time,
+        format: validation.data.format,
+        location: validation.data.location,
+        url: validation.data.url,
       });
-      setEditingEventId(null);
       setShowAddEventForm(false);
-      setNewEventTitle('');
-      setNewEventDescription('');
-      setNewEventUrl('');
-      setActionSuccessNotice(`Updated "${newEventTitle.trim()}" on club calendar!`);
+      resetEventForm();
+      setActionSuccessNotice(`Updated "${validation.data.title}" on club calendar!`);
       setTimeout(() => setActionSuccessNotice(null), 4000);
       return;
     }
@@ -343,20 +375,18 @@ export function ClubLeaderWorkspaceModal({
       eventId: `event-custom-${Date.now()}`,
       clubId: currentClub.clubId,
       clubName: currentClub.name,
-      title: newEventTitle.trim(),
-      description: newEventDescription.trim() || `Official meeting for ${currentClub.name} on CUNY SPS Campus.`,
-      date: newEventDate,
-      time: newEventTime.trim() || '7:00 PM',
-      format: newEventFormat,
-      location: sanitizeEventLocationForFormat(newEventFormat, newEventLocation),
-      url: newEventUrl.trim() || undefined,
+      title: validation.data.title,
+      description: validation.data.description,
+      date: validation.data.date,
+      time: validation.data.time,
+      format: validation.data.format,
+      location: validation.data.location,
+      url: validation.data.url,
     };
 
     ecosystemStore.addEvent(newEvent);
     setShowAddEventForm(false);
-    setNewEventTitle('');
-    setNewEventDescription('');
-    setNewEventUrl('');
+    resetEventForm();
     setActionSuccessNotice(`Published "${newEvent.title}" to campus calendar and club schedule!`);
     setTimeout(() => setActionSuccessNotice(null), 4000);
   };
@@ -1360,8 +1390,13 @@ export function ClubLeaderWorkspaceModal({
                     <button
                       type="button"
                       onClick={() => {
-                        setEditingEventId(null);
-                        setShowAddEventForm(!showAddEventForm);
+                        if (showAddEventForm) {
+                          setShowAddEventForm(false);
+                          resetEventForm();
+                        } else {
+                          resetEventForm();
+                          setShowAddEventForm(true);
+                        }
                       }}
                       className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors self-start sm:self-auto cursor-pointer"
                     >
@@ -1378,12 +1413,17 @@ export function ClubLeaderWorkspaceModal({
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                           <CalendarCheck className="w-4 h-4 text-amber-600" />
-                          Add Event for {currentClub.name}
+                          {editingEventId ? `Edit Event for ${currentClub.name}` : `Add Event for ${currentClub.name}`}
                         </span>
                         <span className="text-[10px] text-amber-800 font-semibold px-2 py-0.5 rounded-full bg-amber-200/70">
                           Scoped to {currentClub.name}
                         </span>
                       </div>
+                      {newEventError && (
+                        <div role="alert" className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">
+                          {newEventError}
+                        </div>
+                      )}
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
@@ -1474,7 +1514,10 @@ export function ClubLeaderWorkspaceModal({
                       <div className="flex items-center justify-end gap-2 pt-1">
                         <button
                           type="button"
-                          onClick={() => setShowAddEventForm(false)}
+                          onClick={() => {
+                            setShowAddEventForm(false);
+                            resetEventForm();
+                          }}
                           className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-200/50 rounded-lg transition-colors cursor-pointer"
                         >
                           Cancel
@@ -1484,7 +1527,7 @@ export function ClubLeaderWorkspaceModal({
                           className="px-4 py-1.5 rounded-lg bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                         >
                           <CalendarCheck className="w-3.5 h-3.5" />
-                          <span>Publish Event</span>
+                          <span>{editingEventId ? 'Save Changes' : 'Publish Event'}</span>
                         </button>
                       </div>
                     </form>
@@ -1512,7 +1555,7 @@ export function ClubLeaderWorkspaceModal({
                             <div className="text-xs text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1">
                               <span>📅 {ev.date}</span>
                               <span>⏰ {ev.time}</span>
-                              <span>📍 {sanitizeEventLocationForFormat(ev.format, ev.location)}</span>
+                              <span>📍 {formatEventLocationLabel(ev.format, ev.location)}</span>
                             </div>
                             {ev.description && (
                               <p className="text-xs text-slate-500 line-clamp-2 pt-1">{ev.description}</p>

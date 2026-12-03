@@ -38,7 +38,7 @@ test('Screen 1 (Home) renders required hero, CTA, featured clubs, and events', (
 });
 
 test('Screen 2 (Directory Dataset) contains all recognized clubs and metadata', () => {
-  assert.equal(CLUBS_DATA.length, 32, 'Must catalog all recognized CUNY SPS student clubs');
+  assert.equal(CLUBS_DATA.length, 35, 'Must catalog all recognized CUNY SPS student clubs');
   
   const aiClub = CLUBS_DATA.find((c) => c.clubId === 'club-ai');
   assert.ok(aiClub, 'AI Club must exist');
@@ -127,7 +127,7 @@ test('Screen 4 (Events) contains event schedule and club linkage with 12-hour fo
 });
 
 test('Screen 5 (Official School Forms) maps all clubs to official CUNY SPS join forms and directory', () => {
-  assert.equal(CLUBS_DATA.length, 32);
+  assert.equal(CLUBS_DATA.length, 35);
   for (const club of CLUBS_DATA) {
     assert.ok(club.joinUrl, `Club ${club.name} (${club.clubId}) must have an official joinUrl`);
     assert.match(
@@ -226,4 +226,28 @@ test('Screen 9 (Progressive Web App - PWA) validates manifest, service worker, i
   const appHtml = renderToString(React.createElement(StudentDiscoveryApp));
   assert.match(appHtml, /Install App/i, 'StudentDiscoveryApp must render install action');
   assert.match(appHtml, /PWA/i, 'Must display PWA badge');
+});
+
+test('Event catalog & UI cleanup: retrieved clubs properly assigned, unique descriptions, no Virtual (Zoom (Virtual))', () => {
+  const animalEvt = EVENTS_DATA.find((e) => e.title.includes('Animal Advocacy'));
+  assert.ok(animalEvt, 'Animal Advocacy Club Meeting must exist');
+  assert.equal(animalEvt.clubId, 'club-animal-advocacy');
+
+  const jsuEvt = EVENTS_DATA.find((e) => e.title.includes('Jewish Student Union'));
+  assert.ok(jsuEvt, 'Jewish Student Union Meeting must exist');
+  assert.equal(jsuEvt.clubId, 'club-jsu');
+
+  const stockEvt = EVENTS_DATA.find((e) => e.title.includes('Stock Market and Investors Club'));
+  assert.ok(stockEvt, 'Stock Market and Investors Club Meeting must exist');
+  assert.equal(stockEvt.clubId, 'club-stock-market');
+
+  const descriptions = EVENTS_DATA.map((e) => e.description.trim());
+  assert.equal(new Set(descriptions).size, descriptions.length, 'Every event in EVENTS_DATA must have a distinct description');
+
+  for (const ev of EVENTS_DATA) {
+    assert.doesNotMatch(ev.description, /^Upcoming event hosted by .* on CUNY SPS OpenLab\./i);
+  }
+
+  const appHtml = renderToString(React.createElement(StudentDiscoveryApp));
+  assert.doesNotMatch(appHtml, /Virtual\s*\(Zoom\s*\(Virtual\)\)/i, 'Must never render duplicated "Virtual (Zoom (Virtual))" text');
 });

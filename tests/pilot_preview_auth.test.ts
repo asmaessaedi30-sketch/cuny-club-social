@@ -1030,6 +1030,18 @@ test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Per
     status: 'Active',
   });
 
+  const addedAnimeEvent = ecosystemStore.addEvent({
+    eventId: 'evt-anime-upcoming-rsvp-test',
+    clubId: 'club-anime',
+    clubName: 'Anime Club',
+    title: 'Anime Club Winter Watch Party',
+    description: 'Upcoming Virtual screening for Anime Club members.',
+    date: '2027-02-15',
+    time: '7:00 PM',
+    format: 'Virtual',
+    location: 'Zoom (Virtual)',
+  });
+
   const html = renderToString(
     React.createElement(MemberDashboardModal, {
       isOpen: true,
@@ -1039,9 +1051,12 @@ test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Per
     })
   );
 
-  assert.match(html, /Anime Club Meeting/);
+  // Past Dec 1 Anime Club Meeting is rolled off from Upcoming Events
+  assert.doesNotMatch(html, /Anime Club Meeting/);
+  assert.match(html, /Anime Club Winter Watch Party/);
   assert.match(html, /RSVP Online/);
   assert.doesNotMatch(html, /RSVP In-Person/);
+  ecosystemStore.deleteEvent(addedAnimeEvent.eventId);
 
   assert.equal(
     SHARED_STUDENT_LIFE_TEMPLATES.some(
@@ -1094,9 +1109,10 @@ test('Requirement 27: Virtual events hide In-Person RSVP while Hybrid and In-Per
   assert.doesNotMatch(demoMemberHtml, /value="club-anime"/);
 
   // Ask Officers inside Member Hub is strictly scoped to the enrolled club (no cross-club target dropdown)
+  const aiClubItem = CLUBS_DATA.find((c) => c.clubId === 'club-ai') || CLUBS_DATA[0];
   const askHtml = renderToString(
     React.createElement(ClubCommunityToolsPanel, {
-      club: CLUBS_DATA[1],
+      club: aiClubItem,
       currentUser: demoMember,
       mode: 'member',
       activeSection: 'questions',

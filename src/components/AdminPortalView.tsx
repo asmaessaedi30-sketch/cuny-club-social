@@ -53,7 +53,12 @@ import {
 } from '../data/ecosystemStore';
 import { CLUBS_DATA, DiscoveryEvent } from '../data/clubDiscoveryData';
 import { isValidCunyEmail } from '../lib/cunyAuth';
-import { resolveLocationOnFormatChange, sanitizeEventLocationForFormat } from '../utils/schoolCalendarSync';
+import {
+  resolveLocationOnFormatChange,
+  formatEventLocationLabel,
+  validateAndNormalizeEventInput
+} from '../utils/schoolCalendarSync';
+import { campusDate } from '../utils/calendarDates';
 
 interface AdminPortalViewProps {
   currentAdmin?: EcosystemUser;
@@ -116,12 +121,25 @@ export function AdminPortalView({
   const [adminEditingEventId, setAdminEditingEventId] = useState<string | null>(null);
   const [showAdminAddEventForm, setShowAdminAddEventForm] = useState(false);
   const [adminEventTitle, setAdminEventTitle] = useState('');
-  const [adminEventDate, setAdminEventDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [adminEventDate, setAdminEventDate] = useState(() => campusDate());
   const [adminEventTime, setAdminEventTime] = useState('7:00 PM');
   const [adminEventFormat, setAdminEventFormat] = useState('Virtual');
   const [adminEventLocation, setAdminEventLocation] = useState('Zoom (Virtual)');
   const [adminEventUrl, setAdminEventUrl] = useState('');
   const [adminEventDescription, setAdminEventDescription] = useState('');
+  const [adminEventError, setAdminEventError] = useState<string | null>(null);
+
+  const resetAdminEventForm = () => {
+    setAdminEditingEventId(null);
+    setAdminEventTitle('');
+    setAdminEventDate(campusDate());
+    setAdminEventTime('7:00 PM');
+    setAdminEventFormat('Virtual');
+    setAdminEventLocation('Zoom (Virtual)');
+    setAdminEventUrl('');
+    setAdminEventDescription('');
+    setAdminEventError(null);
+  };
 
   // Modals for Add / Replace / Remove Officer
   const [showAddOfficerModal, setShowAddOfficerModal] = useState(false);
@@ -296,25 +314,39 @@ export function AdminPortalView({
 
   const handleAdminAddEventSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!adminEventTitle.trim() || !adminEventDate) return;
+    setAdminEventError(null);
     const targetClub = CLUBS_DATA.find((c) => c.clubId === selectedManageClubId) || CLUBS_DATA[0];
+
+    const validation = validateAndNormalizeEventInput({
+      title: adminEventTitle,
+      date: adminEventDate,
+      time: adminEventTime,
+      format: adminEventFormat,
+      location: adminEventLocation,
+      url: adminEventUrl,
+      description: adminEventDescription,
+      clubName: targetClub.name,
+      minDate: adminEditingEventId ? undefined : campusDate(),
+    });
+
+    if (!validation.ok) {
+      setAdminEventError(validation.error);
+      return;
+    }
 
     if (adminEditingEventId) {
       ecosystemStore.updateEvent(adminEditingEventId, {
-        title: adminEventTitle.trim(),
-        description: adminEventDescription.trim() || `Official meeting for ${targetClub.name} on CUNY SPS Campus.`,
-        date: adminEventDate,
-        time: adminEventTime.trim() || '7:00 PM',
-        format: adminEventFormat,
-        location: sanitizeEventLocationForFormat(adminEventFormat, adminEventLocation),
-        url: adminEventUrl.trim() || undefined,
+        title: validation.data.title,
+        description: validation.data.description,
+        date: validation.data.date,
+        time: validation.data.time,
+        format: validation.data.format,
+        location: validation.data.location,
+        url: validation.data.url,
       });
-      setAdminEditingEventId(null);
       setShowAdminAddEventForm(false);
-      setAdminEventTitle('');
-      setAdminEventDescription('');
-      setAdminEventUrl('');
-      showToast(`Updated "${adminEventTitle.trim()}" for ${targetClub.name}.`);
+      resetAdminEventForm();
+      showToast(`Updated "${validation.data.title}" for ${targetClub.name}.`);
       return;
     }
 
@@ -322,20 +354,18 @@ export function AdminPortalView({
       eventId: `event-custom-${Date.now()}`,
       clubId: targetClub.clubId,
       clubName: targetClub.name,
-      title: adminEventTitle.trim(),
-      description: adminEventDescription.trim() || `Official meeting for ${targetClub.name} on CUNY SPS Campus.`,
-      date: adminEventDate,
-      time: adminEventTime.trim() || '7:00 PM',
-      format: adminEventFormat,
-      location: sanitizeEventLocationForFormat(adminEventFormat, adminEventLocation),
-      url: adminEventUrl.trim() || undefined,
+      title: validation.data.title,
+      description: validation.data.description,
+      date: validation.data.date,
+      time: validation.data.time,
+      format: validation.data.format,
+      location: validation.data.location,
+      url: validation.data.url,
     };
 
     ecosystemStore.addEvent(newEvent);
     setShowAdminAddEventForm(false);
-    setAdminEventTitle('');
-    setAdminEventDescription('');
-    setAdminEventUrl('');
+    resetAdminEventForm();
     showToast(`Published "${newEvent.title}" for ${targetClub.name} to campus calendar!`);
   };
 
@@ -1946,7 +1976,15 @@ export function AdminPortalView({
                   </div>
                   <button
                     type="button"
-                    onClick={() => setShowAdminAddEventForm(!showAdminAddEventForm)}
+                    onClick={() => {
+                      if (showAdminAddEventForm) {
+                        setShowAdminAddEventForm(false);
+                        resetAdminEventForm();
+                      } else {
+                        resetAdminEventForm();
+                        setShowAdminAddEventForm(true);
+                      }
+                    }}
                     className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
@@ -1959,8 +1997,13 @@ export function AdminPortalView({
                   <form onSubmit={handleAdminAddEventSubmit} className="p-4 rounded-xl border border-amber-300 bg-amber-50/60 space-y-3 text-xs">
                     <span className="font-bold text-slate-900 block flex items-center gap-1.5">
                       <CalendarCheck className="w-4 h-4 text-amber-700" />
-                      <span>Add Event for {selectedManageClubObj.name}</span>
+                      <span>{adminEditingEventId ? `Edit Event for ${selectedManageClubObj.name}` : `Add Event for ${selectedManageClubObj.name}`}</span>
                     </span>
+                    {adminEventError && (
+                      <div role="alert" className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">
+                        {adminEventError}
+                      </div>
+                    )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
@@ -2051,7 +2094,10 @@ export function AdminPortalView({
                     <div className="flex justify-end gap-2 pt-1">
                       <button
                         type="button"
-                        onClick={() => setShowAdminAddEventForm(false)}
+                        onClick={() => {
+                          setShowAdminAddEventForm(false);
+                          resetAdminEventForm();
+                        }}
                         className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-200/50 rounded-lg cursor-pointer"
                       >
                         Cancel
@@ -2061,7 +2107,7 @@ export function AdminPortalView({
                         className="px-4 py-1.5 bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] font-bold text-xs rounded-lg shadow-xs flex items-center gap-1.5 cursor-pointer"
                       >
                         <CalendarCheck className="w-3.5 h-3.5" />
-                        <span>Publish Event</span>
+                        <span>{adminEditingEventId ? 'Save Changes' : 'Publish Event'}</span>
                       </button>
                     </div>
                   </form>
@@ -2089,7 +2135,7 @@ export function AdminPortalView({
                           <div className="text-[11px] text-slate-500 flex flex-wrap gap-2">
                             <span>📅 {ev.date}</span>
                             <span>⏰ {ev.time}</span>
-                            <span>📍 {ev.location}</span>
+                            <span>📍 {formatEventLocationLabel(ev.format, ev.location)}</span>
                           </div>
                           {ev.description && (
                             <p className="text-[11px] text-slate-600 line-clamp-1">{ev.description}</p>

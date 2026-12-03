@@ -20,7 +20,14 @@ import {
 import { ecosystemStore, EcosystemUser } from '../data/ecosystemStore';
 import { ClubDiscoveryItem, CLUBS_DATA } from '../data/clubDiscoveryData';
 import { ClubCommunityToolsPanel } from './ClubCommunityToolsPanel';
-import { getGoogleCalendarUrl, getOutlookCalendarUrl, getAllowedRsvpModes, sanitizeEventLocationForFormat } from '../utils/schoolCalendarSync';
+import {
+  getGoogleCalendarUrl,
+  getOutlookCalendarUrl,
+  getAllowedRsvpModes,
+  isEventUpcoming,
+  formatEventLocationLabel,
+} from '../utils/schoolCalendarSync';
+import { campusDate } from '../utils/calendarDates';
 
 interface MemberDashboardModalProps {
   isOpen: boolean;
@@ -91,7 +98,12 @@ export function MemberDashboardModal({
   if (!isOpen) return null;
 
   const pinnedAnnouncements = ecosystemStore.getAnnouncements().filter((a) => a.pinned);
-  const clubEvents = activeClub ? ecosystemStore.getClubEvents(activeClub.clubId) : [];
+  const clubEvents = activeClub
+    ? ecosystemStore
+        .getClubEvents(activeClub.clubId)
+        .filter((ev) => isEventUpcoming(ev, campusDate()))
+        .sort((a, b) => a.date.localeCompare(b.date))
+    : [];
   const clubBroadcasts = activeClub ? ecosystemStore.getBroadcasts(activeClub.clubId) : [];
   const clubForumThreads = activeClub ? ecosystemStore.getForumThreads(activeClub.clubId) : [];
   const clubPublishedBlogs = activeClub ? ecosystemStore.getBlogPosts(activeClub.clubId, true) : [];
@@ -352,7 +364,7 @@ export function MemberDashboardModal({
                             <p className="text-xs text-slate-600 line-clamp-2">{ev.description}</p>
                             <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
                               <MapPin className="w-3.5 h-3.5" />
-                              <span>{ev.format} · {sanitizeEventLocationForFormat(ev.format, ev.location)}</span>
+                              <span>{ev.format} · {formatEventLocationLabel(ev.format, ev.location)}</span>
                             </div>
                           </div>
 

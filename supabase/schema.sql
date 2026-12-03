@@ -246,9 +246,10 @@ BEGIN
     END IF;
 END $$;
 
--- 10. SEED DATA: ALL 32 RECOGNIZED CUNY SPS CLUBS, PROFILES & VERIFIED EXECUTIVE BOARDS
+-- 10. SEED DATA: ALL 35 RECOGNIZED CUNY SPS CLUBS, PROFILES & VERIFIED EXECUTIVE BOARDS
 INSERT INTO public.clubs (id, name, short_code, category, description, faculty_advisor, semester_budget_allocated)
 VALUES
+    ('club-animal-advocacy', 'Animal Advocacy Club', 'AAC', 'Advocacy & Community', 'Advocating for animal welfare, humane education, ethical stewardship, and compassionate community initiatives across CUNY SPS.', NULL, 500.00),
     ('club-anime', 'Anime Club', 'ANIME', 'Arts, Media & Creative', 'A welcoming, inclusive community where CUNY SPS students connect over anime, manga, watch parties, and creative fandom discussions.', NULL, 500.00),
     ('club-ai', 'Artificial Intelligence Club', 'AI-CLUB', 'Academic & Technology', 'Student-led organization dedicated to helping CUNY SPS students of all backgrounds explore artificial intelligence, hands-on technical projects, and ethical innovation.', NULL, 500.00),
     ('club-arts-crafts', 'Arts and Crafts Club', 'CRAFTS', 'Arts, Media & Creative', 'Creative community for DIY workshops, sketching, fiber arts, digital illustration, and stress-relief craft socials.', NULL, 500.00),
@@ -262,6 +263,7 @@ VALUES
     ('club-green', 'Green Club', 'GREEN', 'Advocacy & Community', 'Environmental sustainability, climate literacy, urban ecology initiatives, and NYC green-space volunteer events.', NULL, 500.00),
     ('club-hian', 'Health Information and Administration Network (HIAN) Leadership', 'HIAN', 'Academic & Professional', 'Professional network connecting Health Information Management and Health Services Administration students with healthcare leaders.', NULL, 500.00),
     ('club-human-relations-soc', 'Human Relations and Sociology Club', 'HRSC', 'Academic & Professional', 'Exploring organizational dynamics, social research, workplace equity, and community sociology through panels and peer exchange.', NULL, 500.00),
+    ('club-jsu', 'Jewish Student Union', 'JSU', 'Identity, Faith & Cultural', 'Cultural fellowship, holiday celebrations, interfaith dialogue, and supportive student community for Jewish students and allies at CUNY SPS.', NULL, 500.00),
     ('club-latinx', 'Latinx Student Union', 'LSU', 'Identity, Faith & Cultural', 'Celebrating Latinx heritage, academic persistence, cultural programming, and community solidarity across CUNY SPS.', NULL, 500.00),
     ('club-makeup-beauty', 'Makeup and Beauty Club', 'MBC', 'Social & Special Interest', 'Creative expression, skincare education, artistry tutorials, and inclusive beauty industry conversations.', NULL, 500.00),
     ('club-melo', 'Management and Entrepreneur Leadership Organization (MELO)', 'MELO', 'Academic & Professional', 'Business strategy, startup pitch nights, executive leadership workshops, and alumni mentorship for management students.', NULL, 500.00),
@@ -277,6 +279,7 @@ VALUES
     ('club-sigma-beta-delta', 'Sigma Beta Delta Honor Society', 'SBD', 'Honor Societies', 'International honor society recognizing academic excellence among undergraduate and graduate business, management, and administration students.', NULL, 500.00),
     ('club-social-impact', 'Social Impact & Activism Club', 'SIAC', 'Advocacy & Community', 'Driving civic awareness, housing and disability justice dialogue, environmental advocacy, and changemaker workshops across CUNY.', NULL, 500.00),
     ('club-sasu', 'South Asian Student Union', 'SASU', 'Identity, Faith & Cultural', 'Building community among South Asian students and allies through cultural showcases, chai chats, and peer mentorship.', NULL, 500.00),
+    ('club-stock-market', 'Stock Market and Investors Club', 'SMIC', 'Academic & Professional', 'Financial literacy workshops, market analysis discussions, portfolio basics, and investing conversations for CUNY SPS students.', NULL, 500.00),
     ('club-svo', 'Student Veterans Organization', 'SVO', 'Advocacy & Community', 'Peer support, academic transition resources, career advocacy, and camaraderie for military-connected and veteran CUNY SPS students.', NULL, 500.00),
     ('club-study-lounge', 'Study Lounge Club', 'LOUNGE', 'Social & Special Interest', 'Co-working Pomodoro sessions, finals accountability circles, and cross-major peer study meetups for online students.', NULL, 500.00),
     ('club-women-stem', 'Women in STEM Club', 'WSTEM', 'Academic & Technology', 'Advancing women and non-binary scholars in computing, data, health informatics, and quantitative sciences via mentorship and build nights.', NULL, 500.00),

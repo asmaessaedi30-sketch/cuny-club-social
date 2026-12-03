@@ -21,19 +21,42 @@ function escapeIcs(value: string): string {
     .replace(/;/g, '\\;');
 }
 
-function parseEventTime(dateStr: string, timeStr: string, addHours = 0): { y: number; m: number; d: number; hh: number; mm: number } {
-  const [y, m, d] = dateStr.split('-').map((n) => Number(n) || 0);
-  let hh = 18;
-  let mm = 0;
-  const match = (timeStr || '6:00 PM').match(/(\d+):(\d+)\s*(AM|PM)?/i);
-  if (match) {
-    hh = parseInt(match[1], 10);
-    mm = parseInt(match[2], 10);
-    const meridiem = match[3] ? match[3].toUpperCase() : null;
+function parseClockParts(timeStr: string): { hh: number; mm: number } | null {
+  const match = (timeStr || '').trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?(?:\s*(?:EST|EDT|ET))?$/i);
+  if (!match) return null;
+  let hh = parseInt(match[1], 10);
+  const mm = match[2] ? parseInt(match[2], 10) : 0;
+  const meridiem = match[3] ? match[3].toUpperCase() : null;
+  if (mm < 0 || mm > 59) return null;
+  if (meridiem) {
+    if (hh < 1 || hh > 12) return null;
     if (meridiem === 'PM' && hh < 12) hh += 12;
     if (meridiem === 'AM' && hh === 12) hh = 0;
+  } else if (hh < 0 || hh > 23) {
+    return null;
   }
-  return { y, m: m - 1, d, hh: hh + addHours, mm };
+  return { hh, mm };
+}
+
+function format12HourTime(hh: number, mm: number): string {
+  const period = hh >= 12 ? 'PM' : 'AM';
+  const hour12 = hh % 12 === 0 ? 12 : hh % 12;
+  return `${hour12}:${String(mm).padStart(2, '0')} ${period}`;
+}
+
+function parseEventTime(dateStr: string, timeStr: string, addHours = 0): { y: number; m: number; d: number; hh: number; mm: number } {
+  const [y, m, d] = dateStr.split('-').map((n) => Number(n) || 0);
+  const parsed = parseClockParts(timeStr || '6:00 PM') ?? (() => {
+    const loose = (timeStr || '').match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/i);
+    if (!loose) return { hh: 18, mm: 0 };
+    let hh = parseInt(loose[1], 10);
+    const mm = loose[2] ? parseInt(loose[2], 10) : 0;
+    const meridiem = loose[3]?.toUpperCase();
+    if (meridiem === 'PM' && hh < 12) hh += 12;
+    if (meridiem === 'AM' && hh === 12) hh = 0;
+    return { hh, mm };
+  })();
+  return { y, m: m - 1, d, hh: parsed.hh + addHours, mm: parsed.mm };
 }
 
 function formatIcsDateTimeLocal(dateStr: string, timeStr: string, addHours = 0): string {
@@ -233,7 +256,11 @@ export function loadCustomEvents(): DiscoveryEvent[] {
     const raw = localStorage.getItem(CUSTOM_EVENTS_STORAGE_KEY);
     if (!raw) return memoryCustomEvents;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : memoryCustomEvents;
+    if (Array.isArray(parsed)) {
+      memoryCustomEvents = parsed;
+      return memoryCustomEvents;
+    }
+    return memoryCustomEvents;
   } catch {
     return memoryCustomEvents;
   }
@@ -243,7 +270,8 @@ export function loadCustomEvents(): DiscoveryEvent[] {
  * Saves a new event to local storage so it immediately persists and joins the school calendar.
  */
 export function saveCustomEvent(newEvent: DiscoveryEvent): DiscoveryEvent[] {
-  memoryCustomEvents = [newEvent, ...memoryCustomEvents.filter((e) => e.eventId !== newEvent.eventId)];
+  const existing = loadCustomEvents();
+  memoryCustomEvents = [newEvent, ...existing.filter((e) => e.eventId !== newEvent.eventId)];
   if (typeof localStorage !== 'undefined') {
     try {
       localStorage.setItem(CUSTOM_EVENTS_STORAGE_KEY, JSON.stringify(memoryCustomEvents));
@@ -275,7 +303,8 @@ export function updateCustomEvent(eventId: string, updates: Partial<DiscoveryEve
  * Deletes a custom event from local storage by event ID.
  */
 export function deleteCustomEvent(eventId: string): DiscoveryEvent[] {
-  memoryCustomEvents = memoryCustomEvents.filter((e) => e.eventId !== eventId);
+  const existing = loadCustomEvents();
+  memoryCustomEvents = existing.filter((e) => e.eventId !== eventId);
   if (typeof localStorage !== 'undefined') {
     try {
       localStorage.setItem(CUSTOM_EVENTS_STORAGE_KEY, JSON.stringify(memoryCustomEvents));
@@ -365,4 +394,103 @@ export function getAllowedRsvpModes(
   if (locHasOnline && !locHasInPerson) return { allowInPerson: false, allowOnline: true };
   if (locHasInPerson && !locHasOnline) return { allowInPerson: true, allowOnline: false };
   return { allowInPerson: true, allowOnline: true };
+}
+
+/**
+ * Formats an event location cleanly alongside its format label without duplicating "(Virtual)" / "(Hybrid)".
+ */
+export function formatEventLocationLabel(format?: string, location?: string): string {
+  const sanitized = sanitizeEventLocationForFormat(format, location);
+  const f = (format || '').toLowerCase();
+  let cleaned = sanitized;
+  if (f.includes('virtual') && !f.includes('hybrid')) {
+    cleaned = cleaned.replace(/\s*\(virtual\)\s*$/i, '').trim();
+  } else if (f.includes('hybrid')) {
+    cleaned = cleaned.replace(/\s*\(hybrid\)\s*$/i, '').trim();
+  } else if (f.includes('in-person') || f.includes('in person')) {
+    cleaned = cleaned.replace(/\s*\(in-person\)\s*$/i, '').trim();
+  }
+  return cleaned || sanitized;
+}
+
+export interface EventFormInput {
+  title: string;
+  date: string;
+  time: string;
+  format: string;
+  location: string;
+  url?: string;
+  description?: string;
+  clubName: string;
+  minDate?: string;
+}
+
+export interface ValidatedEventData {
+  title: string;
+  date: string;
+  time: string;
+  format: string;
+  location: string;
+  url?: string;
+  description: string;
+}
+
+/**
+ * Validates and normalizes event form inputs across public, leader, and admin event modals.
+ */
+export function validateAndNormalizeEventInput(
+  input: EventFormInput
+): { ok: true; data: ValidatedEventData } | { ok: false; error: string } {
+  const title = (input.title || '').trim();
+  if (title.length < 2) {
+    return { ok: false, error: 'Please enter an event title (at least 2 characters).' };
+  }
+
+  const date = (input.date || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(campusTimeMs(date, '12:00'))) {
+    return { ok: false, error: 'Please choose a valid calendar date.' };
+  }
+  if (input.minDate && date < input.minDate) {
+    return { ok: false, error: `Event date cannot be in the past (must be on or after ${input.minDate}).` };
+  }
+
+  const rawTime = (input.time || '').trim() || '7:00 PM';
+  const parsedTime = parseClockParts(rawTime);
+  if (!parsedTime) {
+    return { ok: false, error: 'Please enter a valid time (for example, 7:00 PM or 19:00).' };
+  }
+  const normalizedTime = format12HourTime(parsedTime.hh, parsedTime.mm);
+
+  const rawUrl = (input.url || '').trim();
+  let normalizedUrl: string | undefined;
+  if (rawUrl) {
+    try {
+      const parsedUrl = new URL(rawUrl);
+      if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
+        return { ok: false, error: 'Event link must start with https:// or http://.' };
+      }
+      normalizedUrl = parsedUrl.toString();
+    } catch {
+      return { ok: false, error: 'Please enter a valid event link (including https://).' };
+    }
+  }
+
+  const format = (input.format || 'Virtual').trim() || 'Virtual';
+  const location = sanitizeEventLocationForFormat(format, input.location);
+  const description =
+    (input.description || '').trim() ||
+    `Scheduled session hosted by ${input.clubName}. Review meeting format details or add directly to your calendar.`;
+
+  return {
+    ok: true,
+    data: {
+      title,
+      date,
+      time: normalizedTime,
+      format,
+      location,
+      url: normalizedUrl,
+      description,
+    },
+  };
 }

@@ -21,7 +21,8 @@ import {
   getOutlookCalendarUrl,
   downloadSingleEventIcs,
   downloadAllEventsIcs,
-  CUNY_SPS_CALENDAR_LINKS
+  CUNY_SPS_CALENDAR_LINKS,
+  formatEventLocationLabel
 } from '../utils/schoolCalendarSync';
 import { campusDate } from '../utils/calendarDates';
 
@@ -372,7 +373,7 @@ export function DedicatedCalendarView({
 
                   <div className="text-[11px] text-slate-500 flex items-center gap-1.5 pt-1">
                     <MapPin className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
-                    <span className="truncate">{ev.location}</span>
+                    <span className="truncate">{ev.format} · {formatEventLocationLabel(ev.format, ev.location)}</span>
                   </div>
 
                   {/* Action Buttons */}

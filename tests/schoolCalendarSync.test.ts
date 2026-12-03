@@ -6,7 +6,9 @@ import {
   buildFullCalendarIcs,
   getOutlookCalendarUrl,
   getGoogleCalendarUrl,
-  CUNY_SPS_CALENDAR_LINKS
+  CUNY_SPS_CALENDAR_LINKS,
+  formatEventLocationLabel,
+  validateAndNormalizeEventInput
 } from '../src/utils/schoolCalendarSync.ts';
 import type { DiscoveryEvent } from '../src/data/clubDiscoveryData.ts';
 
@@ -108,4 +110,62 @@ test('Direct School Calendar Links: Official CUNY SPS OpenLab and Student Life p
   assert.match(CUNY_SPS_CALENDAR_LINKS.openlabStudentLife, /openlab\.sps\.cuny\.edu\/groups\/cuny-sps-student-life\/events\//);
   assert.match(CUNY_SPS_CALENDAR_LINKS.officialNewsEvents, /sps\.cuny\.edu\/news-events\/events/);
   assert.match(CUNY_SPS_CALENDAR_LINKS.academicCalendar, /sps\.cuny\.edu\/academics\/academic-calendar/);
+});
+
+test('Location display formatting avoids "Virtual (Zoom (Virtual))" and form validation normalizes times/dates', () => {
+  assert.equal(formatEventLocationLabel('Virtual', 'Zoom (Virtual)'), 'Zoom');
+  assert.equal(formatEventLocationLabel('Hybrid', 'CUNY SPS Campus + Zoom (Hybrid)'), 'CUNY SPS Campus + Zoom');
+  assert.equal(formatEventLocationLabel('In-Person', 'Zoom (Virtual)'), 'CUNY SPS Campus (119 W 31st St, Room TBD)');
+
+  // Short "7 PM" should parse as 19:00, not fall back to 18:00
+  const shortTimeUrl = getGoogleCalendarUrl({ ...mockEvent, date: '2026-12-10', time: '7 PM' });
+  assert.match(shortTimeUrl, /dates=20261210T190000\/20261210T200000/);
+
+  const valid = validateAndNormalizeEventInput({
+    title: '  AI Club Showcase  ',
+    date: '2026-12-10',
+    time: '7 pm',
+    format: 'Virtual',
+    location: 'Zoom (Virtual)',
+    url: 'https://openlab.sps.cuny.edu/ai-club/',
+    clubName: 'Artificial Intelligence Club',
+    minDate: '2026-12-03',
+  });
+  assert.equal(valid.ok, true);
+  if (valid.ok) {
+    assert.equal(valid.data.title, 'AI Club Showcase');
+    assert.equal(valid.data.time, '7:00 PM');
+  }
+
+  const pastDate = validateAndNormalizeEventInput({
+    title: 'Old Event',
+    date: '2026-12-01',
+    time: '7:00 PM',
+    format: 'Virtual',
+    location: 'Zoom (Virtual)',
+    clubName: 'Artificial Intelligence Club',
+    minDate: '2026-12-03',
+  });
+  assert.equal(pastDate.ok, false);
+
+  const badTime = validateAndNormalizeEventInput({
+    title: 'Bad Time Event',
+    date: '2026-12-10',
+    time: '25:99',
+    format: 'Virtual',
+    location: 'Zoom (Virtual)',
+    clubName: 'Artificial Intelligence Club',
+  });
+  assert.equal(badTime.ok, false);
+
+  const badUrl = validateAndNormalizeEventInput({
+    title: 'Bad Link Event',
+    date: '2026-12-10',
+    time: '7:00 PM',
+    format: 'Virtual',
+    location: 'Zoom (Virtual)',
+    url: 'javascript:alert(1)',
+    clubName: 'Artificial Intelligence Club',
+  });
+  assert.equal(badUrl.ok, false);
 });
