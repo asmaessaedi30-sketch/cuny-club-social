@@ -8,7 +8,11 @@ import React from 'react';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 import { renderToString } from 'react-dom/server';
 import { StudentDiscoveryApp } from '../src/components/StudentDiscoveryApp';
+import { StudentJoinClubModal } from '../src/components/StudentJoinClubModal';
+import { ClubLeaderWorkspaceModal } from '../src/components/ClubLeaderWorkspaceModal';
+import { AdminPortalView } from '../src/components/AdminPortalView';
 import { CLUBS_DATA, EVENTS_DATA } from '../src/data/clubDiscoveryData';
+import { ecosystemStore, EcosystemUser } from '../src/data/ecosystemStore';
 
 test('Screen 1 (Home) renders required hero, CTA, featured clubs, and events', () => {
   const html = renderToString(React.createElement(StudentDiscoveryApp));
@@ -250,4 +254,81 @@ test('Event catalog & UI cleanup: retrieved clubs properly assigned, unique desc
 
   const appHtml = renderToString(React.createElement(StudentDiscoveryApp));
   assert.doesNotMatch(appHtml, /Virtual\s*\(Zoom\s*\(Virtual\)\)/i, 'Must never render duplicated "Virtual (Zoom (Virtual))" text');
+});
+
+test('Mobile/PWA UX & Role Views: opaque 180x180 apple icon, streamlined sign-in, smart join form, clean copy, and real cloud sync state', () => {
+  const rootDir = path.resolve(__dirname, '..');
+
+  // Verify apple-touch-icon.png is 180x180 RGB (color type 2, no alpha channel)
+  const appleBuf = fs.readFileSync(path.join(rootDir, 'public', 'apple-touch-icon.png'));
+  assert.equal(appleBuf.readUInt32BE(16), 180, 'apple-touch-icon.png must be 180px wide');
+  assert.equal(appleBuf.readUInt32BE(20), 180, 'apple-touch-icon.png must be 180px tall');
+  assert.equal(appleBuf[25], 2, 'apple-touch-icon.png must be opaque RGB (PNG color type 2)');
+
+  const pwa192Buf = fs.readFileSync(path.join(rootDir, 'public', 'icons', 'pwa-192x192.png'));
+  assert.equal(pwa192Buf.readUInt32BE(16), 192, 'pwa-192x192.png must be 192px wide');
+  assert.equal(pwa192Buf[25], 2, 'pwa-192x192.png must be opaque RGB (PNG color type 2)');
+
+  // Streamlined header & clean student-facing copy
+  const appHtml = renderToString(React.createElement(StudentDiscoveryApp));
+  assert.doesNotMatch(appHtml, />Enter Demo Preview</i, 'Duplicate header "Enter Demo Preview" button must be streamlined into Sign In modal');
+  assert.doesNotMatch(appHtml, /Midnight Rollover/i, 'Developer jargon "Midnight Rollover" must be removed from public UI');
+  assert.doesNotMatch(appHtml, /RBAC/i, 'Developer jargon "RBAC" must not appear in public UI');
+
+  // Smart join form skips Name/Email inputs when user is already signed in
+  const signedInMember: EcosystemUser = {
+    userId: 'member-1',
+    name: 'Test Student',
+    email: 'test.student@login.cuny.edu',
+    roleLayer: 'MEMBER',
+    title: 'Student Member',
+    departmentOrMajor: 'Information Systems',
+    avatarInitials: 'TS',
+  };
+  const joinHtml = renderToString(
+    React.createElement(StudentJoinClubModal, {
+      isOpen: true,
+      onClose: () => {},
+      club: CLUBS_DATA[0],
+      currentUser: signedInMember,
+    })
+  );
+  assert.match(joinHtml, /Applying as.*Test Student/i, 'Must show signed-in student summary instead of re-asking Name/Email');
+  assert.doesNotMatch(joinHtml, /Full Name:/i, 'Must not re-ask Full Name for signed-in student');
+
+  // Leader budget tab is hidden from non-leader roles, and developer jargon is absent
+  const memberWorkspaceHtml = renderToString(
+    React.createElement(ClubLeaderWorkspaceModal, {
+      isOpen: true,
+      onClose: () => {},
+      currentUser: signedInMember,
+    })
+  );
+  assert.doesNotMatch(memberWorkspaceHtml, /Budgets \(/i, 'Members must never see leader-only Budgets tab');
+  assert.doesNotMatch(memberWorkspaceHtml, /RBAC Clearance/i, 'Must not show RBAC Clearance jargon');
+  assert.doesNotMatch(memberWorkspaceHtml, /Supabase Realtime/i, 'Must not show Supabase Realtime jargon');
+
+  // Cloud sync is false when not actively connected, and Admin view puts active tab before summary cards without jargon
+  assert.equal(ecosystemStore.isCloudSyncActive(), false, 'Cloud sync must report false until a real Supabase response succeeds');
+  const adminUser: EcosystemUser = {
+    userId: 'admin-1',
+    name: 'Admin Tester',
+    email: 'admin.tester@cuny.edu',
+    roleLayer: 'ADMIN',
+    title: 'Platform Admin',
+    departmentOrMajor: 'Student Life',
+    avatarInitials: 'AT',
+    isPlatformAdmin: true,
+  };
+  const adminHtml = renderToString(
+    React.createElement(AdminPortalView, {
+      currentAdmin: adminUser,
+      onExitToStudentView: () => {},
+    })
+  );
+  assert.doesNotMatch(adminHtml, /Supabase Live Sync Active/i, 'Must not show "Supabase Live Sync Active" when disconnected');
+  assert.doesNotMatch(adminHtml, /RBAC Clearance/i, 'Must not show RBAC Clearance column header');
+  const queueIdx = adminHtml.indexOf('In-App Requests &amp; Decision Queue');
+  const overviewMetricsIdx = adminHtml.indexOf('Campus Overview Metrics');
+  assert.ok(queueIdx > -1 && overviewMetricsIdx > queueIdx, 'Active Admin tab content must render above summary KPI cards');
 });

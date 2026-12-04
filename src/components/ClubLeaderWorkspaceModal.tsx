@@ -37,7 +37,9 @@ import {
   FolderOpen,
   BarChart3,
   Megaphone,
-  Pin
+  Pin,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import {
   ecosystemStore,
@@ -184,6 +186,12 @@ export function ClubLeaderWorkspaceModal({
   const [newEventUrl, setNewEventUrl] = useState('');
   const [newEventDescription, setNewEventDescription] = useState('');
   const [newEventError, setNewEventError] = useState<string | null>(null);
+  const tabRowRef = React.useRef<HTMLDivElement>(null);
+  const bodyRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activeTab]);
 
   const resetEventForm = () => {
     setEditingEventId(null);
@@ -473,57 +481,50 @@ export function ClubLeaderWorkspaceModal({
             : 'relative w-full max-w-5xl bg-white rounded-none sm:rounded-2xl shadow-2xl border-x-0 sm:border border-slate-200 overflow-hidden flex flex-col max-h-screen sm:max-h-[92vh] min-w-0'
         }
       >
-        {/* Top Header */}
-        <div className="p-3.5 sm:p-6 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shrink-0 relative">
+        {/* Compact Header */}
+        <div className="p-3 sm:p-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shrink-0 relative">
           <button
             onClick={onClose}
-            className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 p-1.5 sm:p-2 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer z-10"
+            className="absolute top-3 right-3 sm:top-4 sm:right-4 p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer z-10"
             title="Close workspace"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-8 sm:pr-0">
-            <div>
-              <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950">
-                  Demo Mode
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 flex items-center gap-1">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pr-8 sm:pr-9">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 flex items-center gap-1">
                   <Award className="w-3 h-3" />
-                  {isLeader ? 'Club Executive Workspace' : 'Authenticated Member Portal'}
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-900/60 text-indigo-200 border border-indigo-500/40 flex items-center gap-1">
-                  <Shield className="w-3 h-3 text-indigo-400" />
-                  RBAC Clearance: Level 2 (6 Permissions)
+                  {isLeader ? 'Club Executive' : 'Club Member'}
                 </span>
                 {ecosystemStore.isCloudSyncActive() ? (
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1">
-                    <Database className="w-3 h-3 text-emerald-400 animate-pulse" /> Supabase Realtime
+                    <Database className="w-3 h-3 text-emerald-400" /> Cloud Sync Connected
                   </span>
                 ) : (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/20 text-amber-300 border border-amber-400/30 flex items-center gap-1">
-                    <Database className="w-3 h-3 text-amber-400" /> Offline / Local Storage
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1">
+                    <Database className="w-3 h-3 text-slate-400" /> Saved Locally
                   </span>
                 )}
-                <span className="text-[11px] text-slate-400">User: {currentUser.name} ({currentUser.title})</span>
+                <span className="text-[11px] text-slate-300 truncate">{currentUser.name}</span>
               </div>
-              <h2 className="text-lg sm:text-2xl font-bold flex items-center gap-2 truncate">
+              <h2 className="text-base sm:text-xl font-bold flex items-center gap-2 truncate">
                 <span className="truncate">{currentClub.name}</span>
               </h2>
             </div>
 
             {/* Top Navigation & Club Scoping */}
-            <div className="flex flex-wrap items-center gap-2 mt-1 sm:mt-0">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/25 flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs shrink-0"
+                className="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/25 flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs shrink-0"
                 title="Return to Student Discovery View"
               >
                 <ArrowLeft className="w-3.5 h-3.5 text-indigo-300" />
-                <span className="hidden xs:inline">Back to Student View</span>
-                <span className="xs:hidden">Student View</span>
+                <span className="hidden xs:inline">Student View</span>
+                <span className="xs:hidden">Back</span>
               </button>
 
               <button
@@ -533,7 +534,7 @@ export function ClubLeaderWorkspaceModal({
                   onClose();
                 }}
                 className="px-2.5 py-1.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
-                title="Sign out of leader session"
+                title="Sign out"
               >
                 <LogOut className="w-3 h-3" />
                 <span>Sign Out</span>
@@ -541,55 +542,35 @@ export function ClubLeaderWorkspaceModal({
 
               {/* Scoped Club Assignment & Switcher */}
               {isAdmin ? (
-                <div className="flex items-center gap-1.5 pl-1">
-                  <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-purple-500/20 text-purple-200 border border-purple-400/30 hidden sm:inline">
-                    Admin Oversight
-                  </span>
-                  <label className="text-xs text-slate-300 font-semibold hidden md:inline">Club:</label>
-                  <select
-                    value={activeClubId}
-                    onChange={(e) => setActiveClubId(e.target.value)}
-                    className="px-2.5 py-1.5 rounded-xl bg-white/10 text-white border border-white/20 text-xs font-medium focus:ring-2 focus:ring-indigo-400 focus:outline-none"
-                    aria-label="Admin switch club workspace"
-                  >
-                    {CLUBS_DATA.map((c) => (
-                      <option key={c.clubId} value={c.clubId} className="text-slate-900 bg-white">
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <select
+                  value={activeClubId}
+                  onChange={(e) => setActiveClubId(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-xl bg-white/10 text-white border border-white/20 text-xs font-medium focus:ring-2 focus:ring-indigo-400 focus:outline-none max-w-[190px]"
+                  aria-label="Admin switch club workspace"
+                >
+                  {CLUBS_DATA.map((c) => (
+                    <option key={c.clubId} value={c.clubId} className="text-slate-900 bg-white">
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
               ) : authorizedClubs.length > 1 ? (
-                <div className="flex items-center gap-1.5 pl-1">
-                  <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 hidden sm:inline">
-                    Multi-Club Leader
-                  </span>
-                  <label className="text-xs text-slate-300 font-semibold hidden md:inline">Club:</label>
-                  <select
-                    value={effectiveClubId}
-                    onChange={(e) => setActiveClubId(e.target.value)}
-                    className="px-2.5 py-1.5 rounded-xl bg-indigo-950/90 text-white border border-indigo-400/40 text-xs font-semibold focus:ring-2 focus:ring-indigo-400 focus:outline-none cursor-pointer"
-                    aria-label="Switch between your authorized clubs"
-                  >
-                    {authorizedClubs.map((cId) => {
-                      const clubObj = CLUBS_DATA.find((c) => c.clubId === cId);
-                      return (
-                        <option key={cId} value={cId} className="text-slate-900 bg-white font-medium">
-                          {clubObj ? clubObj.name : cId}
-                        </option>
-                      );
-                    })}
-                  </select>
-                </div>
-              ) : (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-950/80 border border-indigo-400/40 text-xs text-indigo-200 font-medium shadow-xs">
-                  <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                  <span className="font-semibold text-white truncate max-w-[170px] sm:max-w-none">
-                    {currentClub.name}
-                  </span>
-                  <span className="text-[10px] text-indigo-300 hidden md:inline">• Assigned Charter (Locked)</span>
-                </div>
-              )}
+                <select
+                  value={effectiveClubId}
+                  onChange={(e) => setActiveClubId(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-xl bg-indigo-950/90 text-white border border-indigo-400/40 text-xs font-semibold focus:ring-2 focus:ring-indigo-400 focus:outline-none cursor-pointer max-w-[190px]"
+                  aria-label="Switch between your authorized clubs"
+                >
+                  {authorizedClubs.map((cId) => {
+                    const clubObj = CLUBS_DATA.find((c) => c.clubId === cId);
+                    return (
+                      <option key={cId} value={cId} className="text-slate-900 bg-white font-medium">
+                        {clubObj ? clubObj.name : cId}
+                      </option>
+                    );
+                  })}
+                </select>
+              ) : null}
             </div>
           </div>
         </div>
@@ -619,8 +600,28 @@ export function ClubLeaderWorkspaceModal({
           </div>
         )}
 
-        {/* Tab Navigation - Horizontal Scrolling without cutoff */}
-        <div className="flex border-b border-slate-200 bg-slate-50 shrink-0 text-xs font-semibold px-2 sm:px-6 gap-1 sm:gap-2 pt-1.5 sm:pt-2 overflow-x-auto no-scrollbar flex-nowrap scroll-smooth">
+        {/* Tab Navigation - Horizontal Scrolling with Scroll Cues */}
+        <div className="relative border-b border-slate-200 bg-slate-50 shrink-0">
+          <div className="flex items-center justify-between px-3 pt-1 pb-0.5 sm:hidden text-[10px] font-semibold text-slate-500">
+            <span>Workspace Tools</span>
+            <span className="inline-flex items-center gap-0.5 text-indigo-700">
+              <span>Swipe tabs</span>
+              <ChevronRight className="w-3 h-3" />
+            </span>
+          </div>
+          <div className="relative flex items-center">
+            <button
+              type="button"
+              onClick={() => tabRowRef.current?.scrollBy({ left: -180, behavior: 'smooth' })}
+              className="hidden sm:flex items-center justify-center w-7 h-9 text-slate-500 hover:text-slate-900 shrink-0 cursor-pointer"
+              aria-label="Scroll tabs left"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <div
+              ref={tabRowRef}
+              className="flex flex-1 text-xs font-semibold px-2 sm:px-1 gap-1 sm:gap-2 pt-1 overflow-x-auto no-scrollbar flex-nowrap scroll-smooth pr-8 sm:pr-2"
+            >
           <button
             onClick={() => setActiveTab('tasks')}
             className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${activeTab === 'tasks'
@@ -681,16 +682,18 @@ export function ClubLeaderWorkspaceModal({
             <span>Space Requests ({spaceRequests.length})</span>
           </button>
 
-          <button
-            onClick={() => setActiveTab('budget')}
-            className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${activeTab === 'budget'
-              ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
-              : 'border-transparent text-slate-600 hover:text-slate-900'
-              }`}
-          >
-            <DollarSign className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>Budgets ({budgetRequests.length})</span>
-          </button>
+          {isLeader && (
+            <button
+              onClick={() => setActiveTab('budget')}
+              className={`shrink-0 whitespace-nowrap py-2 sm:py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg ${activeTab === 'budget'
+                ? 'border-indigo-600 text-indigo-700 bg-white shadow-xs font-bold'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
+                }`}
+            >
+              <DollarSign className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Budgets ({budgetRequests.length})</span>
+            </button>
+          )}
 
           <button
             onClick={() => setActiveTab('socials')}
@@ -784,16 +787,27 @@ export function ClubLeaderWorkspaceModal({
             <Handshake className="w-4 h-4 text-purple-600 shrink-0" />
             <span>Collabs ({collabRequests.length})</span>
           </button>
+            </div>
+            <div className="pointer-events-none absolute right-0 sm:right-7 top-0 bottom-0 w-8 bg-gradient-to-l from-slate-50 to-transparent" />
+            <button
+              type="button"
+              onClick={() => tabRowRef.current?.scrollBy({ left: 180, behavior: 'smooth' })}
+              className="hidden sm:flex items-center justify-center w-7 h-9 text-slate-500 hover:text-slate-900 shrink-0 cursor-pointer relative z-10"
+              aria-label="Scroll tabs right"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Tab Body */}
-        <div className="p-3.5 sm:p-6 overflow-y-auto space-y-6 flex-1 min-w-0">
+        <div ref={bodyRef} className="p-3.5 sm:p-6 overflow-y-auto space-y-6 flex-1 min-w-0">
           {isAccessDenied ? (
             <div className="text-center py-12 px-4 bg-red-50/80 rounded-2xl border border-red-200 text-red-900 space-y-3 max-w-lg mx-auto my-8">
               <div className="w-12 h-12 rounded-full bg-red-100 border border-red-300 flex items-center justify-center mx-auto text-red-600">
                 <ShieldAlert className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold">Cross-Club Access Restricted by RBAC Policy</h3>
+              <h3 className="text-base font-bold">Cross-Club Access Restricted</h3>
               <p className="text-xs text-red-700 leading-relaxed">
                 As the Club Executive of <strong>{CLUBS_DATA.find((c) => c.clubId === assignedClubId)?.name || 'your assigned club'}</strong>, you do not have permission to view, manage, or edit deliverables and budgets for <strong>{currentClub.name}</strong>.
               </p>
@@ -1071,8 +1085,8 @@ export function ClubLeaderWorkspaceModal({
                 </div>
               )}
 
-              {/* TAB 3: Budget Requests */}
-              {activeTab === 'budget' && (
+              {/* TAB 3: Budget Requests (Officers & Admins only) */}
+              {isLeader && activeTab === 'budget' && (
                 <div className="space-y-4">
                   <div className="grid grid-cols-3 gap-3 p-3.5 rounded-xl bg-slate-900 text-white text-xs">
                     <div>

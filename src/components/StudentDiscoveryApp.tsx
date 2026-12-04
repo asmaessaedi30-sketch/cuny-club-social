@@ -257,6 +257,7 @@ export function StudentDiscoveryApp({
   }, []);
 
   const handleInstallClick = async () => {
+    if (isInstalled) return;
     if (deferredPrompt) {
       deferredPrompt.prompt();
       const choiceResult = await deferredPrompt.userChoice;
@@ -320,17 +321,22 @@ export function StudentDiscoveryApp({
         if (found) {
           setSelectedClubId(cid);
           setCurrentTab('club-profile');
+          window.scrollTo({ top: 0, behavior: 'auto' });
         }
       } else if (hash === 'clubs') {
         setCurrentTab('clubs');
+        window.scrollTo({ top: 0, behavior: 'auto' });
       } else if (hash === 'events') {
         setCurrentTab('events');
+        window.scrollTo({ top: 0, behavior: 'auto' });
       } else if (hash === 'resources') {
         setCurrentTab('resources');
+        window.scrollTo({ top: 0, behavior: 'auto' });
       } else if (hash === 'member-hub' || hash === 'member') {
         setShowMemberDashboard(true);
       } else if (hash === 'home' || hash === '') {
         setCurrentTab('home');
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }
     };
     handleHash();
@@ -363,6 +369,12 @@ export function StudentDiscoveryApp({
     }
   }, [showAddEventModal]);
 
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [currentTab, selectedClubId]);
+
   const navigateTo = (tab: 'home' | 'clubs' | 'events' | 'club-profile' | 'resources', clubId?: string) => {
     if (tab === 'club-profile' && clubId) {
       setSelectedClubId(clubId);
@@ -372,7 +384,7 @@ export function StudentDiscoveryApp({
     }
     setCurrentTab(tab);
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const selectedClub = useMemo(() => {
@@ -573,17 +585,16 @@ export function StudentDiscoveryApp({
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          {/* Left: Burger Menu Button & Brand Mark */}
+          {/* Left: Drawer Button (Desktop/Tablet only; phones use bottom bar Menu) & Brand Mark */}
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="px-2 sm:px-2.5 py-1.5 text-slate-900 hover:bg-slate-100 rounded-xl border border-slate-200 shadow-2xs cursor-pointer flex items-center gap-1.5 transition-colors font-bold text-xs shrink-0"
+              className="hidden md:flex px-2.5 py-1.5 text-slate-900 hover:bg-slate-100 rounded-xl border border-slate-200 shadow-2xs cursor-pointer items-center gap-1.5 transition-colors font-bold text-xs shrink-0"
               aria-label="Open navigation menu"
               title="Open navigation menu"
             >
               <Menu className="w-5 h-5 text-slate-900" />
-              <span className="text-xs font-bold text-slate-900 hidden xs:inline sm:hidden">Menu</span>
             </button>
 
             <button
@@ -689,36 +700,23 @@ export function StudentDiscoveryApp({
             {/* Institutional Access & Role Indicator */}
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               {!currentUser ? (
-                <div className="flex items-center gap-1 sm:gap-1.5">
-                  <button
-                    type="button"
-                    onClick={onOpenRoleModal}
-                    className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#C4F500] hover:bg-[#b8e800] text-slate-950 text-xs font-black shadow-xs transition-colors cursor-pointer border border-[#b8e800] shrink-0"
-                    title="Enter Demo Preview: test role-based UI flows without credentials"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-slate-950 shrink-0" />
-                    <span className="hidden sm:inline">Enter Demo Preview</span>
-                    <span className="sm:hidden">Demo</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowEmailOtpModal(true)}
-                    className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer border border-[#003865] shrink-0"
-                    title="Sign in with official CUNY email verification"
-                  >
-                    <Mail className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                    <span className="hidden sm:inline">Sign in with CUNY Email</span>
-                    <span className="sm:hidden">Sign In</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowEmailOtpModal(true)}
+                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer border border-[#003865] shrink-0"
+                  title="Sign in with CUNY Email or open Demo Preview"
+                >
+                  <Mail className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                  <span className="hidden sm:inline">Sign in with CUNY Email</span>
+                  <span className="sm:hidden">Sign In</span>
+                </button>
               ) : currentUser.roleLayer === 'ADMIN' ? (
                 <div className="flex items-center gap-1 sm:gap-1.5">
                   <button
                     type="button"
                     onClick={onOpenRoleModal}
                     className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-900 text-xs font-bold shrink-0 cursor-pointer hover:bg-amber-500/25 transition-colors"
-                    title="Click to switch demo role or view RBAC details"
+                    title="Click to switch role or view access options"
                   >
                     <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
                     <span className="font-extrabold uppercase text-[10px] tracking-wider text-amber-800">Demo Mode</span>
@@ -762,7 +760,7 @@ export function StudentDiscoveryApp({
                     type="button"
                     onClick={onOpenRoleModal}
                     className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-900 text-xs font-bold shrink-0 cursor-pointer hover:bg-amber-500/25 transition-colors"
-                    title="Click to switch demo role or view RBAC details"
+                    title="Click to switch role or view access options"
                   >
                     <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
                     <span className="font-extrabold uppercase text-[10px] tracking-wider text-amber-800">Demo Mode</span>
@@ -870,7 +868,7 @@ export function StudentDiscoveryApp({
       )}
 
       {/* Main Content Area */}
-          <main className="flex-1 pb-20 lg:pb-12">
+          <main className="flex-1 pb-20 md:pb-12">
             {/* ========================================================================= */}
             {/* SCREEN 1: HOME                                                            */}
             {/* ========================================================================= */}
@@ -1099,7 +1097,7 @@ export function StudentDiscoveryApp({
                             Calendar Highlights
                           </span>
                           <span className="text-[11px] text-slate-400 font-mono">
-                            Midnight Rollover (EST)
+                            Updates Daily (EST)
                           </span>
                         </div>
                         <h2 className="text-xl sm:text-2xl font-bold text-white mt-1">Upcoming Campus Events</h2>
@@ -1454,7 +1452,7 @@ export function StudentDiscoveryApp({
             {/* SCREEN 2: CLUB DIRECTORY                                                 */}
             {/* ========================================================================= */}
             {currentTab === 'clubs' && (
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-8 space-y-8">
                 {/* Page Header */}
                 <div>
                   <div className="inline-flex items-center gap-2 text-xs font-semibold px-2.5 py-1 bg-[#0B0B0F] text-[#C4F500] border border-black rounded-full mb-2">
@@ -2346,7 +2344,7 @@ export function StudentDiscoveryApp({
             {/* SCREEN 4: EVENTS                                                          */}
             {/* ========================================================================= */}
             {currentTab === 'events' && (
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-8 space-y-6">
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
@@ -2412,7 +2410,7 @@ export function StudentDiscoveryApp({
                           <span>·</span>
                           <span>Campus Date: <strong className="text-[#C4F500] font-mono">{currentCampusDate} (EST)</strong></span>
                           <span>·</span>
-                          <span className="text-emerald-400">Auto 11:59 PM Rollover Active</span>
+                          <span className="text-emerald-400">Daily Midnight Refresh Active</span>
                         </div>
                       </div>
 
@@ -2512,7 +2510,7 @@ export function StudentDiscoveryApp({
                     />
                   </div>
 
-                  {/* Filter Tabs: Upcoming vs Past Rollover */}
+                  {/* Filter Tabs: Upcoming vs Past Archive */}
                   <div className="flex items-center gap-1.5 p-1 bg-slate-200/70 rounded-xl border border-slate-300/60 self-start md:self-auto">
                     <button
                       type="button"
@@ -2538,7 +2536,7 @@ export function StudentDiscoveryApp({
                           : 'text-slate-700 hover:text-black hover:bg-white/60'
                       }`}
                     >
-                      <span>Past Archive</span>
+                      <span>Past</span>
                       <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${eventsFilter === 'past' ? 'bg-white/20 text-white' : 'bg-slate-300 text-slate-800'}`}>
                         {pastEvents.length}
                       </span>
@@ -2553,7 +2551,7 @@ export function StudentDiscoveryApp({
                           : 'text-slate-700 hover:text-black hover:bg-white/60'
                       }`}
                     >
-                      <span>All</span>
+                      <span>All Catalog</span>
                       <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${eventsFilter === 'all' ? 'bg-white/20 text-white' : 'bg-slate-300 text-slate-800'}`}>
                         {allEvents.length}
                       </span>
@@ -3199,36 +3197,47 @@ export function StudentDiscoveryApp({
                     type="button"
                     onClick={() => {
                       setMobileMenuOpen(false);
-                      setShowLeaderWorkspace(true);
+                      if (currentUser.roleLayer === 'LEADER') {
+                        if (onOpenLeaderPortal) {
+                          onOpenLeaderPortal();
+                        } else {
+                          setShowLeaderWorkspace(true);
+                        }
+                      } else {
+                        setShowMemberDashboard(true);
+                      }
                     }}
                     className="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-lg flex items-center justify-center gap-1.5 shadow-2xs"
                   >
                     <Users className="w-3.5 h-3.5" />
-                    <span>{currentUser.roleLayer === 'LEADER' ? 'Leader Workspace' : 'Member Directory'}</span>
+                    <span>{currentUser.roleLayer === 'LEADER' ? 'Leader Workspace' : 'Member Hub'}</span>
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenRoleModal?.();
-                  }}
-                  className="w-full py-2 px-3 bg-[#C4F500] hover:bg-[#b8e800] text-slate-950 font-black text-xs rounded-lg flex items-center justify-center gap-1.5 shadow-2xs"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>{currentUser ? 'Switch Demo Role' : 'Enter Demo Preview'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    setShowEmailOtpModal(true);
-                  }}
-                  className="w-full py-2 px-3 bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold rounded-lg text-center flex items-center justify-center gap-1.5 shadow-2xs"
-                >
-                  <Mail className="w-3.5 h-3.5 text-amber-300" />
-                  <span>Sign in with CUNY Email</span>
-                </button>
+                {currentUser ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenRoleModal?.();
+                    }}
+                    className="w-full py-2 px-3 bg-[#C4F500] hover:bg-[#b8e800] text-slate-950 font-black text-xs rounded-lg flex items-center justify-center gap-1.5 shadow-2xs"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Switch Demo Role</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setShowEmailOtpModal(true);
+                    }}
+                    className="w-full py-2 px-3 bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold rounded-lg text-center flex items-center justify-center gap-1.5 shadow-2xs"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-amber-300" />
+                    <span>Sign in with CUNY Email</span>
+                  </button>
+                )}
                 {currentUser && (
                   <button
                     type="button"
@@ -3404,30 +3413,32 @@ export function StudentDiscoveryApp({
                 </div>
               </div>
 
-              {/* Install PWA Option */}
-              <div className="pt-2 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => { setMobileMenuOpen(false); handleInstallClick(); }}
-                  className="w-full flex items-center justify-between p-3 rounded-xl bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] shadow-sm transition-all cursor-pointer group text-left border border-slate-800"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#C4F500]/15 flex items-center justify-center text-[#C4F500] group-hover:scale-105 transition-transform">
-                      <Smartphone className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                        <span>{isInstalled ? 'App Installed (PWA)' : 'Install App (Club Hub)'}</span>
-                        <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase tracking-wider bg-[#C4F500] text-slate-950">PWA</span>
+              {/* Install PWA Option (Hidden when already installed) */}
+              {!isInstalled && (
+                <div className="pt-2 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => { setMobileMenuOpen(false); handleInstallClick(); }}
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] shadow-sm transition-all cursor-pointer group text-left border border-slate-800"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-lg bg-[#C4F500]/15 flex items-center justify-center text-[#C4F500] group-hover:scale-105 transition-transform">
+                        <Smartphone className="w-4 h-4" />
                       </div>
-                      <div className="text-[10px] text-slate-400 font-normal">
-                        {isInstalled ? 'Running standalone PWA' : 'Add to home screen for offline access'}
+                      <div>
+                        <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                          <span>Install App (Club Hub)</span>
+                          <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase tracking-wider bg-[#C4F500] text-slate-950">PWA</span>
+                        </div>
+                        <div className="text-[10px] text-slate-400 font-normal">
+                          Add to home screen for offline access
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-white transition-colors" />
-                </button>
-              </div>
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-white transition-colors" />
+                  </button>
+                </div>
+              )}
             </div>
           </aside>
         </div>
@@ -3437,7 +3448,7 @@ export function StudentDiscoveryApp({
       <nav
         id="tabbar"
         aria-label="Mobile Navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] flex items-center justify-around"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] flex items-center justify-around"
         style={{ paddingBottom: 'max(6px, env(safe-area-inset-bottom, 6px))' }}
       >
         <button
@@ -3453,14 +3464,11 @@ export function StudentDiscoveryApp({
         <button
           type="button"
           onClick={() => navigateTo('clubs')}
-          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-xl transition-all cursor-pointer relative ${currentTab === 'clubs' ? 'text-slate-950 font-bold' : 'text-slate-500 hover:text-slate-900 font-medium'
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-xl transition-all cursor-pointer relative ${currentTab === 'clubs' || currentTab === 'club-profile' ? 'text-slate-950 font-bold' : 'text-slate-500 hover:text-slate-900 font-medium'
             }`}
         >
-          <Users className={`w-5 h-5 ${currentTab === 'clubs' ? 'text-slate-950' : 'text-slate-400'}`} />
+          <Users className={`w-5 h-5 ${currentTab === 'clubs' || currentTab === 'club-profile' ? 'text-slate-950' : 'text-slate-400'}`} />
           <span className="text-[10px] leading-tight">Clubs</span>
-          <span className="absolute -top-1 -right-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-[#0B0B0F] text-[#C4F500] border border-black">
-            {CLUBS_DATA.length}
-          </span>
         </button>
 
         {/* Elevated Center Action Tab */}

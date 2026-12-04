@@ -15,7 +15,9 @@ import {
   ArrowLeft,
   Clock,
   MapPin,
-  Send
+  Send,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { ecosystemStore, EcosystemUser } from '../data/ecosystemStore';
 import { ClubDiscoveryItem, CLUBS_DATA } from '../data/clubDiscoveryData';
@@ -55,6 +57,12 @@ export function MemberDashboardModal({
   >(initialTab || 'overview');
   const [notice, setNotice] = useState<string | null>(null);
   const [dirSearch, setDirSearch] = useState('');
+  const tabRowRef = React.useRef<HTMLDivElement>(null);
+  const bodyRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activeTab]);
 
   useEffect(() => {
     return ecosystemStore.subscribe(() => setVersion((v) => v + 1));
@@ -250,38 +258,69 @@ export function MemberDashboardModal({
           </div>
         )}
 
-        {/* Member Navigation Tabs */}
-        <div className="flex border-b border-slate-200 bg-slate-50 shrink-0 text-xs font-semibold px-2 sm:px-6 gap-1 sm:gap-2 pt-2 overflow-x-auto no-scrollbar flex-nowrap">
-          {[
-            { id: 'overview', label: 'Club Home & Events', icon: Calendar },
-            { id: 'directory', label: `Browse & My Requests (${myJoinRequests.length})`, icon: Compass },
-            { id: 'questions', label: 'Ask Officers', icon: HelpCircle },
-            { id: 'forums', label: 'Club Forum', icon: MessageSquare },
-            { id: 'blog', label: 'Blog & Comments', icon: BookOpen },
-            { id: 'resources', label: 'Club Resources', icon: FolderOpen },
-            { id: 'broadcasts', label: `Broadcasts (${clubBroadcasts.length})`, icon: Megaphone },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`shrink-0 whitespace-nowrap py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg cursor-pointer ${
-                  activeTab === tab.id
-                    ? 'border-[#004B87] text-[#004B87] bg-white shadow-xs font-bold'
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+        {/* Member Navigation Tabs with Scroll Cues */}
+        <div className="relative border-b border-slate-200 bg-slate-50 shrink-0">
+          <div className="flex items-center justify-between px-3 pt-1.5 pb-0.5 sm:hidden text-[10px] font-semibold text-slate-500">
+            <span>Club Navigation</span>
+            <span className="inline-flex items-center gap-0.5 text-[#004B87]">
+              <span>Swipe tabs</span>
+              <ChevronRight className="w-3 h-3" />
+            </span>
+          </div>
+          <div className="relative flex items-center">
+            <button
+              type="button"
+              onClick={() => tabRowRef.current?.scrollBy({ left: -160, behavior: 'smooth' })}
+              className="hidden sm:flex items-center justify-center w-7 h-9 text-slate-500 hover:text-slate-900 shrink-0 cursor-pointer"
+              aria-label="Scroll tabs left"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <div
+              ref={tabRowRef}
+              className="flex flex-1 text-xs font-semibold px-2 sm:px-1 gap-1 sm:gap-2 pt-1 overflow-x-auto no-scrollbar flex-nowrap scroll-smooth pr-8 sm:pr-2"
+            >
+              {[
+                { id: 'overview', label: 'Club Home & Events', icon: Calendar },
+                { id: 'directory', label: `Browse & My Requests (${myJoinRequests.length})`, icon: Compass },
+                { id: 'questions', label: 'Ask Officers', icon: HelpCircle },
+                { id: 'forums', label: 'Club Forum', icon: MessageSquare },
+                { id: 'blog', label: 'Blog & Comments', icon: BookOpen },
+                { id: 'resources', label: 'Club Resources', icon: FolderOpen },
+                { id: 'broadcasts', label: `Broadcasts (${clubBroadcasts.length})`, icon: Megaphone },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id as any)}
+                    className={`shrink-0 whitespace-nowrap py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg cursor-pointer ${
+                      activeTab === tab.id
+                        ? 'border-[#004B87] text-[#004B87] bg-white shadow-xs font-bold'
+                        : 'border-transparent text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="pointer-events-none absolute right-0 sm:right-7 top-0 bottom-0 w-8 bg-gradient-to-l from-slate-50 to-transparent" />
+            <button
+              type="button"
+              onClick={() => tabRowRef.current?.scrollBy({ left: 160, behavior: 'smooth' })}
+              className="hidden sm:flex items-center justify-center w-7 h-9 text-slate-500 hover:text-slate-900 shrink-0 cursor-pointer relative z-10"
+              aria-label="Scroll tabs right"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Body */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
+        <div ref={bodyRef} className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
           {!activeClub && activeTab !== 'directory' && (
             <div className="p-6 rounded-2xl border border-amber-200 bg-amber-50 text-center space-y-3">
               <h4 className="text-sm font-bold text-amber-950">Club Membership Required</h4>

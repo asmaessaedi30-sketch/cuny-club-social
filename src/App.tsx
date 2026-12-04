@@ -67,7 +67,7 @@ export default function App() {
         // 3. User feedback
         setRbacNotice({
           type: 'success',
-          message: `Authenticated via CUNY SSO as ${enriched.name}. RBAC Clearance: Level ${enriched.clearanceLevel} (${enriched.rbacRoleTitle}). Dynamic navigation to ${designated.label} complete.`,
+          message: `Signed in as ${enriched.name} (${enriched.title || enriched.rbacRoleTitle}). Opened ${designated.label}.`,
         });
       }
     } catch (e) {
@@ -140,7 +140,7 @@ export default function App() {
         console.warn(`[RBAC Route Guard] ${accessCheck.reason}`);
         setRbacNotice({
           type: 'warning',
-          message: accessCheck.reason || 'RBAC Access Denied: Insufficient credentials for this workspace.',
+          message: accessCheck.reason || 'Access restricted: Your account does not have permission for this workspace.',
         });
         window.location.hash = accessCheck.fallbackHash;
         setAppMode(accessCheck.fallbackRoute);
@@ -238,7 +238,7 @@ export default function App() {
             setAppMode(designated.targetRoute);
             setRbacNotice({
               type: 'success',
-              message: `CUNY Verified: Welcome ${enriched.name}. Dynamic RBAC routing to ${designated.label} activated.`,
+              message: `CUNY Verified: Welcome ${enriched.name}. Opened ${designated.label}.`,
             });
           }}
           onCancel={() => {

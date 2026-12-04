@@ -22,6 +22,15 @@
     font-family: var(--font-display);
     text-wrap: balance;
   }
+
+  /* Prevent iOS Safari automatic zoom on input/select/textarea focus */
+  @media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
 }
 
 .font-brand {

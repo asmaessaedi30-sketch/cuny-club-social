@@ -36,9 +36,15 @@ export function StudentJoinClubModal({
 
   useEffect(() => {
     if (isOpen) {
-      setStudentName('');
-      setStudentEmail('');
-      setMajor('');
+      setStudentName(currentUser?.name || '');
+      setStudentEmail(currentUser?.email || '');
+      const presetMajor =
+        currentUser?.departmentOrMajor &&
+        currentUser.departmentOrMajor !== 'CUNY SPS Degree Program' &&
+        currentUser.departmentOrMajor !== 'CUNY SPS Student'
+          ? currentUser.departmentOrMajor
+          : '';
+      setMajor(presetMajor);
       setInterestReason('');
       setErrorNotice('');
       setSubmitted(false);
@@ -46,7 +52,7 @@ export function StudentJoinClubModal({
         setSelectedClubId(club.clubId);
       }
     }
-  }, [isOpen, club]);
+  }, [isOpen, club, currentUser]);
 
   if (!isOpen) return null;
 
@@ -56,11 +62,14 @@ export function StudentJoinClubModal({
     e.preventDefault();
     setErrorNotice('');
 
-    if (!studentName.trim()) {
+    const resolvedName = (currentUser?.name || studentName).trim();
+    const resolvedEmail = (currentUser?.email || studentEmail).trim().toLowerCase();
+
+    if (!resolvedName) {
       setErrorNotice('Please enter your full name.');
       return;
     }
-    if (!studentEmail.trim() || !studentEmail.includes('@')) {
+    if (!resolvedEmail || !resolvedEmail.includes('@')) {
       setErrorNotice('Please provide a valid institutional CUNY email.');
       return;
     }
@@ -72,8 +81,8 @@ export function StudentJoinClubModal({
     ecosystemStore.submitJoinRequest({
       clubId: currentSelectedClub.clubId,
       clubName: currentSelectedClub.name,
-      studentName: studentName.trim(),
-      studentEmail: studentEmail.trim().toLowerCase(),
+      studentName: resolvedName,
+      studentEmail: resolvedEmail,
       major: major.trim(),
       interestReason: interestReason.trim() || 'Excited to participate in club meetings and community events.',
     });
@@ -88,8 +97,8 @@ export function StudentJoinClubModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh]">
         {/* Header */}
         <div className="p-6 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white relative">
           <button
@@ -113,7 +122,7 @@ export function StudentJoinClubModal({
         </div>
 
         {/* Content */}
-        <div className="p-6">
+        <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain flex-1">
           {submitted ? (
             <div className="text-center py-6 space-y-4">
               <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto border-2 border-emerald-300 shadow-sm">
@@ -126,7 +135,7 @@ export function StudentJoinClubModal({
                 </p>
               </div>
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-500 text-left space-y-1">
-                <div><strong>Applicant:</strong> {studentName} ({studentEmail})</div>
+                <div><strong>Applicant:</strong> {currentUser?.name || studentName} ({currentUser?.email || studentEmail})</div>
                 <div><strong>Program:</strong> {major}</div>
                 <div><strong>Status:</strong> <span className="text-amber-600 font-bold">Pending Club Review</span></div>
               </div>
@@ -164,30 +173,42 @@ export function StudentJoinClubModal({
                 </div>
               )}
 
-              {/* Applicant Name */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name:</label>
-                <input
-                  type="text"
-                  value={studentName}
-                  onChange={(e) => setStudentName(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                  required
-                />
-              </div>
+              {currentUser ? (
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-2.5 text-xs">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="font-bold text-slate-900 truncate">Applying as {currentUser.name}</div>
+                    <div className="text-slate-500 truncate">{currentUser.email}</div>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {/* Applicant Name */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name:</label>
+                    <input
+                      type="text"
+                      value={studentName}
+                      onChange={(e) => setStudentName(e.target.value)}
+                      className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                      required
+                    />
+                  </div>
 
-              {/* CUNY Email */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">CUNY Institutional Email:</label>
-                <input
-                  type="email"
-                  value={studentEmail}
-                  onChange={(e) => setStudentEmail(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                  required
-                />
-                <span className="text-[10px] text-slate-400 mt-0.5 block">Use your official @login.cuny.edu address</span>
-              </div>
+                  {/* CUNY Email */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">CUNY Institutional Email:</label>
+                    <input
+                      type="email"
+                      value={studentEmail}
+                      onChange={(e) => setStudentEmail(e.target.value)}
+                      className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                      required
+                    />
+                    <span className="text-[10px] text-slate-400 mt-0.5 block">Use your official @login.cuny.edu address</span>
+                  </div>
+                </>
+              )}
 
               {/* Major */}
               <div>

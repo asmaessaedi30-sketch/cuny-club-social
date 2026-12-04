@@ -38,6 +38,8 @@ import {
   Megaphone,
   Pin,
   Edit3,
+  ChevronLeft,
+  ChevronRight,
   Ban,
   Upload
 } from 'lucide-react';
@@ -177,6 +179,13 @@ export function AdminPortalView({
   // Action status / toasts
   const [statusToast, setStatusToast] = useState<string | null>(null);
   const [decisionNotesInput, setDecisionNotesInput] = useState<{ [id: string]: string }>({});
+  const adminTabRowRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [activeTab]);
 
   const refreshManageClub = (clubId: string) => {
     const socials = ecosystemStore.getClubSocials(clubId);
@@ -707,23 +716,20 @@ export function AdminPortalView({
     <div className="min-h-screen bg-slate-100 flex flex-col font-sans">
       {/* Top Admin Bar */}
       <header className="bg-slate-900 border-b border-slate-800 text-white sticky top-0 z-40 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300 font-bold">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300 font-bold shrink-0">
               <Shield className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
-                  Demo Mode
-                </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                  Platform Governance Portal • Full Admin Clearance
+                  Student Association Admin
                 </span>
-                <span className="text-xs text-slate-400">Authenticated: {adminUser.name}</span>
+                <span className="text-xs text-slate-300 truncate">{adminUser.name}</span>
               </div>
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight">
-                CUNY SPS Student Association &amp; Platform Governance
+              <h1 className="text-base sm:text-xl font-bold tracking-tight truncate">
+                CUNY SPS Student Association Admin Portal
               </h1>
             </div>
           </div>
@@ -731,24 +737,24 @@ export function AdminPortalView({
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             {ecosystemStore.isCloudSyncActive() ? (
               <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-medium">
-                <Database className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-                <span>Supabase Live Sync Active</span>
+                <Database className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Cloud Sync Connected</span>
                 <button
                   onClick={() => {
                     ecosystemStore.syncFromSupabase();
-                    setStatusToast('Synced latest data with Supabase');
+                    setStatusToast('Refreshed latest shared club data');
                     setTimeout(() => setStatusToast(''), 3000);
                   }}
-                  className="ml-1 p-0.5 hover:bg-emerald-500/20 rounded transition-colors"
-                  title="Force re-sync"
+                  className="ml-1 p-0.5 hover:bg-emerald-500/20 rounded transition-colors cursor-pointer"
+                  title="Refresh cloud data"
                 >
                   <RefreshCw className="w-3 h-3 text-emerald-300" />
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-medium">
-                <Database className="w-3.5 h-3.5 text-amber-400" />
-                <span>Local Storage Active (Supabase Ready)</span>
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium">
+                <Database className="w-3.5 h-3.5 text-slate-400" />
+                <span>Saved Locally (Cloud Offline)</span>
               </div>
             )}
 
@@ -770,139 +776,105 @@ export function AdminPortalView({
           </div>
         )}
 
-        {/* Admin Navigation Tabs */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex gap-2 overflow-x-auto text-xs font-semibold pt-2">
+        {/* Admin Navigation Tabs with Scroll Cues */}
+        <div className="max-w-7xl mx-auto px-2 sm:px-6 relative flex items-center pt-1">
+          <button
+            type="button"
+            onClick={() => adminTabRowRef.current?.scrollBy({ left: -180, behavior: 'smooth' })}
+            className="hidden sm:flex items-center justify-center w-7 h-9 text-slate-400 hover:text-white shrink-0 cursor-pointer"
+            aria-label="Scroll admin tabs left"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <div
+            ref={adminTabRowRef}
+            className="flex flex-1 gap-2 overflow-x-auto no-scrollbar flex-nowrap text-xs font-semibold pt-1 scroll-smooth pr-6 sm:pr-2"
+          >
           <button
             onClick={() => setActiveTab('requests')}
-            className={`py-3 px-4 border-b-2 flex items-center gap-2 transition-all ${
+            className={`shrink-0 whitespace-nowrap py-3 px-4 border-b-2 flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'requests'
                 ? 'border-amber-500 text-amber-400 bg-white/5 rounded-t-lg'
                 : 'border-transparent text-slate-400 hover:text-white'
             }`}
           >
-            <Clock className="w-4 h-4 text-amber-400" />
+            <Clock className="w-4 h-4 text-amber-400 shrink-0" />
             <span>Requests &amp; Approvals ({totalPending} Pending)</span>
           </button>
 
           <button
             onClick={() => setActiveTab('executives')}
-            className={`py-3 px-4 border-b-2 flex items-center gap-2 transition-all ${
+            className={`shrink-0 whitespace-nowrap py-3 px-4 border-b-2 flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'executives'
                 ? 'border-amber-500 text-amber-400 bg-white/5 rounded-t-lg font-bold'
                 : 'border-transparent text-slate-400 hover:text-white'
             }`}
           >
-            <KeyRound className="w-4 h-4 text-amber-300" />
+            <KeyRound className="w-4 h-4 text-amber-300 shrink-0" />
             <span>Executive Officers &amp; Handover ({executiveOfficers.filter((o) => o.status === 'Active').length})</span>
           </button>
 
           <button
             onClick={() => setActiveTab('rosters')}
-            className={`py-3 px-4 border-b-2 flex items-center gap-2 transition-all ${
+            className={`shrink-0 whitespace-nowrap py-3 px-4 border-b-2 flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'rosters'
                 ? 'border-amber-500 text-amber-400 bg-white/5 rounded-t-lg'
                 : 'border-transparent text-slate-400 hover:text-white'
             }`}
           >
-            <Users className="w-4 h-4 text-blue-400" />
+            <Users className="w-4 h-4 text-blue-400 shrink-0" />
             <span>Member Rosters &amp; Email Lists</span>
           </button>
 
           <button
             onClick={() => setActiveTab('clubs')}
-            className={`py-3 px-4 border-b-2 flex items-center gap-2 transition-all whitespace-nowrap ${
+            className={`shrink-0 whitespace-nowrap py-3 px-4 border-b-2 flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'clubs'
                 ? 'border-amber-500 text-amber-400 bg-white/5 rounded-t-lg font-bold'
                 : 'border-transparent text-slate-400 hover:text-white'
             }`}
           >
-            <Building2 className="w-4 h-4 text-emerald-400" />
+            <Building2 className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>Clubs, Channels &amp; Events</span>
           </button>
 
           <button
             onClick={() => setActiveTab('reports')}
-            className={`py-3 px-4 border-b-2 flex items-center gap-2 transition-all whitespace-nowrap ${
+            className={`shrink-0 whitespace-nowrap py-3 px-4 border-b-2 flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'reports'
                 ? 'border-amber-500 text-amber-400 bg-white/5 rounded-t-lg font-bold'
                 : 'border-transparent text-slate-400 hover:text-white'
             }`}
           >
-            <BarChart3 className="w-4 h-4 text-sky-400" />
+            <BarChart3 className="w-4 h-4 text-sky-400 shrink-0" />
             <span>Reports &amp; Analytics</span>
           </button>
 
           <button
             onClick={() => setActiveTab('announcements')}
-            className={`py-3 px-4 border-b-2 flex items-center gap-2 transition-all whitespace-nowrap ${
+            className={`shrink-0 whitespace-nowrap py-3 px-4 border-b-2 flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'announcements'
                 ? 'border-amber-500 text-amber-400 bg-white/5 rounded-t-lg font-bold'
                 : 'border-transparent text-slate-400 hover:text-white'
             }`}
           >
-            <Megaphone className="w-4 h-4 text-amber-400" />
+            <Megaphone className="w-4 h-4 text-amber-400 shrink-0" />
             <span>Announcements ({announcements.length})</span>
+          </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => adminTabRowRef.current?.scrollBy({ left: 180, behavior: 'smooth' })}
+            className="hidden sm:flex items-center justify-center w-7 h-9 text-slate-400 hover:text-white shrink-0 cursor-pointer"
+            aria-label="Scroll admin tabs right"
+          >
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-1 w-full space-y-6">
-        {/* KPI Summary Cards (Interactive Jump Links - A-01) */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-          <button
-            type="button"
-            onClick={() => setActiveTab('clubs')}
-            className="text-left p-4 bg-white rounded-2xl border border-slate-200 hover:border-amber-400 shadow-xs transition-all cursor-pointer"
-          >
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Recognized Clubs</span>
-            <div className="text-2xl font-black text-slate-900 mt-1">{CLUBS_DATA.length}</div>
-            <span className="text-[11px] text-emerald-600 font-semibold">Manage charters &rarr;</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('executives')}
-            className="text-left p-4 bg-white rounded-2xl border border-slate-200 hover:border-indigo-400 shadow-xs transition-all cursor-pointer"
-          >
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Authorized Officers</span>
-            <div className="text-2xl font-black text-slate-900 mt-1">
-              {executiveOfficers.filter((o) => o.status === 'Active').length}
-            </div>
-            <span className="text-[11px] text-indigo-600 font-semibold">Officer registry &rarr;</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('rosters')}
-            className="text-left p-4 bg-white rounded-2xl border border-slate-200 hover:border-blue-400 shadow-xs transition-all cursor-pointer"
-          >
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Registered Student Inboxes</span>
-            <div className="text-2xl font-black text-blue-700 mt-1">{allMembers.length}</div>
-            <span className="text-[11px] text-blue-600 font-semibold">View member rosters &rarr;</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('requests')}
-            className="text-left p-4 bg-white rounded-2xl border border-slate-200 hover:border-amber-400 shadow-xs transition-all cursor-pointer"
-          >
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pending Review Queue</span>
-            <div className="text-2xl font-black text-amber-600 mt-1">{totalPending}</div>
-            <span className="text-[11px] text-amber-600 font-semibold">Open approvals &rarr;</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('reports')}
-            className="text-left p-4 bg-white rounded-2xl border border-slate-200 hover:border-sky-400 shadow-xs transition-all cursor-pointer col-span-2 sm:col-span-1"
-          >
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Upcoming Events</span>
-            <div className="text-2xl font-black text-slate-900 mt-1">{totalUpcomingEvents}</div>
-            <span className="text-[11px] text-sky-600 font-semibold">Analytics &amp; CSV &rarr;</span>
-          </button>
-        </div>
-
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6 flex-1 w-full space-y-6">
         {/* TAB 1: Centralized Requests & Approvals */}
         {activeTab === 'requests' && (
           <div className="space-y-6">
@@ -1296,7 +1268,7 @@ export function AdminPortalView({
                     <th className="px-4 py-3">Executive Officer</th>
                     <th className="px-4 py-3">Official CUNY Email</th>
                     <th className="px-4 py-3">Charter / Organization</th>
-                    <th className="px-4 py-3">RBAC Clearance</th>
+                    <th className="px-4 py-3">Access Role</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
@@ -2457,6 +2429,61 @@ export function AdminPortalView({
             </div>
           </div>
         )}
+
+        {/* Campus Summary Cards (Placed below active tab so tab content opens at top of screen) */}
+        <section aria-label="Campus Overview Metrics" className="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4 pt-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab('clubs')}
+            className="text-left p-3.5 sm:p-4 bg-white rounded-2xl border border-slate-200 hover:border-amber-400 shadow-xs transition-all cursor-pointer"
+          >
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Recognized Clubs</span>
+            <div className="text-xl sm:text-2xl font-black text-slate-900 mt-1">{CLUBS_DATA.length}</div>
+            <span className="text-[11px] text-emerald-600 font-semibold">Manage charters &rarr;</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('executives')}
+            className="text-left p-3.5 sm:p-4 bg-white rounded-2xl border border-slate-200 hover:border-indigo-400 shadow-xs transition-all cursor-pointer"
+          >
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Authorized Officers</span>
+            <div className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
+              {executiveOfficers.filter((o) => o.status === 'Active').length}
+            </div>
+            <span className="text-[11px] text-indigo-600 font-semibold">Officer registry &rarr;</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('rosters')}
+            className="text-left p-3.5 sm:p-4 bg-white rounded-2xl border border-slate-200 hover:border-blue-400 shadow-xs transition-all cursor-pointer"
+          >
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Registered Members</span>
+            <div className="text-xl sm:text-2xl font-black text-blue-700 mt-1">{allMembers.length}</div>
+            <span className="text-[11px] text-blue-600 font-semibold">View member rosters &rarr;</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('requests')}
+            className="text-left p-3.5 sm:p-4 bg-white rounded-2xl border border-slate-200 hover:border-amber-400 shadow-xs transition-all cursor-pointer"
+          >
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pending Review Queue</span>
+            <div className="text-xl sm:text-2xl font-black text-amber-600 mt-1">{totalPending}</div>
+            <span className="text-[11px] text-amber-600 font-semibold">Open approvals &rarr;</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('reports')}
+            className="text-left p-3.5 sm:p-4 bg-white rounded-2xl border border-slate-200 hover:border-sky-400 shadow-xs transition-all cursor-pointer col-span-2 sm:col-span-1"
+          >
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Upcoming Events</span>
+            <div className="text-xl sm:text-2xl font-black text-slate-900 mt-1">{totalUpcomingEvents}</div>
+            <span className="text-[11px] text-sky-600 font-semibold">Analytics &amp; CSV &rarr;</span>
+          </button>
+        </section>
       </main>
 
       {/* MODAL: Add New Executive Officer */}

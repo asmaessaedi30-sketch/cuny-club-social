@@ -208,7 +208,7 @@ export function CunyEmailOtpModal({
             }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-            <span>1-Click Personas</span>
+            <span>Demo Preview</span>
           </button>
         </div>
 
@@ -382,10 +382,10 @@ export function CunyEmailOtpModal({
               <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 space-y-1">
                 <span className="font-bold flex items-center gap-1 text-indigo-900">
                   <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>Instant 1-Click Tester Personas:</span>
+                  <span>Demo Preview Roles:</span>
                 </span>
                 <p className="text-[11px] text-indigo-800">
-                  Test role-based views immediately without requesting a code:
+                  Preview student, club leader, or admin screens immediately without requesting a code:
                 </p>
               </div>
 

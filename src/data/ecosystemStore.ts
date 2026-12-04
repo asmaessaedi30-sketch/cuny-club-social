@@ -958,6 +958,7 @@ class EcosystemStore {
   private listeners: Set<() => void> = new Set();
   private realtimeUnsubscribe: (() => void) | null = null;
   private isSyncingWithCloud = false;
+  private cloudSyncConnected = false;
 
   constructor() {
     this.loadFromStorage();
@@ -967,7 +968,7 @@ class EcosystemStore {
   }
 
   public isCloudSyncActive(): boolean {
-    return isSupabaseConfigured;
+    return isSupabaseConfigured && this.cloudSyncConnected;
   }
 
   public getIsSyncing(): boolean {
@@ -982,13 +983,16 @@ class EcosystemStore {
     }
 
     this.realtimeUnsubscribe = subscribeToRealtimeEcosystem((table, eventType, payload) => {
-      console.log(`[Supabase Realtime] Change on ${table} (${eventType}):`, payload);
+      console.log(`[Cloud Sync] Change on ${table} (${eventType}):`, payload);
       this.syncFromSupabase();
     });
   }
 
   public async syncFromSupabase() {
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured) {
+      this.cloudSyncConnected = false;
+      return;
+    }
     this.isSyncingWithCloud = true;
     this.notify();
 
@@ -999,6 +1003,14 @@ class EcosystemStore {
         fetchCollabRequestsFromSupabase(),
         fetchMembersFromSupabase(),
       ]);
+
+      const anySuccess =
+        remoteJoins !== null ||
+        remoteBudgets !== null ||
+        remoteCollabs !== null ||
+        remoteMembers !== null;
+
+      this.cloudSyncConnected = anySuccess;
 
       if (remoteJoins && remoteJoins.length > 0) {
         this.joinRequests = remoteJoins;
@@ -1015,7 +1027,8 @@ class EcosystemStore {
 
       this.saveToStorage();
     } catch (err) {
-      console.warn('[Supabase Sync] Error during background synchronization:', err);
+      this.cloudSyncConnected = false;
+      console.warn('[Cloud Sync] Error during background synchronization:', err);
     } finally {
       this.isSyncingWithCloud = false;
       this.notify();
