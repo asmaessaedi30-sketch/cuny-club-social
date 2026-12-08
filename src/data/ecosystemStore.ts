@@ -998,8 +998,12 @@ class EcosystemStore {
 
       this.cloudSyncConnected = anySuccess;
 
-      if (remoteJoins && remoteJoins.length > 0) {
-        this.joinRequests = remoteJoins;
+      if (remoteJoins) {
+        this.joinRequests = remoteJoins.filter(
+          (r) =>
+            r.id !== 'req-join-1796363222944-db3y' &&
+            r.studentEmail.trim().toLowerCase() !== 'lola15.juarez@cuny.edu'
+        );
       }
       if (remoteBudgets && remoteBudgets.length > 0) {
         this.budgetRequests = remoteBudgets;
@@ -1032,7 +1036,11 @@ class EcosystemStore {
         const parsedMembers: ClubMemberRecord[] = JSON.parse(savedMembers);
         // Clean up temporary v35 demo Anime membership seed if present in stale localStorage
         const cleanedMembers = Array.isArray(parsedMembers)
-          ? parsedMembers.filter((m) => m.memberId !== 'mem-demo-anime-001')
+          ? parsedMembers.filter(
+              (m) =>
+                m.memberId !== 'mem-demo-anime-001' &&
+                m.email.trim().toLowerCase() !== 'lola15.juarez@cuny.edu'
+            )
           : INITIAL_MEMBERS;
         // Ensure Demo Student Member AI Club membership is present when migrating older localStorage caches
         const hasDemoAi = cleanedMembers.some(
@@ -1048,7 +1056,16 @@ class EcosystemStore {
       }
 
       const savedJoins = localStorage.getItem(STORAGE_KEYS.JOIN_REQUESTS);
-      if (savedJoins) this.joinRequests = JSON.parse(savedJoins);
+      if (savedJoins) {
+        const parsedJoins: JoinClubRequest[] = JSON.parse(savedJoins);
+        this.joinRequests = Array.isArray(parsedJoins)
+          ? parsedJoins.filter(
+              (r) =>
+                r.id !== 'req-join-1796363222944-db3y' &&
+                r.studentEmail.trim().toLowerCase() !== 'lola15.juarez@cuny.edu'
+            )
+          : INITIAL_JOIN_REQUESTS;
+      }
 
       const savedBudgets = localStorage.getItem(STORAGE_KEYS.BUDGET_REQUESTS);
       if (savedBudgets) this.budgetRequests = JSON.parse(savedBudgets);
