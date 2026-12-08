@@ -1112,7 +1112,12 @@ class EcosystemStore {
       this.spaceRequests = loadJson(STORAGE_KEYS.SPACE_REQUESTS, []);
       this.announcements = loadJson(STORAGE_KEYS.ANNOUNCEMENTS, INITIAL_ANNOUNCEMENTS);
       this.questions = loadJson(STORAGE_KEYS.QUESTIONS, []);
-      this.blogPosts = loadJson(STORAGE_KEYS.BLOG_POSTS, INITIAL_BLOG_POSTS);
+      const loadedBlogs = loadJson(STORAGE_KEYS.BLOG_POSTS, INITIAL_BLOG_POSTS);
+      this.blogPosts = Array.isArray(loadedBlogs)
+        ? loadedBlogs.filter(
+            (p) => p.id !== 'blog-ai-1' && p.title !== 'Welcome to the AI Club Build Semester'
+          )
+        : INITIAL_BLOG_POSTS;
       this.forumThreads = loadJson(STORAGE_KEYS.FORUM_THREADS, INITIAL_FORUM_THREADS);
       this.clubResources = loadJson(STORAGE_KEYS.CLUB_RESOURCES, []);
       this.eventRsvps = loadJson(STORAGE_KEYS.EVENT_RSVPS, []);
