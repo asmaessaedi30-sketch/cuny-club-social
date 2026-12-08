@@ -998,6 +998,18 @@ export const EVENTS_DATA: DiscoveryEvent[] = [
     "eventId": "evt-jsu-20261216-24"
   },
   {
+    "clubId": "club-msa",
+    "clubName": "Muslim Student Association (MSA)",
+    "title": "Muslim Student Association (MSA) Meeting",
+    "description": "Community gathering, fellowship, and student updates hosted by the CUNY SPS Muslim Student Association (7:00 PM - 8:00 PM EST).",
+    "date": "2026-12-16",
+    "time": "7:00 PM",
+    "format": "Virtual",
+    "location": "Zoom (Virtual)",
+    "url": "https://openlab.sps.cuny.edu/groups/cuny-sps-student-life/events/",
+    "eventId": "evt-msa-20261216-32"
+  },
+  {
     "clubId": "club-stock-market",
     "clubName": "Stock Market and Investors Club",
     "title": "Stock Market and Investors Club Meeting",
