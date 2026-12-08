@@ -44,3 +44,20 @@ export function shiftCalendarDate(date: string, amount: number, unit: 'day' | 'm
   } else value.setUTCDate(value.getUTCDate() + amount);
   return value.toISOString().slice(0, 10);
 }
+
+/**
+ * Returns the New York campus timezone abbreviation ('EST' or 'EDT') for a given YYYY-MM-DD date,
+ * or 'ET' when no specific date is provided.
+ */
+export function getCampusTimeZoneLabel(date?: string): 'EST' | 'EDT' | 'ET' {
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date.trim())) return 'ET';
+  const noonMs = campusTimeMs(date.trim(), '12:00');
+  if (!Number.isFinite(noonMs)) return 'ET';
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: CAMPUS_TIME_ZONE,
+    timeZoneName: 'short',
+  }).formatToParts(noonMs);
+  const tz = parts.find((p) => p.type === 'timeZoneName')?.value;
+  if (tz === 'EDT' || tz === 'EST') return tz;
+  return 'ET';
+}

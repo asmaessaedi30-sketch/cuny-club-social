@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Users,
   CheckCircle2,
@@ -33,9 +33,12 @@ export function StudentJoinClubModal({
   const [interestReason, setInterestReason] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [errorNotice, setErrorNotice] = useState('');
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (isOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
       setStudentName(currentUser?.name || '');
       setStudentEmail(currentUser?.email || '');
       const presetMajor =
@@ -51,8 +54,29 @@ export function StudentJoinClubModal({
       if (club?.clubId) {
         setSelectedClubId(club.clubId);
       }
+      requestAnimationFrame(() => {
+        const firstFocusable = dialogRef.current?.querySelector<HTMLElement>(
+          'select, input:not([type="hidden"]), textarea, button'
+        );
+        firstFocusable?.focus();
+      });
+    } else if (previousFocusRef.current) {
+      previousFocusRef.current.focus();
+      previousFocusRef.current = null;
     }
   }, [isOpen, club, currentUser]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -97,13 +121,26 @@ export function StudentJoinClubModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh]">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="join-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleResetAndClose();
+      }}
+      className="fixed inset-0 z-50 overflow-y-auto flex items-start sm:items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200"
+    >
+      <div
+        ref={dialogRef}
+        className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh]"
+      >
         {/* Header */}
         <div className="p-6 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white relative">
           <button
+            type="button"
             onClick={handleResetAndClose}
-            className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+            aria-label="Close membership request dialog"
+            className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -113,7 +150,7 @@ export function StudentJoinClubModal({
             </div>
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-blue-300">Student &rarr; Club Application</span>
-              <h3 className="text-lg font-bold">Request to Join {currentSelectedClub.name}</h3>
+              <h3 id="join-modal-title" className="text-lg font-bold">Request to Join {currentSelectedClub.name}</h3>
             </div>
           </div>
           <p className="text-xs text-blue-200">
@@ -158,8 +195,9 @@ export function StudentJoinClubModal({
               {/* Club Selector if not pre-locked */}
               {!club && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Select Club:</label>
+                  <label htmlFor="join-club-select" className="block text-xs font-semibold text-slate-700 mb-1">Select Club:</label>
                   <select
+                    id="join-club-select"
                     value={selectedClubId}
                     onChange={(e) => setSelectedClubId(e.target.value)}
                     className="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
@@ -185,8 +223,9 @@ export function StudentJoinClubModal({
                 <>
                   {/* Applicant Name */}
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name:</label>
+                    <label htmlFor="join-student-name" className="block text-xs font-semibold text-slate-700 mb-1">Full Name: *</label>
                     <input
+                      id="join-student-name"
                       type="text"
                       value={studentName}
                       onChange={(e) => setStudentName(e.target.value)}
@@ -197,23 +236,26 @@ export function StudentJoinClubModal({
 
                   {/* CUNY Email */}
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">CUNY Institutional Email:</label>
+                    <label htmlFor="join-student-email" className="block text-xs font-semibold text-slate-700 mb-1">CUNY Institutional Email: *</label>
                     <input
+                      id="join-student-email"
                       type="email"
+                      aria-describedby="join-email-hint"
                       value={studentEmail}
                       onChange={(e) => setStudentEmail(e.target.value)}
                       className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
                       required
                     />
-                    <span className="text-[10px] text-slate-400 mt-0.5 block">Use your official @login.cuny.edu address</span>
+                    <span id="join-email-hint" className="text-[10px] text-slate-400 mt-0.5 block">Use your official @login.cuny.edu or @spsmail.cuny.edu address</span>
                   </div>
                 </>
               )}
 
               {/* Major */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Degree Program / Major:</label>
+                <label htmlFor="join-student-major" className="block text-xs font-semibold text-slate-700 mb-1">Degree Program / Major: *</label>
                 <input
+                  id="join-student-major"
                   type="text"
                   value={major}
                   onChange={(e) => setMajor(e.target.value)}
@@ -224,8 +266,9 @@ export function StudentJoinClubModal({
 
               {/* Statement of Interest */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Why do you want to join? (Optional):</label>
+                <label htmlFor="join-interest-reason" className="block text-xs font-semibold text-slate-700 mb-1">Why do you want to join? (Optional):</label>
                 <textarea
+                  id="join-interest-reason"
                   rows={2}
                   value={interestReason}
                   onChange={(e) => setInterestReason(e.target.value)}

@@ -56,6 +56,37 @@ export function CunyEmailOtpModal({
   const [verifiedUser, setVerifiedUser] = useState<EcosystemUser | null>(null);
 
   const otpInputRef = useRef<HTMLInputElement>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  // Focus management & Escape key handling for modal accessibility
+  useEffect(() => {
+    if (isOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
+      requestAnimationFrame(() => {
+        if (step === 'email_input') {
+          emailInputRef.current?.focus();
+        } else if (step === 'otp_entry') {
+          otpInputRef.current?.focus();
+        }
+      });
+    } else if (previousFocusRef.current) {
+      previousFocusRef.current.focus();
+      previousFocusRef.current = null;
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   // Countdown timer for resend
   useEffect(() => {
@@ -150,7 +181,15 @@ export function CunyEmailOtpModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto flex items-start sm:items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200 font-sans">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cuny-otp-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 overflow-y-auto flex items-start sm:items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200 font-sans"
+    >
       <div className="relative w-full max-w-xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh]">
         {/* Top Header */}
         <div className="p-4 sm:p-5 bg-gradient-to-r from-slate-950 via-[#004B87] to-slate-900 text-white relative shrink-0">
@@ -169,7 +208,7 @@ export function CunyEmailOtpModal({
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
-                <h2 className="text-sm sm:text-base font-extrabold tracking-tight truncate">
+                <h2 id="cuny-otp-modal-title" className="text-sm sm:text-base font-extrabold tracking-tight truncate">
                   CUNY Institutional Verification
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-400 text-slate-950">
@@ -221,12 +260,14 @@ export function CunyEmailOtpModal({
               {step === 'email_input' && (
                 <div className="space-y-4 animate-in fade-in duration-150">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label htmlFor="cuny-otp-email" className="block text-xs font-bold text-slate-700 mb-1.5">
                       Your Official CUNY Email:
                     </label>
                     <div className="relative">
                       <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
+                        ref={emailInputRef}
+                        id="cuny-otp-email"
                         type="email"
                         value={email}
                         onChange={(e) => {
@@ -296,11 +337,12 @@ export function CunyEmailOtpModal({
 
                   <form onSubmit={handleVerifyOtp} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1.5 text-center">
+                      <label htmlFor="cuny-otp-code" className="block text-xs font-bold text-slate-700 mb-1.5 text-center">
                         Enter the 6-Digit Code:
                       </label>
                       <input
                         ref={otpInputRef}
+                        id="cuny-otp-code"
                         type="text"
                         inputMode="numeric"
                         maxLength={6}

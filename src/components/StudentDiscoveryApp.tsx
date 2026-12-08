@@ -60,7 +60,8 @@ import {
   formatEventLocationLabel,
   validateAndNormalizeEventInput
 } from '../utils/schoolCalendarSync';
-import { campusDate, shiftCalendarDate } from '../utils/calendarDates';
+import { campusDate, shiftCalendarDate, getCampusTimeZoneLabel } from '../utils/calendarDates';
+import { isDemoPersona } from '../lib/cunyAuth';
 import { EcosystemUser, ecosystemStore } from '../data/ecosystemStore';
 import { canLeaderAccessClub } from '../utils/rbac';
 import { DedicatedCalendarView } from './DedicatedCalendarView';
@@ -170,12 +171,21 @@ export function StudentDiscoveryApp({
 
   useEffect(() => {
     if (currentUser) {
+      const demo = isDemoPersona(currentUser);
       if (currentUser.roleLayer === 'LEADER') {
-        setCalendarToast(`Authenticated via CUNY SSO (login.cuny.edu) as ${currentUser.name} (${currentUser.title}). Executive board permissions enabled.`);
+        setCalendarToast(
+          demo
+            ? `Demo Preview active as ${currentUser.name} (${currentUser.title}).`
+            : `Verified session active as ${currentUser.name} (${currentUser.title}). Executive board permissions enabled.`
+        );
         const timer = setTimeout(() => setCalendarToast(null), 5000);
         return () => clearTimeout(timer);
       } else if (currentUser.roleLayer === 'ADMIN') {
-        setCalendarToast(`Authenticated via CUNY SSO as ${currentUser.name}. Student Association Admin permissions enabled.`);
+        setCalendarToast(
+          demo
+            ? `Demo Preview active as ${currentUser.name}. Admin workspace preview enabled.`
+            : `Verified session active as ${currentUser.name}. Student Association Admin permissions enabled.`
+        );
         const timer = setTimeout(() => setCalendarToast(null), 5000);
         return () => clearTimeout(timer);
       }
@@ -845,7 +855,7 @@ export function StudentDiscoveryApp({
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
               <div className="text-[11px] sm:text-xs truncate">
-                <span className="hidden sm:inline">CUNY SSO Verified: </span>
+                <span className="hidden sm:inline">{isDemoPersona(currentUser) ? 'Demo Preview: ' : 'Verified Session: '}</span>
                 <strong className="text-white">{currentUser.name}</strong> •{' '}
                 <span className="text-indigo-200 font-medium">{currentUser.title}</span>
                 {currentUser.associatedClubName && (
@@ -1063,7 +1073,7 @@ export function StudentDiscoveryApp({
                       <div className="mt-4 space-y-1.5 text-xs text-slate-300">
                         <div className="flex items-center gap-2">
                           <Calendar className="w-3.5 h-3.5 text-[#C4F500] shrink-0" />
-                          <span>{liveNextEvent?.time} EST · {liveNextEvent?.format}</span>
+                          <span>{liveNextEvent?.time} {getCampusTimeZoneLabel(liveNextEvent?.date)} · {liveNextEvent?.format}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <MapPin className="w-3.5 h-3.5 text-[#C4F500] shrink-0" />
@@ -1097,12 +1107,12 @@ export function StudentDiscoveryApp({
                             Calendar Highlights
                           </span>
                           <span className="text-[11px] text-slate-400 font-mono">
-                            Updates Daily (EST)
+                            Updates Daily (ET)
                           </span>
                         </div>
                         <h2 className="text-xl sm:text-2xl font-bold text-white mt-1">Upcoming Campus Events</h2>
                         <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
-                          Open to all enrolled students. Times shown in New York campus time (EST).
+                          Open to all enrolled students. Times shown in New York campus time (ET).
                         </p>
                       </div>
 
@@ -1173,7 +1183,7 @@ export function StudentDiscoveryApp({
                             <div>
                               <div className="flex items-center justify-between text-xs text-[#C4F500] mb-2 font-mono">
                                 <span>{ev.date}</span>
-                                <span>{ev.time} EST</span>
+                                <span>{ev.time} {getCampusTimeZoneLabel(ev.date)}</span>
                               </div>
                               <h4 className="font-bold text-white text-sm sm:text-base leading-snug">{ev.title}</h4>
                               <p className="text-xs text-slate-300 mt-1">
@@ -1776,7 +1786,7 @@ export function StudentDiscoveryApp({
                       <p className="text-xs sm:text-sm text-slate-500 mt-1 flex items-center gap-2 flex-wrap">
                         <span>CUNY SPS Chartered Student Organization</span>
                         <span>·</span>
-                        <a href="mailto:studentservices@sps.cuny.edu" className="text-slate-700 font-bold hover:underline">Office of Student Life</a>
+                        <a href="mailto:studentlife@sps.cuny.edu" className="text-slate-700 font-bold hover:underline">Office of Student Life</a>
                       </p>
                     </div>
                   </div>
@@ -2334,7 +2344,7 @@ export function StudentDiscoveryApp({
                       <Mail className="w-3.5 h-3.5 text-slate-400" />
                       <span>Club Email: <a href={`mailto:${selectedClub.contactEmail}`} className="text-sky-300 hover:underline">{selectedClub.contactEmail}</a></span>
                     </div>
-                    <span>Office of Student Life · <a href="mailto:studentservices@sps.cuny.edu" className="text-sky-300 hover:underline">studentservices@sps.cuny.edu</a></span>
+                    <span>Office of Student Life · <a href="mailto:studentlife@sps.cuny.edu" className="text-sky-300 hover:underline">studentlife@sps.cuny.edu</a></span>
                   </div>
                 </div>
               </div>
@@ -2367,7 +2377,7 @@ export function StudentDiscoveryApp({
                       className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold rounded-xl border border-slate-300 shadow-2xs transition-all cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5 text-slate-800" />
-                      <span>Subscribe All (.ics)</span>
+                      <span>Download {upcomingEvents.length} upcoming events (.ics)</span>
                     </button>
 
                     <a
@@ -2605,7 +2615,7 @@ export function StudentDiscoveryApp({
                                     {ev.clubName}
                                   </span>
                                   <span className="opacity-60">·</span>
-                                  <span className="text-xs text-slate-300 font-mono">{ev.time} EST</span>
+                                  <span className="text-xs text-slate-300 font-mono">{ev.time} {getCampusTimeZoneLabel(ev.date)}</span>
                                 </div>
                                 <h2 className="text-xl sm:text-2xl font-extrabold text-white leading-tight line-clamp-2">
                                   {ev.title}
@@ -2714,7 +2724,7 @@ export function StudentDiscoveryApp({
                                   {ev.clubName}
                                 </button>
                                 <span className="text-slate-300">·</span>
-                                <span className="text-xs text-slate-500 font-mono">{ev.time} EST</span>
+                                <span className="text-xs text-slate-500 font-mono">{ev.time} {getCampusTimeZoneLabel(ev.date)}</span>
                               </div>
 
                               <h3 className="font-bold text-slate-900 text-base sm:text-lg">
@@ -2854,7 +2864,9 @@ export function StudentDiscoveryApp({
                       <Calendar className="w-10 h-10 text-slate-300 mx-auto" />
                       <h3 className="font-bold text-slate-900 text-base">No events found</h3>
                       <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                        No events matched your search or selected filter. You can add a new meeting or view the CUNY SPS Student Life Calendar.
+                        {currentUser && (currentUser.roleLayer === 'LEADER' || currentUser.roleLayer === 'ADMIN')
+                          ? 'No events matched your search or selected filter. You can add a new meeting or view the CUNY SPS Student Life Calendar.'
+                          : 'No events matched your search or selected filter. Reset your filters or view the official CUNY SPS Student Life Calendar.'}
                       </p>
                       <button
                         type="button"

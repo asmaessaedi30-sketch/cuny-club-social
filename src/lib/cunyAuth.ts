@@ -267,6 +267,15 @@ export function isDemoMode(user?: EcosystemUser | null): boolean {
   return Boolean(user || ecosystemStore.getCurrentUser());
 }
 
+/**
+ * Returns true when the user is signed in using a built-in Demo Preview persona
+ * rather than a verified institutional email OTP session.
+ */
+export function isDemoPersona(user?: EcosystemUser | null): boolean {
+  const active = user ?? ecosystemStore.getCurrentUser();
+  return Boolean(active?.userId?.startsWith('demo-'));
+}
+
 // ==============================================================================
 // CUNY INSTITUTIONAL EMAIL OTP VERIFICATION ENGINE
 // Direct institutional authentication via official CUNY email inbox

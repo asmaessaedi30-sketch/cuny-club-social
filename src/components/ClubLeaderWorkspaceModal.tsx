@@ -1434,17 +1434,20 @@ export function ClubLeaderWorkspaceModal({
                         </span>
                       </div>
                       {newEventError && (
-                        <div role="alert" className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">
+                        <div id="leader-event-error" role="alert" className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">
                           {newEventError}
                         </div>
                       )}
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Event Title *</label>
+                          <label htmlFor="leader-event-title" className="block text-[11px] font-semibold text-slate-700 mb-1">Event Title *</label>
                           <input
+                            id="leader-event-title"
                             type="text"
                             required
+                            aria-invalid={Boolean(newEventError && !newEventTitle.trim())}
+                            aria-describedby={newEventError ? 'leader-event-error' : undefined}
                             value={newEventTitle}
                             onChange={(e) => setNewEventTitle(e.target.value)}
                             placeholder="e.g. AI Prompt Engineering & Hack Night"
@@ -1452,10 +1455,12 @@ export function ClubLeaderWorkspaceModal({
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Date *</label>
+                          <label htmlFor="leader-event-date" className="block text-[11px] font-semibold text-slate-700 mb-1">Date *</label>
                           <input
+                            id="leader-event-date"
                             type="date"
                             required
+                            aria-describedby={newEventError ? 'leader-event-error' : undefined}
                             value={newEventDate}
                             onChange={(e) => setNewEventDate(e.target.value)}
                             className="w-full p-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
@@ -1465,10 +1470,12 @@ export function ClubLeaderWorkspaceModal({
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Time (EST) *</label>
+                          <label htmlFor="leader-event-time" className="block text-[11px] font-semibold text-slate-700 mb-1">Time (ET) *</label>
                           <input
+                            id="leader-event-time"
                             type="text"
                             required
+                            aria-describedby={newEventError ? 'leader-event-error' : undefined}
                             value={newEventTime}
                             onChange={(e) => setNewEventTime(e.target.value)}
                             placeholder="e.g. 7:00 PM"
@@ -1476,8 +1483,9 @@ export function ClubLeaderWorkspaceModal({
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Format *</label>
+                          <label htmlFor="leader-event-format" className="block text-[11px] font-semibold text-slate-700 mb-1">Format *</label>
                           <select
+                            id="leader-event-format"
                             value={newEventFormat}
                             onChange={(e) => {
                               const nextFmt = e.target.value;
@@ -1492,8 +1500,9 @@ export function ClubLeaderWorkspaceModal({
                           </select>
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">Location Details</label>
+                          <label htmlFor="leader-event-location" className="block text-[11px] font-semibold text-slate-700 mb-1">Location Details</label>
                           <input
+                            id="leader-event-location"
                             type="text"
                             value={newEventLocation}
                             onChange={(e) => setNewEventLocation(e.target.value)}
@@ -1504,8 +1513,9 @@ export function ClubLeaderWorkspaceModal({
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Registration / OpenLab Link (Optional)</label>
+                        <label htmlFor="leader-event-url" className="block text-[11px] font-semibold text-slate-700 mb-1">Registration / OpenLab Link (Optional)</label>
                         <input
+                          id="leader-event-url"
                           type="url"
                           value={newEventUrl}
                           onChange={(e) => setNewEventUrl(e.target.value)}
@@ -1515,8 +1525,9 @@ export function ClubLeaderWorkspaceModal({
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Description (Optional)</label>
+                        <label htmlFor="leader-event-description" className="block text-[11px] font-semibold text-slate-700 mb-1">Description (Optional)</label>
                         <textarea
+                          id="leader-event-description"
                           rows={2}
                           value={newEventDescription}
                           onChange={(e) => setNewEventDescription(e.target.value)}

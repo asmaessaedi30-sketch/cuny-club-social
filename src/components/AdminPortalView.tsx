@@ -58,7 +58,8 @@ import { isValidCunyEmail } from '../lib/cunyAuth';
 import {
   resolveLocationOnFormatChange,
   formatEventLocationLabel,
-  validateAndNormalizeEventInput
+  validateAndNormalizeEventInput,
+  isEventUpcoming
 } from '../utils/schoolCalendarSync';
 import { campusDate } from '../utils/calendarDates';
 
@@ -93,13 +94,13 @@ export function AdminPortalView({
   const [newMemberMajor, setNewMemberMajor] = useState('');
   const [newMemberRole, setNewMemberRole] = useState<ClubMemberRecord['role']>('Active Member');
 
-  // Local state synced with store
-  const [budgetRequests, setBudgetRequests] = useState<BudgetRequest[]>([]);
-  const [spaceRequests, setSpaceRequests] = useState<SpaceBookingRequest[]>([]);
-  const [joinRequests, setJoinRequests] = useState<JoinClubRequest[]>([]);
-  const [allMembers, setAllMembers] = useState<ClubMemberRecord[]>([]);
-  const [executiveOfficers, setExecutiveOfficers] = useState<ExecutiveOfficerRecord[]>([]);
-  const [announcements, setAnnouncements] = useState<PlatformAnnouncement[]>([]);
+  // Local state synced synchronously from store (avoids initial 0 flash)
+  const [budgetRequests, setBudgetRequests] = useState<BudgetRequest[]>(() => ecosystemStore.getBudgetRequests());
+  const [spaceRequests, setSpaceRequests] = useState<SpaceBookingRequest[]>(() => ecosystemStore.getSpaceRequests());
+  const [joinRequests, setJoinRequests] = useState<JoinClubRequest[]>(() => ecosystemStore.getJoinRequests());
+  const [allMembers, setAllMembers] = useState<ClubMemberRecord[]>(() => ecosystemStore.getMembers());
+  const [executiveOfficers, setExecutiveOfficers] = useState<ExecutiveOfficerRecord[]>(() => ecosystemStore.getExecutiveOfficers());
+  const [announcements, setAnnouncements] = useState<PlatformAnnouncement[]>(() => ecosystemStore.getAnnouncements());
   const [approvedAmountInput, setApprovedAmountInput] = useState<Record<string, string>>({});
   const [requestActionError, setRequestActionError] = useState<string | null>(null);
   const [reportClubFilter, setReportClubFilter] = useState<string>('all');
@@ -686,7 +687,10 @@ export function AdminPortalView({
   const pendingSpaceCount = spaceRequests.filter((s) => s.status === 'Submitted' || s.status === 'Changes Requested').length;
   const pendingJoinCount = joinRequests.filter((j) => j.status === 'Pending').length;
   const totalPending = pendingBudgetCount + pendingSpaceCount + pendingJoinCount;
-  const totalUpcomingEvents = ecosystemStore.getAllEvents().length;
+  const todayCampusDate = campusDate();
+  const totalUpcomingEvents = ecosystemStore
+    .getAllEvents()
+    .filter((ev) => isEventUpcoming(ev, todayCampusDate)).length;
   const selectedManageClubObj = CLUBS_DATA.find((c) => c.clubId === selectedManageClubId) || CLUBS_DATA[0];
 
   if (!isAuthorizedAdmin || !adminUser) {
