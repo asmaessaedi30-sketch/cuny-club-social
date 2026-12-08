@@ -919,21 +919,7 @@ const INITIAL_FORUM_THREADS: ForumThread[] = [
   },
 ];
 
-const INITIAL_BLOG_POSTS: BlogPost[] = [
-  {
-    id: 'blog-ai-1',
-    clubId: 'club-ai',
-    clubName: 'Artificial Intelligence Club',
-    title: 'Welcome to the AI Club Build Semester',
-    content: 'This semester we are pairing weekly Zoom workshops with collaborative open-source builds so students at any coding level can ship real projects together.',
-    tags: ['Workshops', 'Student Projects', 'AI'],
-    status: 'Published',
-    authorName: 'Abdul Rahman',
-    createdAt: '2026-11-25T15:00:00.000Z',
-    updatedAt: '2026-11-25T15:00:00.000Z',
-    comments: [],
-  },
-];
+const INITIAL_BLOG_POSTS: BlogPost[] = [];
 
 class EcosystemStore {
   private currentUser: EcosystemUser | null = null;

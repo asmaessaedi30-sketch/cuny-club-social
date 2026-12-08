@@ -498,15 +498,6 @@ export function ClubLeaderWorkspaceModal({
                   <Award className="w-3 h-3" />
                   {isLeader ? 'Club Executive' : 'Club Member'}
                 </span>
-                {ecosystemStore.isCloudSyncActive() ? (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1">
-                    <Database className="w-3 h-3 text-emerald-400" /> Cloud Sync Connected
-                  </span>
-                ) : (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1">
-                    <Database className="w-3 h-3 text-slate-400" /> Saved Locally
-                  </span>
-                )}
                 <span className="text-[11px] text-slate-300 truncate">{currentUser.name}</span>
               </div>
               <h2 className="text-base sm:text-xl font-bold flex items-center gap-2 truncate">
