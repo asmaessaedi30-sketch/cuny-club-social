@@ -14,6 +14,9 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const DATA_FILE = path.join(ROOT_DIR, 'src/data/clubDiscoveryData.ts');
 const DEFAULT_ICAL_URL = 'https://openlab.sps.cuny.edu/groups/cuny-sps-student-life/events/ical/';
 const CAMPUS_TIME_ZONE = 'America/New_York';
+// OpenLab WordPress exports its iCal UTC timestamps using a fixed UTC-4 offset year-round
+// (making winter EST events 1 hour early if converted with America/New_York UTC-5).
+const OPENLAB_FEED_OFFSET_ZONE = 'Etc/GMT+4';
 
 export function unfoldIcsLines(raw) {
   return raw.replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '').split(/\r?\n/);
@@ -51,14 +54,14 @@ export function formatCampusDateAndTime(dtStartLine) {
   }
 
   const date = new Intl.DateTimeFormat('en-CA', {
-    timeZone: CAMPUS_TIME_ZONE,
+    timeZone: OPENLAB_FEED_OFFSET_ZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   }).format(instant);
 
   const timeParts = new Intl.DateTimeFormat('en-US', {
-    timeZone: CAMPUS_TIME_ZONE,
+    timeZone: OPENLAB_FEED_OFFSET_ZONE,
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,

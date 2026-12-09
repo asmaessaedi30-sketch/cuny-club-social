@@ -33,9 +33,14 @@ test('OpenLab iCal Sync: unfolds lines and converts UTC DTSTART to New York EST/
   assert.equal(parsed.length, 2);
   assert.equal(parsed[0].description, 'Hands-on workshop, open to all students.');
 
-  // Dec 20 23:00Z = 6:00 PM EST
+  // Dec 20 23:00Z (OpenLab fixed UTC-4 export) = 7:00 PM EST
   assert.deepEqual(formatCampusDateAndTime('20261220T230000Z'), {
     date: '2026-12-20',
+    time: '7:00 PM',
+  });
+  // Dec 17 22:00Z (Stock Market Club on OpenLab) = 6:00 PM EST
+  assert.deepEqual(formatCampusDateAndTime('20261217T220000Z'), {
+    date: '2026-12-17',
     time: '6:00 PM',
   });
   // Apr 15 23:00Z = 7:00 PM EDT
