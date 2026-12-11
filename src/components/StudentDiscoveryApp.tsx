@@ -3749,7 +3749,7 @@ export function StudentDiscoveryApp({
 
       {/* Floating Toast Notification */}
       {calendarToast && (
-        <div className="on-dark fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#0033A1] text-white px-5 py-3 rounded-2xl shadow-2xl border border-[#FFB71B]/40 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4">
+        <div className="on-dark fixed bottom-20 sm:bottom-6 left-4 right-4 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-50 bg-[#0033A1] text-white px-5 py-3 rounded-2xl shadow-2xl border border-[#FFB71B]/40 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4">
           <CheckCircle2 className="w-5 h-5 text-[#FFB71B] shrink-0" />
           <span className="text-xs sm:text-sm font-semibold">{calendarToast}</span>
           <button
