@@ -100,6 +100,16 @@
   --color-teal-500: #005C5A;
   --color-teal-600: #005C5A;
   --color-teal-700: #005C5A;
+  /* Missed shades (Dec 11): map to CUNY 2025 colors */
+  --color-blue-950: #011D49;
+  --color-cyan-300: #A3C9FF;
+  --color-cyan-400: #00AFEF;
+  --color-emerald-950: #005C5A;
+  --color-red-950: #A80400;
+  --color-purple-300: #DEC2EB;
+  --color-purple-900: #510C76;
+  --color-fuchsia-50: #F5EDF9;
+  --color-teal-800: #005C5A;
 
   /* Warning / highlight: Cream / Taxi / Umber / Indigo */
   --color-amber-50: #FFFCD5;

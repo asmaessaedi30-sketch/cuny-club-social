@@ -922,7 +922,7 @@ export function StudentDiscoveryApp({
                       <button
                         type="button"
                         onClick={() => navigateTo('clubs')}
-                        className="w-full sm:w-auto px-7 py-3.5 min-h-[48px] bg-[#FFB71B] hover:bg-[#FFB71B]/85 text-slate-950 font-extrabold text-base rounded-xl shadow-lg shadow-[#FFB71B]/25 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2 group border border-[#d4ff1a]"
+                        className="w-full sm:w-auto px-7 py-3.5 min-h-[48px] bg-[#FFB71B] hover:bg-[#FFB71B]/85 text-slate-950 font-extrabold text-base rounded-xl shadow-lg shadow-[#FFB71B]/25 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2 group border border-[#011D49]/15"
                       >
                         <span>Explore clubs</span>
                         <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -2386,7 +2386,7 @@ export function StudentDiscoveryApp({
                       rel="noopener noreferrer"
                       className="on-dark inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0033A1] hover:bg-[#011D49] text-[#FFB71B] text-xs sm:text-sm font-bold rounded-xl border border-[#0033A1] shadow-md hover:shadow-lg transition-all cursor-pointer shrink-0"
                     >
-                      <Calendar className="w-4 h-4 text-[#FFB81C]" />
+                      <Calendar className="w-4 h-4 text-[#FFB71B]" />
                       <span>Open Student Life Calendar</span>
                       <ExternalLink className="w-3.5 h-3.5 opacity-80" />
                     </a>
@@ -3579,7 +3579,7 @@ export function StudentDiscoveryApp({
           role="dialog"
           aria-modal="true"
           aria-labelledby="add-event-dialog-title"
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 bg-[#011D49]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
         >
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 my-8 space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
