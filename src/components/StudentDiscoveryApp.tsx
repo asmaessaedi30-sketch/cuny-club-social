@@ -620,7 +620,7 @@ export function StudentDiscoveryApp({
                 width="36"
                 height="36"
               />
-              <div className="min-w-0">
+              <div className={`min-w-0 ${currentUser ? 'hidden sm:block' : ''}`}>
                 <div className="flex items-center gap-1">
                   <span className="font-extrabold text-slate-900 text-xs sm:text-sm tracking-tight whitespace-nowrap">
                     Club Social Hub
@@ -820,7 +820,7 @@ export function StudentDiscoveryApp({
             </div>
 
             {/* Official Student Networks: Always visible on desktop & tablet, neat and prominent */}
-            <div className="flex items-center gap-1.5 pl-2 border-l border-slate-200 shrink-0">
+            <div className={`${currentUser ? 'hidden sm:flex' : 'flex'} items-center gap-1.5 pl-2 border-l border-slate-200 shrink-0`}>
               <a
                 href="https://www.linkedin.com/school/cuny-school-of-professional-studies/"
                 target="_blank"
@@ -3075,7 +3075,7 @@ export function StudentDiscoveryApp({
           </main>
 
           {/* Student Discovery Footer */}
-          <footer className="bg-white border-t border-slate-200 mt-16 py-8 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
+          <footer className="bg-white border-t border-slate-200 mt-16 pt-8 pb-24 md:pb-8 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
             <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <img src="./club-social-hub-mark.svg" alt="Club Social Hub logo" className="w-5 h-5 rounded-md" width="20" height="20" />
@@ -3084,7 +3084,7 @@ export function StudentDiscoveryApp({
                 <span>CUNY SPS Office of Student Life &amp; AI Club Project</span>
               </div>
 
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
                 <a
                   href="https://www.linkedin.com/school/cuny-school-of-professional-studies/"
                   target="_blank"

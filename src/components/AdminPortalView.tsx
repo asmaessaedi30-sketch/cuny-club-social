@@ -1227,7 +1227,7 @@ export function AdminPortalView({
                 <select
                   value={selectedExecClub}
                   onChange={(e) => setSelectedExecClub(e.target.value)}
-                  className="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 min-w-0 max-w-full"
                   aria-label="Filter executives by club"
                 >
                   <option value="all">All Charters &amp; Teams</option>
@@ -1425,7 +1425,7 @@ export function AdminPortalView({
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0 max-w-full">
                   <label htmlFor="roster-club-select" className="text-xs font-bold text-slate-700 shrink-0">
                     Select Club:
                   </label>
@@ -1437,7 +1437,7 @@ export function AdminPortalView({
                       setSelectedClubRoster(val);
                       if (val !== 'all') setImportTargetClubId(val);
                     }}
-                    className="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-xs truncate cursor-pointer shadow-xs"
+                    className="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-xs truncate cursor-pointer shadow-xs min-w-0 max-w-full"
                   >
                     <option value="all">All {CLUBS_DATA.length} Clubs ({allMembers.length} Members Total)</option>
                     {CLUBS_DATA.map((c) => {
@@ -1506,7 +1506,7 @@ export function AdminPortalView({
                         setImportTargetClubId(e.target.value);
                         if (selectedClubRoster !== 'all') setSelectedClubRoster(e.target.value);
                       }}
-                      className="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-xs max-w-xs"
+                      className="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-xs max-w-xs min-w-0"
                     >
                       {CLUBS_DATA.map((c) => (
                         <option key={c.clubId} value={c.clubId}>
@@ -1570,7 +1570,7 @@ export function AdminPortalView({
                       <select
                         value={newMemberRole}
                         onChange={(e) => setNewMemberRole(e.target.value as ClubMemberRecord['role'])}
-                        className="p-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold"
+                        className="p-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold min-w-0 max-w-full"
                       >
                         <option value="Active Member">Active Member</option>
                         <option value="Social Media Lead">Social Media Lead</option>
@@ -1785,7 +1785,7 @@ export function AdminPortalView({
                   <span>Charter New Club</span>
                 </button>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0 max-w-full">
                   <label className="text-xs font-bold text-slate-700 shrink-0">Select Club:</label>
                   <select
                     value={selectedManageClubId}
@@ -1793,7 +1793,7 @@ export function AdminPortalView({
                       setSelectedManageClubId(e.target.value);
                       refreshManageClub(e.target.value);
                     }}
-                    className="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 max-w-xs truncate cursor-pointer shadow-xs"
+                    className="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 max-w-xs truncate cursor-pointer shadow-xs min-w-0 max-w-full"
                   >
                     {CLUBS_DATA.map((c) => (
                       <option key={c.clubId} value={c.clubId}>
@@ -2204,7 +2204,7 @@ export function AdminPortalView({
                 <select
                   value={reportClubFilter}
                   onChange={(e) => setReportClubFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold"
+                  className="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold min-w-0 max-w-full"
                 >
                   <option value="all">All Clubs ({CLUBS_DATA.length})</option>
                   {CLUBS_DATA.map((c) => (
@@ -2313,7 +2313,7 @@ export function AdminPortalView({
                 <select
                   value={annPriority}
                   onChange={(e) => setAnnPriority(e.target.value as 'Normal' | 'Important' | 'Critical')}
-                  className="p-2.5 rounded-xl border border-slate-300 bg-slate-50 font-semibold"
+                  className="p-2.5 rounded-xl border border-slate-300 bg-slate-50 font-semibold min-w-0 max-w-full"
                 >
                   <option value="Normal">Normal Notice</option>
                   <option value="Important">Important Notice</option>

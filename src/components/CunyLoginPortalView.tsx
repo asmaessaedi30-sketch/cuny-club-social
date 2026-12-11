@@ -165,7 +165,7 @@ export function CunyLoginPortalView({ onLoginSuccess, onCancel, initialEmail = '
                     if (e.key === 'Enter') handleSendCode(email);
                   }}
                   placeholder="e.g. first.last##@login.cuny.edu"
-                  className="on-dark flex-1 px-3 py-1.5 text-xs bg-slate-800 border border-slate-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0033A1] placeholder:text-slate-500"
+                  className="on-dark flex-1 min-w-0 px-3 py-1.5 text-xs bg-slate-800 border border-slate-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0033A1] placeholder:text-slate-500"
                 />
                 <button
                   type="button"
