@@ -41,7 +41,7 @@ const CATEGORIES: ForumCategory[] = ['Question', 'Discussion', 'Resource Share',
 function getCategoryMeta(category: ForumCategory) {
   switch (category) {
     case 'Question':
-      return { icon: HelpCircle, colorClass: 'text-[#004B87]' };
+      return { icon: HelpCircle, colorClass: 'text-[#0033A1]' };
     case 'Resource Share':
       return { icon: Share2, colorClass: 'text-emerald-700' };
     case 'Event Ideas':
@@ -55,7 +55,7 @@ function renderBodyWithMentions(text: string) {
   const parts = text.split(/(@[A-Za-z0-9._-]+(?:\s[A-Z][a-z]+)?)/g);
   return parts.map((part, idx) =>
     part.startsWith('@') ? (
-      <span key={idx} className="font-semibold text-[#004B87]">
+      <span key={idx} className="font-semibold text-[#0033A1]">
         {part}
       </span>
     ) : (
@@ -338,7 +338,7 @@ export function ClubForums({ clubs, activeClubId, onRefreshParent }: ClubForumsP
       <div className="px-5 py-4 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-[#004B87] shrink-0" />
+            <MessageSquare className="w-4 h-4 text-[#0033A1] shrink-0" />
             <h1 className="text-base font-bold text-slate-900">
               Club Forums{selectedClub ? ` — ${selectedClub.name}` : ''}
             </h1>
@@ -373,7 +373,7 @@ export function ClubForums({ clubs, activeClubId, onRefreshParent }: ClubForumsP
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search threads or @mentions..."
               aria-label="Search club forum threads"
-              className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+              className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
             />
           </div>
 
@@ -383,7 +383,7 @@ export function ClubForums({ clubs, activeClubId, onRefreshParent }: ClubForumsP
               setError('');
               setShowNewForm((prev) => !prev);
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+            className="on-dark inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{showNewForm ? 'Close Form' : 'Start Thread'}</span>
@@ -483,7 +483,7 @@ export function ClubForums({ clubs, activeClubId, onRefreshParent }: ClubForumsP
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="e.g., Looking for teammates for the Spring Civic Tech Showcase"
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
             </div>
 
@@ -494,7 +494,7 @@ export function ClubForums({ clubs, activeClubId, onRefreshParent }: ClubForumsP
               <select
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value as ForumCategory)}
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -514,11 +514,11 @@ export function ClubForums({ clubs, activeClubId, onRefreshParent }: ClubForumsP
                 value={newBody}
                 onChange={(e) => setNewBody(e.target.value)}
                 placeholder="Ask a question, tag @member, share resources, or propose a club event..."
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
               {clubMembers.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
-                  <AtSign className="w-3.5 h-3.5 text-[#004B87]" />
+                  <AtSign className="w-3.5 h-3.5 text-[#0033A1]" />
                   <span>Mention member:</span>
                   {clubMembers.map((m) => (
                     <button
@@ -529,7 +529,7 @@ export function ClubForums({ clubs, activeClubId, onRefreshParent }: ClubForumsP
                           prev ? `${prev.trimEnd()} @${m.name} ` : `@${m.name} `
                         )
                       }
-                      className="px-2 py-0.5 text-[11px] font-medium text-[#004B87] bg-white border border-slate-200 hover:border-[#004B87] rounded cursor-pointer"
+                      className="px-2 py-0.5 text-[11px] font-medium text-[#0033A1] bg-white border border-slate-200 hover:border-[#0033A1] rounded cursor-pointer"
                     >
                       @{m.name}
                     </button>
@@ -550,7 +550,7 @@ export function ClubForums({ clubs, activeClubId, onRefreshParent }: ClubForumsP
             <button
               type="submit"
               disabled={submittingThread}
-              className="px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+              className="on-dark px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
             >
               {submittingThread ? 'Posting Thread...' : 'Post Thread'}
             </button>
@@ -566,7 +566,7 @@ export function ClubForums({ clubs, activeClubId, onRefreshParent }: ClubForumsP
           <p className="text-xs text-slate-500">
             Try clearing your search and category filters, or use Start Thread to start a discussion if your role allows it.
           </p>
-          <button type="button" onClick={() => { setSearchQuery(''); setCategoryFilter('All'); setStatusFilter('all'); }} className="text-xs text-[#004B87] underline">Clear forum search and category</button>
+          <button type="button" onClick={() => { setSearchQuery(''); setCategoryFilter('All'); setStatusFilter('all'); }} className="text-xs text-[#0033A1] underline">Clear forum search and category</button>
         </div>
       ) : (
         <div className="divide-y divide-slate-200">
@@ -625,7 +625,7 @@ export function ClubForums({ clubs, activeClubId, onRefreshParent }: ClubForumsP
                           <span className="text-slate-300" aria-hidden="true">
                             ·
                           </span>
-                          <span className="font-medium text-[#004B87]">
+                          <span className="font-medium text-[#0033A1]">
                             Promoted → Event ({thread.promotedEventId})
                           </span>
                         </>
@@ -670,7 +670,7 @@ export function ClubForums({ clubs, activeClubId, onRefreshParent }: ClubForumsP
                       onClick={() => void handleToggleSubscribe(thread)}
                       className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border whitespace-nowrap cursor-pointer ${
                         isSubscribed
-                          ? 'bg-sky-50 border-[#004B87] text-[#004B87]'
+                          ? 'bg-sky-50 border-[#0033A1] text-[#0033A1]'
                           : 'bg-white border-slate-300 text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -721,7 +721,7 @@ export function ClubForums({ clubs, activeClubId, onRefreshParent }: ClubForumsP
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() => void handlePromoteThread(thread, 'event')}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#004B87] bg-white border border-[#004B87] hover:bg-sky-50 disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#0033A1] bg-white border border-[#0033A1] hover:bg-sky-50 disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
                               >
                                 <CalendarPlus className="w-3.5 h-3.5" />
                                 <span>Promote to Event</span>
@@ -764,7 +764,7 @@ export function ClubForums({ clubs, activeClubId, onRefreshParent }: ClubForumsP
                                 </>
                               ) : (
                                 <>
-                                  <Pin className="w-3.5 h-3.5 text-[#004B87]" />
+                                  <Pin className="w-3.5 h-3.5 text-[#0033A1]" />
                                   <span>Pin</span>
                                 </>
                               )}
@@ -820,7 +820,7 @@ export function ClubForums({ clubs, activeClubId, onRefreshParent }: ClubForumsP
 
                       {clubMembers.length > 0 && (
                         <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
-                          <AtSign className="w-3 h-3 text-[#004B87]" />
+                          <AtSign className="w-3 h-3 text-[#0033A1]" />
                           <span>Tag member in reply:</span>
                           {clubMembers.map((m) => (
                             <button
@@ -837,7 +837,7 @@ export function ClubForums({ clubs, activeClubId, onRefreshParent }: ClubForumsP
                                   };
                                 })
                               }
-                              className="px-2 py-0.5 text-[11px] font-medium text-[#004B87] bg-white border border-slate-200 hover:border-[#004B87] rounded cursor-pointer"
+                              className="px-2 py-0.5 text-[11px] font-medium text-[#0033A1] bg-white border border-slate-200 hover:border-[#0033A1] rounded cursor-pointer"
                             >
                               @{m.name}
                             </button>
@@ -861,12 +861,12 @@ export function ClubForums({ clubs, activeClubId, onRefreshParent }: ClubForumsP
                           }
                           placeholder={`Reply as ${session?.user.name ?? 'club member'} (use @Name to mention)...`}
                           aria-label={`Reply to ${thread.title}`}
-                          className="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                          className="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                         />
                         <button
                           type="submit"
                           disabled={replyingId === thread.threadId}
-                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                          className="on-dark inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           <Send className="w-3.5 h-3.5" />
                           <span>

@@ -37,7 +37,7 @@ function getPriorityPresentation(priority: AnnouncementPriority) {
     default:
       return {
         label: 'Campus Notice',
-        textClass: 'text-[#004B87]',
+        textClass: 'text-[#0033A1]',
         icon: Megaphone,
       };
   }
@@ -188,7 +188,7 @@ export function ClubAnnouncements({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g., Spring Charter Renewal & Budget Freeze Notice"
-            className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+            className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
           />
         </div>
 
@@ -199,7 +199,7 @@ export function ClubAnnouncements({
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value as AnnouncementPriority)}
-            className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+            className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
           >
             <option value="Critical">Critical Update</option>
             <option value="Important">Important Notice</option>
@@ -215,7 +215,7 @@ export function ClubAnnouncements({
             type="date"
             value={expiresAt}
             onChange={(e) => setExpiresAt(e.target.value)}
-            className="w-full px-3 py-2 text-xs font-mono-tabular bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+            className="w-full px-3 py-2 text-xs font-mono-tabular bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
           />
         </div>
 
@@ -229,7 +229,7 @@ export function ClubAnnouncements({
             value={audience}
             onChange={(e) => setAudience(e.target.value)}
             placeholder="All Recognized Student Clubs"
-            className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+            className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
           />
         </div>
 
@@ -239,7 +239,7 @@ export function ClubAnnouncements({
               type="checkbox"
               checked={pinOnPublish}
               onChange={(e) => setPinOnPublish(e.target.checked)}
-              className="rounded border-slate-300 text-[#004B87] focus:ring-[#004B87]"
+              className="rounded border-slate-300 text-[#0033A1] focus:ring-[#0033A1]"
             />
             <span>Pin to the top of the dashboard for all clubs</span>
           </label>
@@ -255,7 +255,7 @@ export function ClubAnnouncements({
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Provide clear instructions, deadlines, or policy references for student organization leaders..."
-            className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+            className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
           />
         </div>
       </div>
@@ -271,7 +271,7 @@ export function ClubAnnouncements({
         <button
           type="submit"
           disabled={submitting}
-          className="px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+          className="on-dark px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
         >
           {submitting
             ? 'Publishing...'
@@ -291,7 +291,7 @@ export function ClubAnnouncements({
       <div className="px-5 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <Megaphone className="w-4 h-4 text-[#004B87] shrink-0" />
+            <Megaphone className="w-4 h-4 text-[#0033A1] shrink-0" />
             <h2 className="text-base font-bold text-slate-900">
               {variant === 'banner'
                 ? 'Pinned Club Announcements — Office of Student Life'
@@ -316,7 +316,7 @@ export function ClubAnnouncements({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search announcements..."
                   aria-label="Search club announcements"
-                  className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                  className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                 />
               </div>
 
@@ -362,7 +362,7 @@ export function ClubAnnouncements({
             <button
               type="button"
               onClick={onOpenFullView}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>All Announcements</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -376,7 +376,7 @@ export function ClubAnnouncements({
                 setError('');
                 setShowComposer((prev) => !prev);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+              className="on-dark inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{showComposer ? 'Close Form' : 'Pin Update'}</span>
@@ -477,7 +477,7 @@ export function ClubAnnouncements({
                         </>
                       ) : (
                         <>
-                          <Pin className="w-3.5 h-3.5 text-[#004B87]" />
+                          <Pin className="w-3.5 h-3.5 text-[#0033A1]" />
                           <span>{isBusy ? 'Updating...' : 'Pin to Top'}</span>
                         </>
                       )}

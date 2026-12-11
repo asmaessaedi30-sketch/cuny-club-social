@@ -54,7 +54,7 @@ export function AdminSettingsView({ onRefresh }: AdminSettingsViewProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <section className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-            <Shield className="w-4 h-4 text-[#004B87]" />
+            <Shield className="w-4 h-4 text-[#0033A1]" />
             <h2 className="text-sm font-semibold text-slate-900">
               Institutional Governance Controls
             </h2>
@@ -85,7 +85,7 @@ export function AdminSettingsView({ onRefresh }: AdminSettingsViewProps) {
 
         <section className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-            <CheckSquare className="w-4 h-4 text-[#004B87]" />
+            <CheckSquare className="w-4 h-4 text-[#0033A1]" />
             <h2 className="text-sm font-semibold text-slate-900">
               Section C12: University Handover Readiness
             </h2>

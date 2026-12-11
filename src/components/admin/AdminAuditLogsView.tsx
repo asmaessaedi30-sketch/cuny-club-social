@@ -45,7 +45,7 @@ export function AdminAuditLogsView({ logs }: AdminAuditLogsViewProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by event ID, actor, action, or target..."
-            className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+            className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
           />
         </div>
 

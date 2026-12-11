@@ -60,7 +60,7 @@ export function AdminLeadersView({ data, onRefresh }: AdminLeadersViewProps) {
       </div>
 
       <div className="bg-slate-100 border border-slate-200 rounded-lg p-4 flex items-start gap-3 text-xs text-slate-700">
-        <ShieldCheck className="w-4 h-4 text-[#004B87] shrink-0 mt-0.5" />
+        <ShieldCheck className="w-4 h-4 text-[#0033A1] shrink-0 mt-0.5" />
         <div>
           <span className="font-semibold text-slate-900">Institutional Continuity Guarantee (US-024):</span>{' '}
           Changing student club leaders never alters designated CUNY SPS staff account custodianship or
@@ -85,7 +85,7 @@ export function AdminLeadersView({ data, onRefresh }: AdminLeadersViewProps) {
           className="lg:col-span-5 bg-white border border-slate-200 rounded-lg p-5 space-y-4"
         >
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-            <ArrowRightLeft className="w-4 h-4 text-[#004B87]" />
+            <ArrowRightLeft className="w-4 h-4 text-[#0033A1]" />
             <h2 className="text-sm font-semibold text-slate-900">
               Authorize Leader or Execute Transfer
             </h2>
@@ -98,7 +98,7 @@ export function AdminLeadersView({ data, onRefresh }: AdminLeadersViewProps) {
             <select
               value={selectedClubId}
               onChange={(e) => setSelectedClubId(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#004B87]"
+              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#0033A1]"
             >
               {data.clubs.map((c) => (
                 <option key={c.clubId} value={c.clubId}>
@@ -115,7 +115,7 @@ export function AdminLeadersView({ data, onRefresh }: AdminLeadersViewProps) {
             <select
               value={incomingUserId}
               onChange={(e) => setIncomingUserId(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#004B87]"
+              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#0033A1]"
             >
               {data.eligibleUsers.map((u) => (
                 <option key={u.userId} value={u.userId}>
@@ -132,7 +132,7 @@ export function AdminLeadersView({ data, onRefresh }: AdminLeadersViewProps) {
             <select
               value={outgoingUserId}
               onChange={(e) => setOutgoingUserId(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#004B87]"
+              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#0033A1]"
             >
               <option value="">None — Add co-chair / leader without revoking</option>
               {data.leaders
@@ -153,14 +153,14 @@ export function AdminLeadersView({ data, onRefresh }: AdminLeadersViewProps) {
               type="text"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
             />
           </div>
 
           <button
             type="submit"
             disabled={busy}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer"
+            className="on-dark w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer"
           >
             <UserPlus className="w-4 h-4" />
             <span>

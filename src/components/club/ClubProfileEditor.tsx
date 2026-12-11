@@ -53,7 +53,7 @@ export function ClubProfileEditor({
   const [contactEmail, setContactEmail] = useState(club.contactEmail ?? '');
   const [websiteUrl, setWebsiteUrl] = useState(club.websiteUrl ?? '');
   const [logoUrl, setLogoUrl] = useState(club.logoUrl ?? '');
-  const [accentColor, setAccentColor] = useState(club.accentColor ?? '#004B87');
+  const [accentColor, setAccentColor] = useState(club.accentColor ?? '#0033A1');
   const [status, setStatus] = useState<Club['status']>(club.status);
 
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -72,7 +72,7 @@ export function ClubProfileEditor({
     setContactEmail(club.contactEmail ?? '');
     setWebsiteUrl(club.websiteUrl ?? '');
     setLogoUrl(club.logoUrl ?? '');
-    setAccentColor(club.accentColor ?? '#004B87');
+    setAccentColor(club.accentColor ?? '#0033A1');
     setStatus(club.status);
     setError('');
     setNotice('');
@@ -226,7 +226,7 @@ export function ClubProfileEditor({
                     type="button"
                     disabled={!canEdit || uploadingImage}
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                    className="on-dark inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
                   >
                     <Upload className="w-3.5 h-3.5" />
                     <span>{uploadingImage ? 'Processing...' : 'Upload Photo'}</span>
@@ -271,7 +271,7 @@ export function ClubProfileEditor({
                   value={logoUrl === '__none__' ? '' : logoUrl}
                   onChange={(e) => setLogoUrl(e.target.value)}
                   placeholder="https://... or /assets/..."
-                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-100 focus:outline-none focus:border-[#004B87]"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-100 focus:outline-none focus:border-[#0033A1]"
                 />
               </div>
             </div>
@@ -301,7 +301,7 @@ export function ClubProfileEditor({
                   type="color"
                   disabled={!canEdit}
                   aria-label="Custom club accent color"
-                  value={/^#[0-9a-fA-F]{6}$/.test(accentColor) ? accentColor : '#004B87'}
+                  value={/^#[0-9a-fA-F]{6}$/.test(accentColor) ? accentColor : '#0033A1'}
                   onChange={(e) => setAccentColor(e.target.value)}
                   className="w-7 h-7 p-0.5 bg-white border border-slate-300 rounded cursor-pointer disabled:opacity-50"
                 />
@@ -323,7 +323,7 @@ export function ClubProfileEditor({
               disabled={!canEdit}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#004B87]"
+              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#0033A1]"
             />
           </div>
 
@@ -338,7 +338,7 @@ export function ClubProfileEditor({
                 disabled={!canEdit}
                 value={shortCode}
                 onChange={(e) => setShortCode(e.target.value.toUpperCase())}
-                className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#0033A1]"
               />
             </div>
 
@@ -350,7 +350,7 @@ export function ClubProfileEditor({
                 disabled={!canEdit}
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#004B87]"
+                className="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#0033A1]"
               >
                 {categoryChoices.map((cat) => (
                   <option key={cat} value={cat}>
@@ -371,7 +371,7 @@ export function ClubProfileEditor({
               value={tagline}
               onChange={(e) => setTagline(e.target.value)}
               placeholder="e.g., Student-led workshops, open projects & campus fellowship"
-              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#004B87]"
+              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#0033A1]"
             />
           </div>
 
@@ -385,7 +385,7 @@ export function ClubProfileEditor({
               disabled={!canEdit}
               value={facultyAdvisor}
               onChange={(e) => setFacultyAdvisor(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#004B87]"
+              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#0033A1]"
             />
           </div>
 
@@ -399,7 +399,7 @@ export function ClubProfileEditor({
               value={meetingSchedule}
               onChange={(e) => setMeetingSchedule(e.target.value)}
               placeholder="e.g., Thursdays · 6:30 PM ET · Zoom & 119 W 31st St"
-              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#004B87]"
+              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#0033A1]"
             />
           </div>
 
@@ -413,7 +413,7 @@ export function ClubProfileEditor({
               value={contactEmail}
               onChange={(e) => setContactEmail(e.target.value)}
               placeholder="club@spsmail.cuny.edu"
-              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#004B87]"
+              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#0033A1]"
             />
           </div>
 
@@ -427,7 +427,7 @@ export function ClubProfileEditor({
               value={websiteUrl}
               onChange={(e) => setWebsiteUrl(e.target.value)}
               placeholder="https://sps.cuny.edu/..."
-              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#004B87]"
+              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#0033A1]"
             />
           </div>
 
@@ -440,7 +440,7 @@ export function ClubProfileEditor({
                 disabled={!canEdit}
                 value={status}
                 onChange={(e) => setStatus(e.target.value as Club['status'])}
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#0033A1]"
               >
                 <option value="Active">Active</option>
                 <option value="Pending Approval">Pending Approval</option>
@@ -460,7 +460,7 @@ export function ClubProfileEditor({
               disabled={!canEdit}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#004B87]"
+              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md disabled:bg-slate-50 focus:outline-none focus:border-[#0033A1]"
             />
           </div>
         </div>
@@ -479,7 +479,7 @@ export function ClubProfileEditor({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+              className="on-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
               <span>{saving ? 'Saving Profile...' : 'Save Club Profile'}</span>

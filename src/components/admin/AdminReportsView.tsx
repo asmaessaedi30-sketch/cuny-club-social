@@ -129,7 +129,7 @@ export function AdminReportsView({ data }: AdminReportsViewProps) {
           <button
             type="button"
             onClick={handleExportExecutivePdf}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap cursor-pointer"
+            className="on-dark inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap cursor-pointer"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Export Executive PDF Digest</span>
@@ -157,7 +157,7 @@ export function AdminReportsView({ data }: AdminReportsViewProps) {
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
               <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-[#004B87]" />
+                <TrendingUp className="w-4 h-4 text-[#0033A1]" />
                 <span>Campus-Wide Engagement Funnel (Social Reach → Approved Club Join)</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">

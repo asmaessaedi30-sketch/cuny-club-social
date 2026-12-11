@@ -100,7 +100,7 @@ export function LoginView() {
           </button>
         </div>
 
-        <div className="text-xs font-medium text-[#004B87] whitespace-nowrap shrink-0">
+        <div className="text-xs font-medium text-[#0033A1] whitespace-nowrap shrink-0">
           Demonstration — institutional SSO not connected
         </div>
       </header>
@@ -116,7 +116,7 @@ export function LoginView() {
         <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-5 space-y-8">
             <div className="space-y-4">
-              <div className="bg-[#0B0B0F] border border-slate-900 rounded-lg px-4 py-3 flex items-center justify-between gap-4">
+              <div className="on-dark bg-[#0033A1] border border-slate-900 rounded-lg px-4 py-3 flex items-center justify-between gap-4">
                 <HubLogoLockup
                   theme="dark"
                   size="md"
@@ -146,7 +146,7 @@ export function LoginView() {
                   </div>
                 </div>
               </div>
-              <p className="text-xs font-semibold tracking-wide text-[#004B87]">
+              <p className="text-xs font-semibold tracking-wide text-[#0033A1]">
                 CUNY School of Professional Studies
               </p>
               <h1 className="text-3xl font-bold tracking-tight text-slate-900 leading-tight">
@@ -161,7 +161,7 @@ export function LoginView() {
                 <button
                   type="button"
                   onClick={() => setActiveView('directory')}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#004B87] bg-white border border-[#004B87] hover:bg-sky-50 rounded-md whitespace-nowrap cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#0033A1] bg-white border border-[#0033A1] hover:bg-sky-50 rounded-md whitespace-nowrap cursor-pointer transition-colors"
                 >
                   <span>Browse Approved Club Events &amp; Request to Join</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -194,7 +194,7 @@ export function LoginView() {
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
                   placeholder="name@spsmail.cuny.edu"
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87]/20 focus:border-[#004B87]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0033A1]/20 focus:border-[#0033A1]"
                 />
               </div>
 
@@ -210,7 +210,7 @@ export function LoginView() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-60 rounded-md transition-colors cursor-pointer"
+                className="on-dark w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-60 rounded-md transition-colors cursor-pointer"
               >
                 <KeyRound className="w-4 h-4" />
                 <span>{submitting ? 'Opening Demo...' : 'Enter Demo Workspace'}</span>
@@ -233,7 +233,7 @@ export function LoginView() {
                           type="button"
                           disabled={submitting}
                           onClick={() => void handleQuickSignIn(adminPersona.user.userId)}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-md cursor-pointer"
+                          className="on-dark inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md cursor-pointer"
                         >
                           <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                           <span>Student Life Admin Console</span>
@@ -244,7 +244,7 @@ export function LoginView() {
                           type="button"
                           disabled={submitting}
                           onClick={() => void handleQuickSignIn(leadPersona.user.userId)}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#004B87] bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-md cursor-pointer"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#0033A1] bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-md cursor-pointer"
                         >
                           <Users className="w-3.5 h-3.5 shrink-0" />
                           <span>Club Officer Workspace</span>
@@ -309,7 +309,7 @@ export function LoginView() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-semibold text-slate-900">{user.name}</span>
                         <span className="text-slate-300" aria-hidden="true">·</span>
-                        <span className="text-xs font-medium text-[#004B87]">{primaryRole}</span>
+                        <span className="text-xs font-medium text-[#0033A1]">{primaryRole}</span>
                       </div>
                       <div className="text-xs text-slate-500 flex items-center gap-2 flex-wrap">
                         <span className="font-mono">{user.email}</span>
@@ -329,7 +329,7 @@ export function LoginView() {
                       type="button"
                       disabled={submitting || user.status !== 'Active'}
                       onClick={() => void handleQuickSignIn(user.userId)}
-                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:border-[#004B87] hover:text-[#004B87] disabled:opacity-50 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:border-[#0033A1] hover:text-[#0033A1] disabled:opacity-50 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <span>{user.status === 'Active' ? 'Enter Portal' : 'Access Revoked'}</span>
                       <ArrowRight className="w-3.5 h-3.5" />

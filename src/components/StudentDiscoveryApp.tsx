@@ -588,7 +588,7 @@ export function StudentDiscoveryApp({
   };
 
   return (
-    <div className="min-h-screen bg-slate-100/70 text-slate-900 flex flex-col font-sans selection:bg-[#C4F500] selection:text-slate-950 overflow-x-hidden">
+    <div className="min-h-screen bg-slate-100/70 text-slate-900 flex flex-col font-sans selection:bg-[#FFB71B] selection:text-slate-950 overflow-x-hidden">
       {/* TOP HEADER NAVIGATION (Permanently visible and accessible across all screen sizes) */}
       <header
         className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs"
@@ -610,7 +610,7 @@ export function StudentDiscoveryApp({
             <button
               type="button"
               onClick={() => navigateTo('home')}
-              className="flex items-center gap-2 sm:gap-2.5 text-left group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#C4F500] rounded-lg p-0.5 sm:p-1 min-w-0 shrink"
+              className="flex items-center gap-2 sm:gap-2.5 text-left group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FFB71B] rounded-lg p-0.5 sm:p-1 min-w-0 shrink"
               aria-label="CUNY SPS Club Social Hub Home"
             >
               <img
@@ -625,7 +625,7 @@ export function StudentDiscoveryApp({
                   <span className="font-extrabold text-slate-900 text-xs sm:text-sm tracking-tight whitespace-nowrap">
                     Club Social Hub
                   </span>
-                  <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-xs bg-[#C4F500] shrink-0 inline-block" title="Official Hub" />
+                  <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-xs bg-[#FFB71B] shrink-0 inline-block" title="Official Hub" />
                 </div>
                 <p className="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate hidden sm:block">CUNY SPS Student Life</p>
               </div>
@@ -639,7 +639,7 @@ export function StudentDiscoveryApp({
               onClick={() => navigateTo('home')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 currentTab === 'home'
-                  ? 'bg-[#0B0B0F] text-[#C4F500] shadow-xs'
+                  ? 'bg-white text-[#0033A1] ring-2 ring-inset ring-[#0033A1] shadow-xs'
                   : 'text-slate-600 hover:text-slate-950 hover:bg-white/60'
               }`}
             >
@@ -650,14 +650,14 @@ export function StudentDiscoveryApp({
               onClick={() => navigateTo('clubs')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 currentTab === 'clubs' || currentTab === 'club-profile'
-                  ? 'bg-[#0B0B0F] text-[#C4F500] shadow-xs'
+                  ? 'bg-white text-[#0033A1] ring-2 ring-inset ring-[#0033A1] shadow-xs'
                   : 'text-slate-600 hover:text-slate-950 hover:bg-white/60'
               }`}
             >
               <span>Explore Clubs</span>
               <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                 currentTab === 'clubs' || currentTab === 'club-profile'
-                  ? 'bg-[#C4F500]/20 text-[#C4F500]'
+                  ? 'bg-[#0033A1] text-white'
                   : 'bg-slate-200 text-slate-700'
               }`}>{CLUBS_DATA.length}</span>
             </button>
@@ -666,14 +666,14 @@ export function StudentDiscoveryApp({
               onClick={() => navigateTo('events')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 currentTab === 'events'
-                  ? 'bg-[#0B0B0F] text-[#C4F500] shadow-xs'
+                  ? 'bg-white text-[#0033A1] ring-2 ring-inset ring-[#0033A1] shadow-xs'
                   : 'text-slate-600 hover:text-slate-950 hover:bg-white/60'
               }`}
             >
               <span>Campus Events</span>
               <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                 currentTab === 'events'
-                  ? 'bg-[#C4F500]/20 text-[#C4F500]'
+                  ? 'bg-[#0033A1] text-white'
                   : 'bg-slate-200 text-slate-700'
               }`}>{upcomingEvents.length}</span>
             </button>
@@ -682,7 +682,7 @@ export function StudentDiscoveryApp({
               onClick={() => navigateTo('resources')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 currentTab === 'resources'
-                  ? 'bg-[#0B0B0F] text-[#C4F500] shadow-xs'
+                  ? 'bg-white text-[#0033A1] ring-2 ring-inset ring-[#0033A1] shadow-xs'
                   : 'text-slate-600 hover:text-slate-950 hover:bg-white/60'
               }`}
             >
@@ -697,13 +697,13 @@ export function StudentDiscoveryApp({
               <button
                 type="button"
                 onClick={handleInstallClick}
-                className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] text-xs font-bold shadow-2xs transition-all cursor-pointer border border-slate-800 shrink-0"
+                className="on-dark hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0033A1] hover:bg-[#011D49] text-[#FFB71B] text-xs font-bold shadow-2xs transition-all cursor-pointer border border-[#0033A1] shrink-0"
                 title="Install Progressive Web App on Phone or Desktop"
                 aria-label="Install App as PWA"
               >
-                <Smartphone className="w-3.5 h-3.5 text-[#C4F500]" />
+                <Smartphone className="w-3.5 h-3.5 text-[#FFB71B]" />
                 <span className="hidden 2xl:inline">Install</span>
-                <span className="px-1 py-0.2 rounded text-[9px] font-black uppercase tracking-wider bg-[#C4F500] text-slate-950">PWA</span>
+                <span className="px-1 py-0.2 rounded text-[9px] font-black uppercase tracking-wider bg-[#FFB71B] text-slate-950">PWA</span>
               </button>
             )}
 
@@ -713,7 +713,7 @@ export function StudentDiscoveryApp({
                 <button
                   type="button"
                   onClick={() => setShowEmailOtpModal(true)}
-                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer border border-[#003865] shrink-0"
+                  className="on-dark inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0033A1] hover:bg-[#011D49] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer border border-[#011D49] shrink-0"
                   title="Sign in with CUNY Email or open Demo Preview"
                 >
                   <Mail className="w-3.5 h-3.5 text-amber-300 shrink-0" />
@@ -744,7 +744,7 @@ export function StudentDiscoveryApp({
                     <span className="hidden sm:inline">Admin Portal</span>
                     <span className="sm:hidden">Admin</span>
                     {pendingRequestsCount > 0 && (
-                      <span className="px-1.5 py-0.2 rounded-full text-[9px] font-black bg-slate-950 text-amber-300">
+                      <span className="on-dark px-1.5 py-0.2 rounded-full text-[9px] font-black bg-slate-950 text-amber-300">
                         {pendingRequestsCount}
                       </span>
                     )}
@@ -895,12 +895,12 @@ export function StudentDiscoveryApp({
 
                   {/* Ambient Golden & Violet Glow Orbs */}
                   <div className="absolute top-0 left-1/4 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl pointer-events-none -translate-y-1/2" />
-                  <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-[#C4F500]/10 rounded-full blur-3xl pointer-events-none translate-y-1/3" />
+                  <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-[#FFB71B]/10 rounded-full blur-3xl pointer-events-none translate-y-1/3" />
 
                   <div className="max-w-4xl mx-auto text-center space-y-6 relative z-10">
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#0B0B0F]/80 border border-[#C4F500]/30 rounded-full text-xs font-semibold text-[#C4F500] backdrop-blur-md shadow-sm">
-                      <span className="w-2 h-2 rounded-full bg-[#C4F500] animate-ping" />
-                      <span className="text-[#C4F500] font-bold">Club Social Hub</span>
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#0033A1]/80 border border-[#FFB71B]/30 rounded-full text-xs font-semibold text-[#FFB71B] backdrop-blur-md shadow-sm">
+                      <span className="w-2 h-2 rounded-full bg-[#FFB71B] animate-ping" />
+                      <span className="text-[#FFB71B] font-bold">Club Social Hub</span>
                       <span className="text-slate-400">·</span>
                       <span>CUNY SPS Student Life Platform</span>
                     </div>
@@ -909,7 +909,7 @@ export function StudentDiscoveryApp({
                       Find your next club at CUNY SPS
                     </h1>
 
-                    <p className="text-base sm:text-xl font-bold text-[#C4F500] tracking-tight drop-shadow-sm">
+                    <p className="text-base sm:text-xl font-bold text-[#FFB71B] tracking-tight drop-shadow-sm">
                       Your student life, all in one place.
                     </p>
 
@@ -922,7 +922,7 @@ export function StudentDiscoveryApp({
                       <button
                         type="button"
                         onClick={() => navigateTo('clubs')}
-                        className="w-full sm:w-auto px-7 py-3.5 min-h-[48px] bg-[#C4F500] hover:bg-[#b8e800] text-slate-950 font-extrabold text-base rounded-xl shadow-lg shadow-[#C4F500]/25 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2 group border border-[#d4ff1a]"
+                        className="w-full sm:w-auto px-7 py-3.5 min-h-[48px] bg-[#FFB71B] hover:bg-[#FFB71B]/85 text-slate-950 font-extrabold text-base rounded-xl shadow-lg shadow-[#FFB71B]/25 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2 group border border-[#d4ff1a]"
                       >
                         <span>Explore clubs</span>
                         <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -948,7 +948,7 @@ export function StudentDiscoveryApp({
                         <div className="text-[11px] sm:text-xs text-slate-300 font-medium">Upcoming Events</div>
                       </div>
                       <div>
-                        <div className="text-2xl sm:text-3xl font-extrabold text-[#C4F500]">100%</div>
+                        <div className="text-2xl sm:text-3xl font-extrabold text-[#FFB71B]">100%</div>
                         <div className="text-[11px] sm:text-xs text-slate-300 font-medium">Online Friendly</div>
                       </div>
                     </div>
@@ -971,8 +971,8 @@ export function StudentDiscoveryApp({
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0B0B0F] text-[#C4F500] border border-black">
-                                <Sparkles className="w-3 h-3 text-[#C4F500] animate-pulse" />
+                              <span className="on-dark inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0033A1] text-[#FFB71B] border border-[#0033A1]">
+                                <Sparkles className="w-3 h-3 text-[#FFB71B] animate-pulse" />
                                 Spotlight Club
                               </span>
                               <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
@@ -1038,7 +1038,7 @@ export function StudentDiscoveryApp({
                       <button
                         type="button"
                         onClick={() => navigateTo('club-profile', 'club-ai')}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#0B0B0F] hover:bg-slate-800 px-4 py-2 rounded-xl transition-all cursor-pointer"
+                        className="on-dark inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#0033A1] hover:bg-[#011D49] px-4 py-2 rounded-xl transition-all cursor-pointer"
                       >
                         <span>Explore AI Club Profile</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -1047,14 +1047,14 @@ export function StudentDiscoveryApp({
                   </div>
 
                   {/* TILE 2: Live Upcoming Event Radar (Dynamic next event) */}
-                  <div className="bg-gradient-to-br from-[#0B0B0F] via-[#14141C] to-[#0B0B0F] rounded-3xl border border-white/10 p-6 sm:p-7 text-white shadow-md relative overflow-hidden flex flex-col justify-between">
+                  <div className="bg-gradient-to-br on-dark from-[#0033A1] via-[#0033A1] to-[#011D49] rounded-3xl border border-white/10 p-6 sm:p-7 text-white shadow-md relative overflow-hidden flex flex-col justify-between">
 
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-[#C4F500]/10 rounded-full blur-3xl pointer-events-none" />
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-[#FFB71B]/10 rounded-full blur-3xl pointer-events-none" />
 
                     <div className="relative z-10">
                       <div className="flex items-center justify-between gap-2 mb-3">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#C4F500]/15 text-[#C4F500] border border-[#C4F500]/30">
-                          <Clock className="w-3 h-3 text-[#C4F500]" />
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FFB71B]/15 text-[#FFB71B] border border-[#FFB71B]/30">
+                          <Clock className="w-3 h-3 text-[#FFB71B]" />
                           Next Up on Campus
                         </span>
                         <span className="text-xs font-mono text-slate-300">
@@ -1072,11 +1072,11 @@ export function StudentDiscoveryApp({
 
                       <div className="mt-4 space-y-1.5 text-xs text-slate-300">
                         <div className="flex items-center gap-2">
-                          <Calendar className="w-3.5 h-3.5 text-[#C4F500] shrink-0" />
+                          <Calendar className="w-3.5 h-3.5 text-[#FFB71B] shrink-0" />
                           <span>{liveNextEvent?.time} {getCampusTimeZoneLabel(liveNextEvent?.date)} · {liveNextEvent?.format}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <MapPin className="w-3.5 h-3.5 text-[#C4F500] shrink-0" />
+                          <MapPin className="w-3.5 h-3.5 text-[#FFB71B] shrink-0" />
                           <span className="truncate">{liveNextEvent?.location}</span>
                         </div>
                       </div>
@@ -1086,7 +1086,7 @@ export function StudentDiscoveryApp({
                       <button
                         type="button"
                         onClick={() => navigateTo('events')}
-                        className="w-full py-2.5 px-3 bg-[#C4F500] hover:bg-[#b8e800] text-slate-950 font-extrabold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full py-2.5 px-3 bg-[#FFB71B] hover:bg-[#FFB71B]/85 text-slate-950 font-extrabold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <span>View All {upcomingEvents.length} Upcoming Events</span>
                         <ChevronRight className="w-4 h-4" />
@@ -1099,11 +1099,11 @@ export function StudentDiscoveryApp({
                 {/* SCREENSHOT 4: CALENDAR HIGHLIGHTS                                         */}
                 {/* ========================================================================= */}
                 <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                  <div className="bg-gradient-to-br from-[#0B0B0F] via-[#14141C] to-[#0B0B0F] rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-white/10">
+                  <div className="bg-gradient-to-br on-dark from-[#0033A1] via-[#0033A1] to-[#011D49] rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-white/10">
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
                       <div>
                         <div className="flex items-center gap-2 flex-wrap mb-1">
-                          <span className="text-xs font-bold uppercase tracking-wider text-[#C4F500]">
+                          <span className="text-xs font-bold uppercase tracking-wider text-[#FFB71B]">
                             Calendar Highlights
                           </span>
                           <span className="text-[11px] text-slate-400 font-mono">
@@ -1124,7 +1124,7 @@ export function StudentDiscoveryApp({
                             onClick={() => setHomeCalendarView('cards')}
                             className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                               homeCalendarView === 'cards'
-                                ? 'bg-[#C4F500] text-slate-950 shadow-xs font-bold'
+                                ? 'bg-[#FFB71B] text-slate-950 shadow-xs font-bold'
                                 : 'text-slate-300 hover:text-white'
                             }`}
                           >
@@ -1135,7 +1135,7 @@ export function StudentDiscoveryApp({
                             onClick={() => setHomeCalendarView('calendar')}
                             className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
                               homeCalendarView === 'calendar'
-                                ? 'bg-[#C4F500] text-slate-950 shadow-xs font-bold'
+                                ? 'bg-[#FFB71B] text-slate-950 shadow-xs font-bold'
                                 : 'text-slate-300 hover:text-white'
                             }`}
                           >
@@ -1147,7 +1147,7 @@ export function StudentDiscoveryApp({
                         <button
                           type="button"
                           onClick={() => navigateTo('events')}
-                          className="text-xs sm:text-sm font-semibold text-[#C4F500] hover:underline flex items-center gap-1 cursor-pointer"
+                          className="text-xs sm:text-sm font-semibold text-[#FFB71B] hover:underline flex items-center gap-1 cursor-pointer"
                         >
                           <span>View all events ({upcomingEvents.length})</span>
                           <ArrowRight className="w-4 h-4" />
@@ -1158,7 +1158,7 @@ export function StudentDiscoveryApp({
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition-all cursor-pointer"
                         >
-                          <Calendar className="w-3.5 h-3.5 text-[#C4F500]" />
+                          <Calendar className="w-3.5 h-3.5 text-[#FFB71B]" />
                           <span>Student Life Calendar</span>
                           <ExternalLink className="w-3 h-3 opacity-80" />
                         </a>
@@ -1181,7 +1181,7 @@ export function StudentDiscoveryApp({
                             className="bg-white/5 border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col justify-between hover:bg-white/10 transition-all"
                           >
                             <div>
-                              <div className="flex items-center justify-between text-xs text-[#C4F500] mb-2 font-mono">
+                              <div className="flex items-center justify-between text-xs text-[#FFB71B] mb-2 font-mono">
                                 <span>{ev.date}</span>
                                 <span>{ev.time} {getCampusTimeZoneLabel(ev.date)}</span>
                               </div>
@@ -1190,7 +1190,7 @@ export function StudentDiscoveryApp({
                                 Hosted by {ev.clubName}
                               </p>
                               <div className="flex items-center gap-1.5 text-xs text-slate-300 mt-2">
-                                <MapPin className="w-3.5 h-3.5 text-[#C4F500] shrink-0" />
+                                <MapPin className="w-3.5 h-3.5 text-[#FFB71B] shrink-0" />
                                 <span>{ev.format} · {formatEventLocationLabel(ev.format, ev.location)}</span>
                               </div>
                             </div>
@@ -1199,7 +1199,7 @@ export function StudentDiscoveryApp({
                               <button
                                 type="button"
                                 onClick={() => navigateTo('club-profile', ev.clubId)}
-                                className="text-xs font-semibold text-[#C4F500] hover:underline flex items-center gap-1 cursor-pointer"
+                                className="text-xs font-semibold text-[#FFB71B] hover:underline flex items-center gap-1 cursor-pointer"
                               >
                                 <span>View {ev.clubName.split(' ')[0]} Profile</span>
                                 <ArrowRight className="w-3.5 h-3.5" />
@@ -1263,8 +1263,8 @@ export function StudentDiscoveryApp({
                   <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-3">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0B0B0F] text-[#C4F500] border border-black">
-                          <Globe className="w-3 h-3 text-[#C4F500]" />
+                        <span className="on-dark inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0033A1] text-[#FFB71B] border border-[#0033A1]">
+                          <Globe className="w-3 h-3 text-[#FFB71B]" />
                           CUNY SPS OpenLab Hub
                         </span>
                         <span className="text-[11px] font-medium text-slate-500">Official Student Platform</span>
@@ -1340,7 +1340,7 @@ export function StudentDiscoveryApp({
                         href="https://openlab.sps.cuny.edu/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-bold text-slate-900 hover:text-black font-bold inline-flex items-center gap-1 group"
+                        className="font-bold text-slate-900 hover:text-[#011D49] font-bold inline-flex items-center gap-1 group"
                       >
                         <span>Visit OpenLab Main Site</span>
                         <ExternalLink className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
@@ -1349,13 +1349,13 @@ export function StudentDiscoveryApp({
                   </div>
 
                   {/* Office of Student Life Card */}
-                  <div className="bg-gradient-to-br from-[#0B0B0F] via-[#14141C] to-[#0B0B0F] rounded-3xl border border-white/10 p-6 sm:p-8 text-white shadow-md relative overflow-hidden flex flex-col justify-between">
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-[#C4F500]/10 rounded-full blur-3xl pointer-events-none" />
+                  <div className="bg-gradient-to-br on-dark from-[#0033A1] via-[#0033A1] to-[#011D49] rounded-3xl border border-white/10 p-6 sm:p-8 text-white shadow-md relative overflow-hidden flex flex-col justify-between">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-[#FFB71B]/10 rounded-full blur-3xl pointer-events-none" />
 
                     <div className="relative z-10">
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#C4F500]/15 text-[#C4F500] border border-[#C4F500]/30">
-                          <Shield className="w-3 h-3 text-[#C4F500]" />
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FFB71B]/15 text-[#FFB71B] border border-[#FFB71B]/30">
+                          <Shield className="w-3 h-3 text-[#FFB71B]" />
                           Office of Student Life
                         </span>
                         <span className="text-xs text-slate-400">Co-Curricular &amp; Leadership Hub</span>
@@ -1375,11 +1375,11 @@ export function StudentDiscoveryApp({
                           rel="noopener noreferrer"
                           className="p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 transition-all flex items-start gap-3 group cursor-pointer"
                         >
-                          <div className="w-8 h-8 rounded-xl bg-[#C4F500]/15 text-[#C4F500] flex items-center justify-center shrink-0 border border-[#C4F500]/30">
+                          <div className="w-8 h-8 rounded-xl bg-[#FFB71B]/15 text-[#FFB71B] flex items-center justify-center shrink-0 border border-[#FFB71B]/30">
                             <Users className="w-4 h-4" />
                           </div>
                           <div>
-                            <div className="text-xs sm:text-sm font-bold text-white group-hover:text-[#C4F500] flex items-center gap-1">
+                            <div className="text-xs sm:text-sm font-bold text-white group-hover:text-[#FFB71B] flex items-center gap-1">
                               <span>Student Clubs &amp; Orgs Directory</span>
                               <ExternalLink className="w-2.5 h-2.5 opacity-60" />
                             </div>
@@ -1393,11 +1393,11 @@ export function StudentDiscoveryApp({
                           rel="noopener noreferrer"
                           className="p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 transition-all flex items-start gap-3 group cursor-pointer"
                         >
-                          <div className="w-8 h-8 rounded-xl bg-[#C4F500]/15 text-[#C4F500] flex items-center justify-center shrink-0 border border-[#C4F500]/30">
+                          <div className="w-8 h-8 rounded-xl bg-[#FFB71B]/15 text-[#FFB71B] flex items-center justify-center shrink-0 border border-[#FFB71B]/30">
                             <Calendar className="w-4 h-4" />
                           </div>
                           <div>
-                            <div className="text-xs sm:text-sm font-bold text-white group-hover:text-[#C4F500] flex items-center gap-1">
+                            <div className="text-xs sm:text-sm font-bold text-white group-hover:text-[#FFB71B] flex items-center gap-1">
                               <span>Student Life Calendar</span>
                               <ExternalLink className="w-2.5 h-2.5 opacity-60" />
                             </div>
@@ -1447,7 +1447,7 @@ export function StudentDiscoveryApp({
                         href="https://sps.cuny.edu/student-services/student-life"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-bold text-[#C4F500] hover:underline inline-flex items-center gap-1"
+                        className="font-bold text-[#FFB71B] hover:underline inline-flex items-center gap-1"
                       >
                         <span>Official Student Life Page</span>
                         <ExternalLink className="w-3 h-3" />
@@ -1465,7 +1465,7 @@ export function StudentDiscoveryApp({
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-8 space-y-8">
                 {/* Page Header */}
                 <div>
-                  <div className="inline-flex items-center gap-2 text-xs font-semibold px-2.5 py-1 bg-[#0B0B0F] text-[#C4F500] border border-black rounded-full mb-2">
+                  <div className="on-dark inline-flex items-center gap-2 text-xs font-semibold px-2.5 py-1 bg-[#0033A1] text-[#FFB71B] border border-[#0033A1] rounded-full mb-2">
                     <span>Student Directory</span>
                   </div>
                   <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -1486,7 +1486,7 @@ export function StudentDiscoveryApp({
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search clubs by name, category, topic, or keyword..."
-                      className="w-full pl-11 pr-10 py-3 text-sm bg-white border border-slate-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0B0B0F] focus:border-transparent min-h-[44px]"
+                      className="w-full pl-11 pr-10 py-3 text-sm bg-white border border-slate-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0033A1] focus:border-transparent min-h-[44px]"
                       aria-label="Search clubs by name or keyword"
                     />
                     {searchQuery && (
@@ -1509,7 +1509,7 @@ export function StudentDiscoveryApp({
                         type="button"
                         onClick={() => setSelectedCategory(cat)}
                         className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer min-h-[36px] flex items-center gap-1 ${selectedCategory === cat
-                          ? 'bg-[#0B0B0F] text-[#C4F500] font-bold shadow-xs border border-black'
+                          ? 'bg-white text-[#0033A1] ring-2 ring-inset ring-[#0033A1] font-bold shadow-xs border border-[#0033A1]'
                           : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-400 hover:text-slate-900'
                           }`}
                       >
@@ -1630,7 +1630,7 @@ export function StudentDiscoveryApp({
                                   const badgeStyle = isWhatsApp
                                     ? 'bg-[#0F7A3E] hover:bg-[#0B6131] text-white'
                                     : isTikTok
-                                      ? 'bg-slate-900 hover:bg-black text-white'
+                                      ? 'bg-slate-900 hover:bg-[#0033A1] text-white'
                                       : isFacebook
                                         ? 'bg-blue-600 hover:bg-blue-700 text-white'
                                         : isInstagram
@@ -1679,7 +1679,7 @@ export function StudentDiscoveryApp({
                           <button
                             type="button"
                             onClick={() => navigateTo('club-profile', club.clubId)}
-                            className="flex-1 min-h-[44px] py-2.5 px-3 bg-[#0B0B0F] hover:bg-slate-800 text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer group"
+                            className="on-dark flex-1 min-h-[44px] py-2.5 px-3 bg-[#0033A1] hover:bg-[#011D49] text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer group"
                           >
                             <span>View club</span>
                             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -1734,7 +1734,7 @@ export function StudentDiscoveryApp({
                   <button
                     type="button"
                     onClick={() => navigateTo('clubs')}
-                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-800 hover:text-black px-3 py-2 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer min-h-[44px]"
+                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-800 hover:text-[#011D49] px-3 py-2 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer min-h-[44px]"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>Back to club directory</span>
@@ -1792,9 +1792,9 @@ export function StudentDiscoveryApp({
                   </div>
 
                   {/* Who It Welcomes Callout (Required in Build Specs) */}
-                  <div className="bg-slate-900 text-white border border-slate-800 rounded-2xl p-5">
+                  <div className="on-dark bg-slate-900 text-white border border-slate-800 rounded-2xl p-5">
                     <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-[#0B0B0F] text-[#C4F500] border border-[#C4F500]/30 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                      <div className="on-dark w-8 h-8 rounded-lg bg-[#0033A1] text-[#FFB71B] border border-[#FFB71B]/30 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                         <Users className="w-4 h-4" />
                       </div>
                       <div>
@@ -1853,7 +1853,7 @@ export function StudentDiscoveryApp({
                                 ? 'bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] hover:opacity-95 text-white shadow-pink-200'
                                 : isLinkedIn
                                   ? 'bg-[#0A66C2] hover:bg-[#095196] text-white shadow-sky-200'
-                                  : 'bg-[#0B0B0F] hover:bg-slate-800 text-white shadow-slate-300';
+                                  : 'bg-[#0033A1] hover:bg-[#011D49] text-white shadow-slate-300';
 
                         return (
                           <div
@@ -1943,7 +1943,7 @@ export function StudentDiscoveryApp({
                       href="https://openlab.sps.cuny.edu/groups/cuny-sps-student-life/events/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:text-black font-bold bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-200 transition-colors self-start sm:self-auto cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:text-[#011D49] font-bold bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-200 transition-colors self-start sm:self-auto cursor-pointer"
                     >
                       <Calendar className="w-3.5 h-3.5 text-slate-700" />
                       <span>CUNY SPS Student Life Calendar</span>
@@ -2176,7 +2176,7 @@ export function StudentDiscoveryApp({
                               setShowEmailOtpModal(true);
                             }
                           }}
-                          className="w-full py-2.5 px-4 rounded-xl bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold transition-colors cursor-pointer"
+                          className="on-dark w-full py-2.5 px-4 rounded-xl bg-[#0033A1] hover:bg-[#011D49] text-white text-xs font-bold transition-colors cursor-pointer"
                         >
                           {canAccessSelectedClubCommunity
                             ? 'Open Club Forum in Dashboard'
@@ -2290,10 +2290,10 @@ export function StudentDiscoveryApp({
                 </div>
 
                 {/* Official School Join & Inquiry Form */}
-                <div className="bg-gradient-to-br from-[#0B0B0F] via-[#14141C] to-[#0B0B0F] rounded-3xl p-6 sm:p-8 text-white space-y-5 border border-white/10 shadow-xl relative overflow-hidden">
+                <div className="bg-gradient-to-br on-dark from-[#0033A1] via-[#0033A1] to-[#011D49] rounded-3xl p-6 sm:p-8 text-white space-y-5 border border-white/10 shadow-xl relative overflow-hidden">
                   <div className="max-w-2xl space-y-2">
-                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 text-[#C4F500] text-[11px] font-bold tracking-wide uppercase">
-                      <Shield className="w-3.5 h-3.5 text-[#C4F500]" />
+                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 text-[#FFB71B] text-[11px] font-bold tracking-wide uppercase">
+                      <Shield className="w-3.5 h-3.5 text-[#FFB71B]" />
                       <span>In-App Membership &amp; Official School Forms</span>
                     </div>
                     <h3 className="text-xl sm:text-2xl font-bold text-white">
@@ -2321,7 +2321,7 @@ export function StudentDiscoveryApp({
                       href={selectedClub.joinUrl || "https://sps.cuny.edu/student-success/student-life/student-clubs-and-organizations"}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-6 py-3.5 bg-[#C4F500] hover:bg-[#b8e800] text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 group cursor-pointer"
+                      className="px-6 py-3.5 bg-[#FFB71B] hover:bg-[#FFB71B]/85 text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 group cursor-pointer"
                     >
                       <span>Open External Form</span>
                       <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -2384,7 +2384,7 @@ export function StudentDiscoveryApp({
                       href="https://openlab.sps.cuny.edu/groups/cuny-sps-student-life/events/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] text-xs sm:text-sm font-bold rounded-xl border border-black shadow-md hover:shadow-lg transition-all cursor-pointer shrink-0"
+                      className="on-dark inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0033A1] hover:bg-[#011D49] text-[#FFB71B] text-xs sm:text-sm font-bold rounded-xl border border-[#0033A1] shadow-md hover:shadow-lg transition-all cursor-pointer shrink-0"
                     >
                       <Calendar className="w-4 h-4 text-[#FFB81C]" />
                       <span>Open Student Life Calendar</span>
@@ -2395,8 +2395,8 @@ export function StudentDiscoveryApp({
 
                 {/* Executive / Admin Calendar Sync & Publishing Controls (Restricted to Leaders and Admins) */}
                 {Boolean(currentUser && (currentUser.roleLayer === 'LEADER' || currentUser.roleLayer === 'ADMIN')) && (
-                  <div className="bg-gradient-to-br from-[#0B0B0F] via-[#14141C] to-[#0A0A0E] rounded-3xl p-6 sm:p-7 text-white border border-white/10 shadow-xl relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-80 h-80 bg-[#C4F500]/10 rounded-full blur-3xl pointer-events-none" />
+                  <div className="bg-gradient-to-br on-dark from-[#0033A1] via-[#0033A1] to-[#011D49] rounded-3xl p-6 sm:p-7 text-white border border-white/10 shadow-xl relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-80 h-80 bg-[#FFB71B]/10 rounded-full blur-3xl pointer-events-none" />
 
                     <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                       <div className="space-y-2 max-w-2xl">
@@ -2418,7 +2418,7 @@ export function StudentDiscoveryApp({
                         <div className="flex items-center gap-3 pt-1 text-xs text-slate-400 flex-wrap">
                           <span>Status: <strong className="text-white">{lastSyncTime}</strong></span>
                           <span>·</span>
-                          <span>Campus Date: <strong className="text-[#C4F500] font-mono">{currentCampusDate} (EST)</strong></span>
+                          <span>Campus Date: <strong className="text-[#FFB71B] font-mono">{currentCampusDate} (EST)</strong></span>
                           <span>·</span>
                           <span className="text-emerald-400">Daily Midnight Refresh Active</span>
                         </div>
@@ -2429,7 +2429,7 @@ export function StudentDiscoveryApp({
                         <button
                           type="button"
                           onClick={handleDownloadAllIcs}
-                          className="px-4 py-2.5 bg-[#C4F500] hover:bg-[#b8e800] text-slate-950 font-extrabold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                          className="px-4 py-2.5 bg-[#FFB71B] hover:bg-[#FFB71B]/85 text-slate-950 font-extrabold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                         >
                           <CalendarCheck className="w-4 h-4 text-slate-950" />
                           <span>Subscribe to All Events (.ics)</span>
@@ -2442,14 +2442,14 @@ export function StudentDiscoveryApp({
                             disabled={calendarSyncStatus === 'syncing'}
                             className="flex-1 px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs rounded-xl border border-white/15 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                           >
-                            <RefreshCw className={`w-3.5 h-3.5 text-[#C4F500] ${calendarSyncStatus === 'syncing' ? 'animate-spin' : ''}`} />
+                            <RefreshCw className={`w-3.5 h-3.5 text-[#FFB71B] ${calendarSyncStatus === 'syncing' ? 'animate-spin' : ''}`} />
                             <span>{calendarSyncStatus === 'syncing' ? 'Refreshing...' : 'Refresh Catalog'}</span>
                           </button>
 
                           <button
                             type="button"
                             onClick={() => setShowAddEventModal(true)}
-                            className="flex-1 px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-[#C4F500] font-bold text-xs rounded-xl border border-[#C4F500]/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                            className="flex-1 px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-[#FFB71B] font-bold text-xs rounded-xl border border-[#FFB71B]/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Add Event</span>
@@ -2475,8 +2475,8 @@ export function StudentDiscoveryApp({
                       onClick={() => setEventsCalendarView('master-list')}
                       className={`px-3.5 py-2 rounded-lg transition-all cursor-pointer ${
                         eventsCalendarView === 'master-list'
-                          ? 'bg-[#0B0B0F] text-[#C4F500] shadow-sm font-bold'
-                          : 'text-slate-700 hover:text-black'
+                          ? 'bg-white text-[#0033A1] ring-2 ring-inset ring-[#0033A1] shadow-sm font-bold'
+                          : 'text-slate-700 hover:text-[#011D49]'
                       }`}
                     >
                       Master Event Discovery
@@ -2486,8 +2486,8 @@ export function StudentDiscoveryApp({
                       onClick={() => setEventsCalendarView('calendar')}
                       className={`px-3.5 py-2 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
                         eventsCalendarView === 'calendar'
-                          ? 'bg-[#0B0B0F] text-[#C4F500] shadow-sm font-bold'
-                          : 'text-slate-700 hover:text-black'
+                          ? 'bg-white text-[#0033A1] ring-2 ring-inset ring-[#0033A1] shadow-sm font-bold'
+                          : 'text-slate-700 hover:text-[#011D49]'
                       }`}
                     >
                       <Calendar className="w-3.5 h-3.5" />
@@ -2515,7 +2515,7 @@ export function StudentDiscoveryApp({
                       value={eventSearch}
                       onChange={(e) => setEventSearch(e.target.value)}
                       placeholder="Search events by topic, club, or format..."
-                      className="w-full pl-11 pr-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0B0B0F] min-h-[44px]"
+                      className="w-full pl-11 pr-4 py-2.5 text-sm bg-white border border-slate-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0033A1] min-h-[44px]"
                       aria-label="Search events"
                     />
                   </div>
@@ -2527,12 +2527,12 @@ export function StudentDiscoveryApp({
                       onClick={() => setEventsFilter('upcoming')}
                       className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                         eventsFilter === 'upcoming'
-                          ? 'bg-[#0B0B0F] text-[#C4F500] shadow-sm'
-                          : 'text-slate-700 hover:text-black hover:bg-white/60'
+                          ? 'bg-white text-[#0033A1] ring-2 ring-inset ring-[#0033A1] shadow-sm'
+                          : 'text-slate-700 hover:text-[#011D49] hover:bg-white/60'
                       }`}
                     >
                       <span>Upcoming</span>
-                      <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${eventsFilter === 'upcoming' ? 'bg-white/20 text-white' : 'bg-slate-300 text-slate-800'}`}>
+                      <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${eventsFilter === 'upcoming' ? 'bg-[#0033A1] text-white' : 'bg-slate-300 text-slate-800'}`}>
                         {upcomingEvents.length}
                       </span>
                     </button>
@@ -2542,12 +2542,12 @@ export function StudentDiscoveryApp({
                       onClick={() => setEventsFilter('past')}
                       className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                         eventsFilter === 'past'
-                          ? 'bg-[#0B0B0F] text-[#C4F500] shadow-sm'
-                          : 'text-slate-700 hover:text-black hover:bg-white/60'
+                          ? 'bg-white text-[#0033A1] ring-2 ring-inset ring-[#0033A1] shadow-sm'
+                          : 'text-slate-700 hover:text-[#011D49] hover:bg-white/60'
                       }`}
                     >
                       <span>Past</span>
-                      <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${eventsFilter === 'past' ? 'bg-white/20 text-white' : 'bg-slate-300 text-slate-800'}`}>
+                      <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${eventsFilter === 'past' ? 'bg-[#0033A1] text-white' : 'bg-slate-300 text-slate-800'}`}>
                         {pastEvents.length}
                       </span>
                     </button>
@@ -2557,12 +2557,12 @@ export function StudentDiscoveryApp({
                       onClick={() => setEventsFilter('all')}
                       className={`px-3 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                         eventsFilter === 'all'
-                          ? 'bg-[#0B0B0F] text-[#C4F500] shadow-sm'
-                          : 'text-slate-700 hover:text-black hover:bg-white/60'
+                          ? 'bg-white text-[#0033A1] ring-2 ring-inset ring-[#0033A1] shadow-sm'
+                          : 'text-slate-700 hover:text-[#011D49] hover:bg-white/60'
                       }`}
                     >
                       <span>All Catalog</span>
-                      <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${eventsFilter === 'all' ? 'bg-white/20 text-white' : 'bg-slate-300 text-slate-800'}`}>
+                      <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${eventsFilter === 'all' ? 'bg-[#0033A1] text-white' : 'bg-slate-300 text-slate-800'}`}>
                         {allEvents.length}
                       </span>
                     </button>
@@ -2583,13 +2583,13 @@ export function StudentDiscoveryApp({
                             className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group flex flex-col"
                           >
                             {/* Sleek Spotlight Banner */}
-                            <div className="relative p-6 sm:p-8 bg-gradient-to-br from-[#0B0B0F] via-[#14141C] to-[#0A0A0E] text-white overflow-hidden border-b border-slate-200">
-                              <div className="absolute top-0 right-0 w-64 h-64 bg-[#C4F500]/10 rounded-full blur-3xl pointer-events-none" />
+                            <div className="relative p-6 sm:p-8 bg-gradient-to-br on-dark from-[#0033A1] via-[#0033A1] to-[#011D49] text-white overflow-hidden border-b border-slate-200">
+                              <div className="absolute top-0 right-0 w-64 h-64 bg-[#FFB71B]/10 rounded-full blur-3xl pointer-events-none" />
 
                               <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                                 {/* Date Block */}
                                 <div className="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex flex-col items-center justify-center text-center shadow-lg shrink-0">
-                                  <span className="text-[10px] font-bold text-[#C4F500] uppercase tracking-wider">
+                                  <span className="text-[10px] font-bold text-[#FFB71B] uppercase tracking-wider">
                                     {new Date(ev.date + 'T12:00:00Z').toLocaleString('en-US', { month: 'short' })}
                                   </span>
                                   <span className="text-2xl font-extrabold text-white leading-none mt-0.5">
@@ -2602,7 +2602,7 @@ export function StudentDiscoveryApp({
                                   <span className={`px-3 py-1 rounded-full text-xs font-extrabold shadow-sm ${dateBadge.badgeStyle}`}>
                                     {dateBadge.label}
                                   </span>
-                                  <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-[#C4F500] text-slate-950 shadow-sm">
+                                  <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-[#FFB71B] text-slate-950 shadow-sm">
                                     Spotlight Event
                                   </span>
                                 </div>
@@ -2611,7 +2611,7 @@ export function StudentDiscoveryApp({
                               {/* Header Info */}
                               <div className="relative z-10 text-white">
                                 <div className="flex items-center gap-2 mb-1">
-                                  <span className="text-xs font-bold text-[#C4F500] uppercase tracking-wider">
+                                  <span className="text-xs font-bold text-[#FFB71B] uppercase tracking-wider">
                                     {ev.clubName}
                                   </span>
                                   <span className="opacity-60">·</span>
@@ -2663,10 +2663,10 @@ export function StudentDiscoveryApp({
                                   href={getGoogleCalendarUrl(ev)}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="px-3.5 py-2.5 bg-[#0B0B0F] hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer min-h-[44px] flex items-center justify-center gap-1.5"
+                                  className="on-dark px-3.5 py-2.5 bg-[#0033A1] hover:bg-[#011D49] text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer min-h-[44px] flex items-center justify-center gap-1.5"
                                   title="Add to Google Calendar"
                                 >
-                                  <Calendar className="w-3.5 h-3.5 text-[#C4F500]" />
+                                  <Calendar className="w-3.5 h-3.5 text-[#FFB71B]" />
                                   <span>Google Cal</span>
                                 </a>
                                 <a
@@ -2719,7 +2719,7 @@ export function StudentDiscoveryApp({
                                 <button
                                   type="button"
                                   onClick={() => navigateTo('club-profile', ev.clubId)}
-                                  className="text-xs font-bold text-slate-900 hover:text-black hover:underline cursor-pointer"
+                                  className="text-xs font-bold text-slate-900 hover:text-[#011D49] hover:underline cursor-pointer"
                                 >
                                   {ev.clubName}
                                 </button>
@@ -2770,10 +2770,10 @@ export function StudentDiscoveryApp({
                               href={getGoogleCalendarUrl(ev)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="px-3 py-2 bg-[#0B0B0F] hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer min-h-[40px] flex items-center justify-center gap-1"
+                              className="on-dark px-3 py-2 bg-[#0033A1] hover:bg-[#011D49] text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer min-h-[40px] flex items-center justify-center gap-1"
                               title="Add to Google Calendar"
                             >
-                              <Calendar className="w-3.5 h-3.5 text-[#C4F500]" />
+                              <Calendar className="w-3.5 h-3.5 text-[#FFB71B]" />
                               <span>Google</span>
                             </a>
                             <a
@@ -2894,8 +2894,8 @@ export function StudentDiscoveryApp({
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-in fade-in duration-200">
                 {/* Header */}
                 <div>
-                  <div className="inline-flex items-center gap-2 text-xs font-semibold px-2.5 py-1 bg-[#0B0B0F] text-[#C4F500] border border-black rounded-full mb-2">
-                    <Globe className="w-3.5 h-3.5 text-[#C4F500]" />
+                  <div className="on-dark inline-flex items-center gap-2 text-xs font-semibold px-2.5 py-1 bg-[#0033A1] text-[#FFB71B] border border-[#0033A1] rounded-full mb-2">
+                    <Globe className="w-3.5 h-3.5 text-[#FFB71B]" />
                     <span>Campus Services &amp; Portals</span>
                   </div>
                   <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -2923,7 +2923,7 @@ export function StudentDiscoveryApp({
                         href="https://openlab.sps.cuny.edu/groups/type/club/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900 hover:text-black"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900 hover:text-[#011D49]"
                       >
                         <span>Visit Organizations Hub</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -3026,7 +3026,7 @@ export function StudentDiscoveryApp({
                   <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
                     <div>
                       <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center mb-4">
-                        <Users className="w-6 h-6 text-[#0B0B0F]" />
+                        <Users className="w-6 h-6 text-[#011D49]" />
                       </div>
                       <h3 className="font-bold text-slate-900 text-base">CUNY SPS Clubs Directory</h3>
                       <p className="text-xs text-slate-600 mt-2 leading-relaxed">
@@ -3038,7 +3038,7 @@ export function StudentDiscoveryApp({
                         href="https://sps.cuny.edu/student-success/student-life/student-clubs-and-organizations"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900 hover:text-black font-bold"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900 hover:text-[#011D49] font-bold"
                       >
                         <span>View Official Directory</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -3156,7 +3156,7 @@ export function StudentDiscoveryApp({
             aria-label="Mobile Navigation Sidebar"
           >
             {/* Drawer Header */}
-            <div className="p-4 border-b border-slate-800 flex items-center justify-between bg-[#0B0B0F] text-white sticky top-0 z-20">
+            <div className="on-dark p-4 border-b border-slate-800 flex items-center justify-between bg-[#0033A1] text-white sticky top-0 z-20">
               <div className="flex items-center gap-3">
                 <img
                   src="./club-social-hub-mark.svg"
@@ -3232,7 +3232,7 @@ export function StudentDiscoveryApp({
                       setMobileMenuOpen(false);
                       onOpenRoleModal?.();
                     }}
-                    className="w-full py-2 px-3 bg-[#C4F500] hover:bg-[#b8e800] text-slate-950 font-black text-xs rounded-lg flex items-center justify-center gap-1.5 shadow-2xs"
+                    className="w-full py-2 px-3 bg-[#FFB71B] hover:bg-[#FFB71B]/85 text-slate-950 font-black text-xs rounded-lg flex items-center justify-center gap-1.5 shadow-2xs"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Switch Demo Role</span>
@@ -3244,7 +3244,7 @@ export function StudentDiscoveryApp({
                       setMobileMenuOpen(false);
                       setShowEmailOtpModal(true);
                     }}
-                    className="w-full py-2 px-3 bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold rounded-lg text-center flex items-center justify-center gap-1.5 shadow-2xs"
+                    className="on-dark w-full py-2 px-3 bg-[#0033A1] hover:bg-[#011D49] text-white text-xs font-bold rounded-lg text-center flex items-center justify-center gap-1.5 shadow-2xs"
                   >
                     <Mail className="w-3.5 h-3.5 text-amber-300" />
                     <span>Sign in with CUNY Email</span>
@@ -3274,12 +3274,12 @@ export function StudentDiscoveryApp({
                   type="button"
                   onClick={() => { navigateTo('home'); setMobileMenuOpen(false); }}
                   className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${currentTab === 'home'
-                    ? 'bg-slate-900 text-[#C4F500] font-bold border-l-4 border-[#C4F500] shadow-xs'
+                    ? 'bg-white text-[#0033A1] font-bold ring-2 ring-inset ring-[#0033A1] shadow-xs'
                     : 'text-slate-700 hover:bg-slate-50'
                     }`}
                 >
                   <div className="flex items-center gap-3">
-                    <Compass className="w-4 h-4 text-[#C4F500]" />
+                    <Compass className="w-4 h-4 text-[#0033A1]" />
                     <span>Home / Overview</span>
                   </div>
                   <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -3289,7 +3289,7 @@ export function StudentDiscoveryApp({
                   type="button"
                   onClick={() => { navigateTo('clubs'); setMobileMenuOpen(false); }}
                   className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${currentTab === 'clubs' || currentTab === 'club-profile'
-                    ? 'bg-slate-900 text-[#C4F500] font-bold border-l-4 border-[#C4F500] shadow-xs'
+                    ? 'bg-white text-[#0033A1] font-bold ring-2 ring-inset ring-[#0033A1] shadow-xs'
                     : 'text-slate-700 hover:bg-slate-50'
                     }`}
                 >
@@ -3307,25 +3307,25 @@ export function StudentDiscoveryApp({
                   type="button"
                   onClick={() => { navigateTo('events'); setMobileMenuOpen(false); }}
                   className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${currentTab === 'events'
-                    ? 'bg-slate-900 text-[#C4F500] font-bold border-l-4 border-[#C4F500] shadow-xs'
+                    ? 'bg-white text-[#0033A1] font-bold ring-2 ring-inset ring-[#0033A1] shadow-xs'
                     : 'text-slate-700 hover:bg-slate-50'
                     }`}
                 >
                   <div className="flex items-center gap-3">
-                    <Calendar className="w-4 h-4 text-[#C4F500]" />
+                    <Calendar className="w-4 h-4 text-[#0033A1]" />
                     <div className="text-left">
                       <div>Campus Events</div>
                       <div className="text-[10px] text-slate-500 font-normal">Meetings &amp; Workshops</div>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 text-[10px] font-extrabold bg-[#C4F500]/20 text-[#C4F500] rounded-full">{upcomingEvents.length}</span>
+                  <span className="px-2 py-0.5 text-[10px] font-extrabold bg-[#FFB71B] text-[#011D49] rounded-full">{upcomingEvents.length}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => { navigateTo('resources'); setMobileMenuOpen(false); }}
                   className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${currentTab === 'resources'
-                    ? 'bg-slate-900 text-[#C4F500] font-bold border-l-4 border-[#C4F500] shadow-xs'
+                    ? 'bg-white text-[#0033A1] font-bold ring-2 ring-inset ring-[#0033A1] shadow-xs'
                     : 'text-slate-700 hover:bg-slate-50'
                     }`}
                 >
@@ -3431,16 +3431,16 @@ export function StudentDiscoveryApp({
                   <button
                     type="button"
                     onClick={() => { setMobileMenuOpen(false); handleInstallClick(); }}
-                    className="w-full flex items-center justify-between p-3 rounded-xl bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] shadow-sm transition-all cursor-pointer group text-left border border-slate-800"
+                    className="on-dark w-full flex items-center justify-between p-3 rounded-xl bg-[#0033A1] hover:bg-[#011D49] text-[#FFB71B] shadow-sm transition-all cursor-pointer group text-left border border-[#0033A1]"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-[#C4F500]/15 flex items-center justify-center text-[#C4F500] group-hover:scale-105 transition-transform">
+                      <div className="w-8 h-8 rounded-lg bg-[#FFB71B]/15 flex items-center justify-center text-[#FFB71B] group-hover:scale-105 transition-transform">
                         <Smartphone className="w-4 h-4" />
                       </div>
                       <div>
                         <div className="text-xs font-bold text-white flex items-center gap-1.5">
                           <span>Install App (Club Hub)</span>
-                          <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase tracking-wider bg-[#C4F500] text-slate-950">PWA</span>
+                          <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase tracking-wider bg-[#FFB71B] text-slate-950">PWA</span>
                         </div>
                         <div className="text-[10px] text-slate-400 font-normal">
                           Add to home screen for offline access
@@ -3491,8 +3491,8 @@ export function StudentDiscoveryApp({
           title="Browse Upcoming Events"
         >
           <div className={`w-12 h-10 rounded-2xl flex items-center justify-center shadow-md transition-all ${currentTab === 'events'
-            ? 'bg-[#C4F500] text-slate-950 shadow-[#C4F500]/40 scale-105'
-            : 'bg-[#0B0B0F] text-[#C4F500] border-2 border-[#C4F500]/50 shadow-md group-hover:scale-105'
+            ? 'bg-[#FFB71B] text-slate-950 shadow-[#FFB71B]/40 scale-105'
+            : 'bg-[#0033A1] text-[#FFB71B] border-2 border-[#FFB71B]/50 shadow-md group-hover:scale-105'
             }`}>
             <Calendar className="w-5 h-5" />
           </div>
@@ -3529,7 +3529,7 @@ export function StudentDiscoveryApp({
           <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 text-slate-900 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#0B0B0F] flex items-center justify-center text-[#C4F500]">
+                <div className="on-dark w-9 h-9 rounded-xl bg-[#0033A1] flex items-center justify-center text-[#FFB71B]">
                   <Smartphone className="w-5 h-5" />
                 </div>
                 <div>
@@ -3563,7 +3563,7 @@ export function StudentDiscoveryApp({
             <button
               type="button"
               onClick={() => setShowIosPrompt(false)}
-              className="w-full py-2.5 bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] font-bold text-xs rounded-xl transition-colors cursor-pointer"
+              className="on-dark w-full py-2.5 bg-[#0033A1] hover:bg-[#011D49] text-[#FFB71B] font-bold text-xs rounded-xl transition-colors cursor-pointer"
             >
               Got it
             </button>
@@ -3584,7 +3584,7 @@ export function StudentDiscoveryApp({
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 my-8 space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-[#0B0B0F] text-[#C4F500] flex items-center justify-center">
+                <div className="on-dark w-8 h-8 rounded-xl bg-[#0033A1] text-[#FFB71B] flex items-center justify-center">
                   <CalendarPlus className="w-4 h-4" />
                 </div>
                 <div>
@@ -3615,7 +3615,7 @@ export function StudentDiscoveryApp({
                   ref={addEventInputRef}
                   value={newEventClubId}
                   onChange={(e) => setNewEventClubId(e.target.value)}
-                  className="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0B0B0F]"
+                  className="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
                 >
                   {allowedEventClubs.map((c) => (
                     <option key={c.clubId} value={c.clubId}>
@@ -3634,7 +3634,7 @@ export function StudentDiscoveryApp({
                   value={newEventTitle}
                   onChange={(e) => setNewEventTitle(e.target.value)}
                   placeholder="e.g., General Body Meeting &amp; Guest Speaker"
-                  className="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0B0B0F]"
+                  className="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
                 />
               </div>
 
@@ -3647,7 +3647,7 @@ export function StudentDiscoveryApp({
                     required
                     value={newEventDate}
                     onChange={(e) => setNewEventDate(e.target.value)}
-                    className="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0B0B0F]"
+                    className="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
                   />
                 </div>
                 <div>
@@ -3659,7 +3659,7 @@ export function StudentDiscoveryApp({
                     value={newEventTime}
                     onChange={(e) => setNewEventTime(e.target.value)}
                     placeholder="e.g., 7:00 PM"
-                    className="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0B0B0F]"
+                    className="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
                   />
                 </div>
               </div>
@@ -3675,7 +3675,7 @@ export function StudentDiscoveryApp({
                       setNewEventFormat(nextFmt);
                       setNewEventLocation((prev) => resolveLocationOnFormatChange(nextFmt, prev));
                     }}
-                    className="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0B0B0F]"
+                    className="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
                   >
                     <option value="Virtual">Virtual (Zoom / Teams)</option>
                     <option value="In-Person">In-Person</option>
@@ -3690,7 +3690,7 @@ export function StudentDiscoveryApp({
                     value={newEventLocation}
                     onChange={(e) => setNewEventLocation(e.target.value)}
                     placeholder="e.g., Zoom (Virtual) or Room 402"
-                    className="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0B0B0F]"
+                    className="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
                   />
                 </div>
               </div>
@@ -3703,7 +3703,7 @@ export function StudentDiscoveryApp({
                   value={newEventUrl}
                   onChange={(e) => setNewEventUrl(e.target.value)}
                   placeholder="https://openlab.sps.cuny.edu/events/event/..."
-                  className="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0B0B0F]"
+                  className="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
                 />
               </div>
 
@@ -3715,7 +3715,7 @@ export function StudentDiscoveryApp({
                   value={newEventDescription}
                   onChange={(e) => setNewEventDescription(e.target.value)}
                   placeholder="Brief agenda or summary of what will take place..."
-                  className="w-full text-xs bg-white border border-slate-300 rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-[#0B0B0F]"
+                  className="w-full text-xs bg-white border border-slate-300 rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
                 />
               </div>
 
@@ -3736,7 +3736,7 @@ export function StudentDiscoveryApp({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] text-xs font-extrabold rounded-xl shadow-md transition-all cursor-pointer flex items-center gap-1.5"
+                  className="on-dark px-5 py-2.5 bg-[#0033A1] hover:bg-[#011D49] text-[#FFB71B] text-xs font-extrabold rounded-xl shadow-md transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <CalendarCheck className="w-4 h-4" />
                   <span>Save &amp; Add to Calendar</span>
@@ -3749,8 +3749,8 @@ export function StudentDiscoveryApp({
 
       {/* Floating Toast Notification */}
       {calendarToast && (
-        <div className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#0B0B0F] text-white px-5 py-3 rounded-2xl shadow-2xl border border-[#C4F500]/40 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4">
-          <CheckCircle2 className="w-5 h-5 text-[#C4F500] shrink-0" />
+        <div className="on-dark fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#0033A1] text-white px-5 py-3 rounded-2xl shadow-2xl border border-[#FFB71B]/40 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4">
+          <CheckCircle2 className="w-5 h-5 text-[#FFB71B] shrink-0" />
           <span className="text-xs sm:text-sm font-semibold">{calendarToast}</span>
           <button
             type="button"

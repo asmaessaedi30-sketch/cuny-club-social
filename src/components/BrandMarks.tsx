@@ -42,20 +42,20 @@ export function HubLogoMark({
   const sizeClass = HUB_SIZE_MAP[size];
   const isDarkTile = surface === 'ink' || surface === 'bare-light';
   const strokeColor =
-    surface === 'signal' ? '#0B0B0F' : isDarkTile ? '#FFFFFF' : '#0B0B0F';
+    surface === 'signal' ? '#011D49' : isDarkTile ? '#FFFFFF' : '#011D49';
   const accentColor =
     surface === 'signal'
-      ? '#0B0B0F'
+      ? '#011D49'
       : isDarkTile
-        ? '#C4F500'
-        : '#B4E600';
+        ? '#FFB71B'
+        : '#FFB71B';
   const tileBg =
     surface === 'ink'
-      ? '#0B0B0F'
+      ? '#0033A1'
       : surface === 'paper'
-        ? '#F4F4F2'
+        ? '#F0F1F1'
         : surface === 'signal'
-          ? '#C4F500'
+          ? '#FFB71B'
           : 'none';
 
   return (
@@ -72,7 +72,7 @@ export function HubLogoMark({
           height="64"
           rx="14"
           fill={tileBg}
-          stroke={surface === 'paper' ? '#CBD5E1' : undefined}
+          stroke={surface === 'paper' ? '#D8D7D6' : undefined}
           strokeWidth={surface === 'paper' ? '1.5' : undefined}
         />
       )}
@@ -155,14 +155,14 @@ export function HubLogoLockup({
       <div className="min-w-0">
         <div
           className={`font-brand font-extrabold tracking-tight leading-none flex items-baseline gap-0.5 whitespace-nowrap ${textSize} ${
-            isDark ? 'text-white' : 'text-[#0B0B0F]'
+            isDark ? 'text-white' : 'text-[#011D49]'
           }`}
         >
           <span>Club Social Hub</span>
           <span
             aria-hidden="true"
             className={`inline-block ${dotSize} ${
-              isDark ? 'bg-[#C4F500]' : 'bg-[#A6D600]'
+              isDark ? 'bg-[#FFB71B]' : 'bg-[#FFB71B]'
             }`}
           />
         </div>
@@ -244,7 +244,7 @@ export function ClubLogoMark({
           : undefined
       }
       className={`${sizeClass} rounded-full border ${
-        resolvedAccent ? '' : 'border-slate-200 bg-slate-100 text-[#004B87]'
+        resolvedAccent ? '' : 'border-slate-200 bg-slate-100 text-[#0033A1]'
       } font-mono font-bold flex items-center justify-center shrink-0 select-none`}
     >
       {initials || 'SPS'}

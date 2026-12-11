@@ -34,7 +34,7 @@ export function ClubAnalyticsView({ metrics }: ClubAnalyticsViewProps) {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
                   <div>
                     <div className="flex items-center gap-2.5">
-                      <BarChart3 className="w-4 h-4 text-[#004B87]" />
+                      <BarChart3 className="w-4 h-4 text-[#0033A1]" />
                       <h2 className="text-base font-bold text-slate-900">
                         {m.platform} · {m.handle}
                       </h2>
@@ -98,7 +98,7 @@ export function ClubAnalyticsView({ metrics }: ClubAnalyticsViewProps) {
                             {day.reach}
                           </div>
                           <div
-                            className="w-full max-w-[36px] bg-[#004B87] rounded-t"
+                            className="on-dark w-full max-w-[36px] bg-[#0033A1] rounded-t"
                             style={{ height: `${heightPct}%` }}
                             title={`${day.date}: ${day.reach} reach, ${day.engagement} engagements`}
                           />

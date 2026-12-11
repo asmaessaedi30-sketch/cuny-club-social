@@ -193,7 +193,7 @@ export function OfficerHandoverPanel({ clubId, onRefreshParent }: OfficerHandove
       <div className="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <ArrowRightLeft className="w-4 h-4 text-[#004B87] shrink-0" />
+            <ArrowRightLeft className="w-4 h-4 text-[#0033A1] shrink-0" />
             <h2 className="text-sm font-bold text-slate-900">
               Officer Handover &amp; Semester Transition Tool ({transition.fromSemester} →{' '}
               {transition.toSemester})
@@ -263,7 +263,7 @@ export function OfficerHandoverPanel({ clubId, onRefreshParent }: OfficerHandove
               <button
                 type="submit"
                 disabled={coSigning}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                className="on-dark inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>{coSigning ? 'Recording Co-Sign...' : 'Co-Sign Transition'}</span>
@@ -389,7 +389,7 @@ export function OfficerHandoverPanel({ clubId, onRefreshParent }: OfficerHandove
                   type="checkbox"
                   checked={archiveOutgoingAsAlumni}
                   onChange={(e) => setArchiveOutgoingAsAlumni(e.target.checked)}
-                  className="accent-[#004B87]"
+                  className="accent-[#0033A1]"
                 />
                 <span>Archive outgoing officer to Alumni status</span>
               </label>
@@ -399,7 +399,7 @@ export function OfficerHandoverPanel({ clubId, onRefreshParent }: OfficerHandove
                   type="checkbox"
                   checked={transferTasks}
                   onChange={(e) => setTransferTasks(e.target.checked)}
-                  className="accent-[#004B87]"
+                  className="accent-[#0033A1]"
                 />
                 <span>Transfer pending Club Project Tasks</span>
               </label>
@@ -409,7 +409,7 @@ export function OfficerHandoverPanel({ clubId, onRefreshParent }: OfficerHandove
                   type="checkbox"
                   checked={transferSocialCustody}
                   onChange={(e) => setTransferSocialCustody(e.target.checked)}
-                  className="accent-[#004B87]"
+                  className="accent-[#0033A1]"
                 />
                 <span>Transfer official social account custody</span>
               </label>
@@ -417,13 +417,13 @@ export function OfficerHandoverPanel({ clubId, onRefreshParent }: OfficerHandove
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200">
               <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#004B87] shrink-0" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#0033A1] shrink-0" />
                 <span>All role rotations &amp; custody handoffs are logged to the Student Life audit trail.</span>
               </div>
               <button
                 type="submit"
                 disabled={executing || activeMembers.length < 2 || outgoingUserId === incomingUserId}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                className="on-dark inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Users className="w-3.5 h-3.5" />
                 <span>{executing ? 'Rotating Officer...' : 'Execute Officer Handover'}</span>

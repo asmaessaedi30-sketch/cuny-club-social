@@ -154,7 +154,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
         <button
           type="button"
           onClick={() => setShowCreate(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="on-dark inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Create Approved Workspace</span>
@@ -202,7 +202,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g., CUNY SPS Health Informatics Society"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
             </div>
             <div>
@@ -215,7 +215,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
                 value={shortCode}
                 onChange={(e) => setShortCode(e.target.value)}
                 placeholder="e.g., HIS-SPS"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
             </div>
             <div>
@@ -223,7 +223,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#0033A1]"
               >
                 <option>Technology & Innovation</option>
                 <option>Academic & Research</option>
@@ -242,7 +242,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
                 value={facultyAdvisor}
                 onChange={(e) => setFacultyAdvisor(e.target.value)}
                 placeholder="e.g., Prof. Alex Morgan"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
             </div>
           </div>
@@ -255,7 +255,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Summarize the organization's student mission and communications purpose..."
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
             />
           </div>
           <div className="flex items-center justify-end gap-3 pt-2">
@@ -269,7 +269,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer"
+              className="on-dark px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer"
             >
               {busy ? 'Creating...' : 'Create & Activate Workspace'}
             </button>
@@ -357,7 +357,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
                           type="button"
                           disabled={busy}
                           onClick={() => void handleSaveBudgetCap(club.clubId)}
-                          className="px-2 py-1 text-[11px] font-medium text-white bg-[#004B87] rounded cursor-pointer"
+                          className="on-dark px-2 py-1 text-[11px] font-medium text-white bg-[#0033A1] rounded cursor-pointer"
                         >
                           Save
                         </button>
@@ -383,7 +383,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
                             setEditingBudgetClubId(club.clubId);
                             setBudgetCapInput(String(budget.allocatedUsd));
                           }}
-                          className="inline-flex items-center gap-1 text-[11px] text-[#004B87] hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[11px] text-[#0033A1] hover:underline cursor-pointer"
                         >
                           <DollarSign className="w-3 h-3" />
                           <span>Adjust Cap</span>
@@ -407,7 +407,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
                             prev === club.clubId ? null : club.clubId
                           )
                         }
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                         <span>{editingProfileClubId === club.clubId ? 'Close Editor' : 'Edit Profile'}</span>
@@ -415,7 +415,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
                       <button
                         type="button"
                         onClick={() => void handleToggleMembership(club.clubId)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
                       >
                         <Users className="w-3.5 h-3.5" />
                         <span>{inspectingClubId === club.clubId ? 'Hide Members' : 'View Membership'}</span>
@@ -423,7 +423,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
                       <button
                         type="button"
                         onClick={() => void handleExportCharterRenewal(club.clubId)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 hover:text-[#004B87] whitespace-nowrap cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 hover:text-[#0033A1] whitespace-nowrap cursor-pointer"
                         title="Download Student Life Annual Charter Renewal Dossier PDF"
                       >
                         <FileText className="w-3.5 h-3.5" />
@@ -442,7 +442,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
                           <button
                             type="button"
                             onClick={() => onOpenClubWorkspace(club.clubId)}
-                            className="text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                            className="text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
                           >
                             Inspect Portal
                           </button>
@@ -458,7 +458,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
                         <button
                           type="button"
                           onClick={() => void handleStatusChange(club.clubId, 'Active')}
-                          className="text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                          className="text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
                         >
                           Restore
                         </button>
@@ -475,7 +475,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
       {inspectingClubId && (() => {
         const targetClub = clubs.find((c) => c.clubId === inspectingClubId);
         return (
-          <section className="bg-white border border-[#004B87] rounded-lg overflow-hidden">
+          <section className="bg-white border border-[#0033A1] rounded-lg overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-200 bg-sky-50/50 flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">
@@ -519,7 +519,7 @@ export function AdminClubsView({ clubs, onRefresh, onOpenClubWorkspace }: AdminC
                         <td className="py-2.5 px-4">
                           <div>{formatRoleLabel(m.role)}</div>
                           {m.officerTitle && (
-                            <div className="text-[11px] text-[#004B87] font-medium">{m.officerTitle}</div>
+                            <div className="text-[11px] text-[#0033A1] font-medium">{m.officerTitle}</div>
                           )}
                         </td>
                         <td className="py-2.5 px-4 text-slate-600">

@@ -171,7 +171,7 @@ export function AdminUsersView({ clubs }: AdminUsersViewProps) {
             <button
               type="button"
               onClick={() => void handleRunIsolationCheck()}
-              className="px-3.5 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap cursor-pointer"
+              className="on-dark px-3.5 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap cursor-pointer"
             >
               Verify Access
             </button>

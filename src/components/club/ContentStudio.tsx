@@ -143,7 +143,7 @@ export function ContentStudio({
   // Promotional Graphic Card Builder state (AI-003)
   const [showGraphicBuilder, setShowGraphicBuilder] = useState(false);
   const [flyerTemplate, setFlyerTemplate] = useState<FlyerTemplate>('Workshop');
-  const [cardAccent, setCardAccent] = useState('#004B87');
+  const [cardAccent, setCardAccent] = useState('#0033A1');
   const [cardSubtitle, setCardSubtitle] = useState('Virtual Student Event · Open to All CUNY SPS');
 
   // Peer Review & Cross-Club Reshare state
@@ -345,7 +345,7 @@ export function ContentStudio({
       ctx.fillRect(0, 0, 1080, 1080);
       ctx.fillStyle = cardAccent;
       ctx.fillRect(0, 0, 44, 1080);
-      ctx.fillStyle = '#0F172A';
+      ctx.fillStyle = '#011D49';
       ctx.fillRect(44, 0, 1036, 220);
 
       ctx.fillStyle = '#93C5FD';
@@ -408,7 +408,7 @@ export function ContentStudio({
     }
 
     // Main Headline
-    ctx.fillStyle = '#0F172A';
+    ctx.fillStyle = '#011D49';
     ctx.font = '700 60px sans-serif';
     const leftPad = flyerTemplate === 'Panel Discussion' ? 96 : 72;
     const words = headline.split(' ');
@@ -427,20 +427,20 @@ export function ContentStudio({
     ctx.fillText(line.trim(), leftPad, y);
 
     // Subtitle & Date block
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = '#383838';
     ctx.font = '500 30px sans-serif';
     ctx.fillText(cardSubtitle, leftPad, y + 86);
 
-    ctx.fillStyle = '#E2E8F0';
+    ctx.fillStyle = '#D8D7D6';
     ctx.fillRect(leftPad, 804, 1080 - leftPad * 2, 184);
-    ctx.fillStyle = '#0F172A';
+    ctx.fillStyle = '#011D49';
     ctx.font = '600 28px sans-serif';
     ctx.fillText(
       `Date: ${eventDate || 'See Event Details'}   |   ${callToAction || 'RSVP via Student Life'}`,
       leftPad + 30,
       866
     );
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = '#383838';
     ctx.font = '500 22px sans-serif';
     ctx.fillText(
       `Recognized Organization: ${club.name} (${club.shortCode})`,
@@ -798,7 +798,7 @@ export function ContentStudio({
       )}
       {canDraft && <p role="status" className="text-xs font-medium text-slate-600">{dirty ? 'Unsaved changes — save your draft before leaving.' : 'No unsaved changes.'}</p>}
       {error && postId && canDraft && (
-        <button type="button" disabled={busy} className="text-sm font-semibold text-[#004B87] underline disabled:opacity-50"
+        <button type="button" disabled={busy} className="text-sm font-semibold text-[#0033A1] underline disabled:opacity-50"
           onClick={async () => {
             setBusy(true);
             try {
@@ -837,7 +837,7 @@ export function ContentStudio({
               <button
                 type="button"
                 onClick={() => setShowAiPanel((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#004B87] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0033A1] hover:underline cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{showAiPanel ? 'Hide AI Caption Helper' : 'AI Caption Helper'}</span>
@@ -877,7 +877,7 @@ export function ContentStudio({
                   type="button"
                   disabled={aiLoading}
                   onClick={() => void handleGenerateInlineCaption()}
-                  className="px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded cursor-pointer"
+                  className="on-dark px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded cursor-pointer"
                 >
                   {aiLoading ? 'Generating Draft...' : 'Generate Suggested Caption'}
                 </button>
@@ -897,7 +897,7 @@ export function ContentStudio({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., Spring AI Ethics Panel Announcement"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87] disabled:bg-slate-50"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1] disabled:bg-slate-50"
               />
             </div>
             <div>
@@ -910,7 +910,7 @@ export function ContentStudio({
                 value={relatedEvent}
                 onChange={(e) => setRelatedEvent(e.target.value)}
                 placeholder="e.g., AI Club Meeting"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87] disabled:bg-slate-50"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1] disabled:bg-slate-50"
               />
             </div>
             <div>
@@ -922,7 +922,7 @@ export function ContentStudio({
                 disabled={!canDraft}
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87] disabled:bg-slate-50"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1] disabled:bg-slate-50"
               />
             </div>
           </div>
@@ -957,7 +957,7 @@ export function ContentStudio({
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
               placeholder="Write your announcement, dictate a voice note, or use the AI Caption Helper..."
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87] disabled:bg-slate-50"
+              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1] disabled:bg-slate-50"
             />
           </div>
 
@@ -972,7 +972,7 @@ export function ContentStudio({
                 value={callToAction}
                 onChange={(e) => setCallToAction(e.target.value)}
                 placeholder="RSVP via Student Life Portal"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
             </div>
             <div>
@@ -984,7 +984,7 @@ export function ContentStudio({
                   <button
                     type="button"
                     onClick={handleConvertCamelCaseHashtags}
-                    className="text-[11px] font-semibold text-[#004B87] hover:underline cursor-pointer"
+                    className="text-[11px] font-semibold text-[#0033A1] hover:underline cursor-pointer"
                   >
                     Convert to CamelCase
                   </button>
@@ -996,7 +996,7 @@ export function ContentStudio({
                 value={hashtagsText}
                 onChange={(e) => setHashtagsText(e.target.value)}
                 placeholder="#CUNYSPS #StudentLife"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
               {nonCamelTags.length > 0 && (
                 <p className="mt-1 text-[11px] text-amber-700">
@@ -1031,7 +1031,7 @@ export function ContentStudio({
                   <button
                     type="button"
                     onClick={() => setShowGraphicBuilder((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#004B87] border border-sky-200 bg-sky-50/70 hover:bg-sky-100/70 rounded cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0033A1] border border-sky-200 bg-sky-50/70 hover:bg-sky-100/70 rounded cursor-pointer"
                   >
                     <FileImage className="w-3.5 h-3.5" />
                     <span>Promotional Flyer Templates</span>
@@ -1081,8 +1081,8 @@ export function ContentStudio({
                       onChange={(e) => setCardAccent(e.target.value)}
                       className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded"
                     >
-                      <option value="#004B87">CUNY Royal Blue (#004B87)</option>
-                      <option value="#0F172A">Executive Slate (#0F172A)</option>
+                      <option value="#0033A1">CUNY Royal Blue (#0033A1)</option>
+                      <option value="#011D49">Executive Slate (#011D49)</option>
                       <option value="#1E3A8A">Academic Cobalt (#1E3A8A)</option>
                       <option value="#0F766E">Community Teal (#0F766E)</option>
                     </select>
@@ -1092,7 +1092,7 @@ export function ContentStudio({
                   <button
                     type="button"
                     onClick={() => void handleGenerateEventGraphic()}
-                    className="px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded cursor-pointer"
+                    className="on-dark px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded cursor-pointer"
                   >
                     Render & Attach Flyer
                   </button>
@@ -1130,7 +1130,7 @@ export function ContentStudio({
                           type="button"
                           disabled={altLoading}
                           onClick={() => void handleGenerateGeminiAltText()}
-                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#004B87] hover:underline cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0033A1] hover:underline cursor-pointer disabled:opacity-50"
                         >
                           <Sparkles className="w-3 h-3" />
                           <span>
@@ -1164,7 +1164,7 @@ export function ContentStudio({
                   <label
                     key={acc.accountId}
                     className={`flex items-center justify-between p-3 border rounded-md text-xs cursor-pointer ${
-                      checked ? 'border-[#004B87] bg-sky-50/50' : 'border-slate-200 bg-white'
+                      checked ? 'border-[#0033A1] bg-sky-50/50' : 'border-slate-200 bg-white'
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
@@ -1191,7 +1191,7 @@ export function ContentStudio({
             <div className="p-4 bg-slate-50/80 border border-slate-200 rounded-md space-y-3">
               <div className="flex items-center justify-between">
                 <div className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
-                  <UserCheck className="w-3.5 h-3.5 text-[#004B87]" />
+                  <UserCheck className="w-3.5 h-3.5 text-[#0033A1]" />
                   <span>Internal Peer Review & Contributor-to-Editor Handoff</span>
                 </div>
                 {currentLoadedPost?.peerReviewRequestedBy && (
@@ -1291,7 +1291,7 @@ export function ContentStudio({
                       type="button"
                       disabled={busy}
                       onClick={() => void handleSchedule()}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#004B87] border border-[#004B87] bg-white hover:bg-sky-50 rounded-md whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#0033A1] border border-[#0033A1] bg-white hover:bg-sky-50 rounded-md whitespace-nowrap cursor-pointer"
                     >
                       <CalendarClock className="w-3.5 h-3.5" />
                       <span>Schedule</span>
@@ -1300,7 +1300,7 @@ export function ContentStudio({
                       type="button"
                       disabled={busy}
                       onClick={() => void handlePublishNow()}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap cursor-pointer"
+                      className="on-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap cursor-pointer"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>Publish Now</span>
@@ -1384,7 +1384,7 @@ export function ContentStudio({
           <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
               <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                <Share2 className="w-4 h-4 text-[#004B87]" />
+                <Share2 className="w-4 h-4 text-[#0033A1]" />
                 <span>Cross-Club Co-Sponsored Reshares</span>
               </h2>
               <span className="text-[11px] font-mono-tabular text-slate-500">
@@ -1413,7 +1413,7 @@ export function ContentStudio({
                     type="button"
                     disabled={busy}
                     onClick={() => void handleRequestReshare()}
-                    className="px-3 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded whitespace-nowrap cursor-pointer"
+                    className="on-dark px-3 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded whitespace-nowrap cursor-pointer"
                   >
                     Request Reshare
                   </button>
@@ -1452,7 +1452,7 @@ export function ContentStudio({
                           type="button"
                           disabled={busy}
                           onClick={() => void handleReshareDecision(req.requestId, 'Approved')}
-                          className="px-2.5 py-1 text-[11px] font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded cursor-pointer"
+                          className="on-dark px-2.5 py-1 text-[11px] font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded cursor-pointer"
                         >
                           Approve & Queue Draft
                         </button>
@@ -1519,7 +1519,7 @@ export function ContentStudio({
                           setMediaAsset(p.mediaAsset);
                           setAltText(p.mediaAsset?.altText ?? '');
                         }}
-                        className="text-left text-xs font-semibold text-slate-900 hover:text-[#004B87] cursor-pointer"
+                        className="text-left text-xs font-semibold text-slate-900 hover:text-[#0033A1] cursor-pointer"
                       >
                         {p.title}
                       </button>

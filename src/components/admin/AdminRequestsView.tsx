@@ -148,7 +148,7 @@ export function AdminRequestsView({ requests, onRefresh }: AdminRequestsViewProp
                       key={step}
                       className={`p-2 rounded border text-[11px] leading-tight ${
                         current
-                          ? 'border-[#004B87] bg-sky-50 font-semibold text-[#004B87]'
+                          ? 'border-[#0033A1] bg-sky-50 font-semibold text-[#0033A1]'
                           : passed
                             ? 'border-emerald-200 bg-emerald-50/50 text-emerald-800'
                             : 'border-slate-200 bg-slate-50 text-slate-500'
@@ -182,7 +182,7 @@ export function AdminRequestsView({ requests, onRefresh }: AdminRequestsViewProp
             {/* Decision Form */}
             <form onSubmit={handleDecision} className="pt-4 border-t border-slate-200 space-y-4">
               <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                <CheckSquare className="w-4 h-4 text-[#004B87]" />
+                <CheckSquare className="w-4 h-4 text-[#0033A1]" />
                 <span>Record Administrative Decision</span>
               </h3>
               {error && (
@@ -198,7 +198,7 @@ export function AdminRequestsView({ requests, onRefresh }: AdminRequestsViewProp
                   <select
                     value={nextStatus}
                     onChange={(e) => setNextStatus(e.target.value as AccountRequestStatus)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#004B87]"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#0033A1]"
                   >
                     {ALL_DECISION_STATUSES.map((s) => (
                       <option key={s} value={s}>
@@ -214,7 +214,7 @@ export function AdminRequestsView({ requests, onRefresh }: AdminRequestsViewProp
                   <select
                     value={authority}
                     onChange={(e) => setAuthority(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#004B87]"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#0033A1]"
                   >
                     <option>CUNY SPS Office of Student Life</option>
                     <option>CUNY Office of Communications and Marketing</option>
@@ -232,14 +232,14 @@ export function AdminRequestsView({ requests, onRefresh }: AdminRequestsViewProp
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Document eligibility verification, CUNY communications reference, or follow-up details..."
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                 />
               </div>
               <div className="flex justify-end">
                 <button
                   type="submit"
                   disabled={busy}
-                  className="px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer"
+                  className="on-dark px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer"
                 >
                   {busy ? 'Recording...' : 'Record Decision & Notify Club'}
                 </button>

@@ -319,7 +319,7 @@ export function ClubMessagingCenter({
       <div className="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <Megaphone className="w-4 h-4 text-[#004B87] shrink-0" />
+            <Megaphone className="w-4 h-4 text-[#0033A1] shrink-0" />
             <h2 className="text-sm font-bold text-slate-900">
               {variant === 'directory'
                 ? `Integrated Club Messaging Center · ${resolvedClubName}`
@@ -346,7 +346,7 @@ export function ClubMessagingCenter({
                 <button
                   type="button"
                   onClick={() => setShowRecipients((prev) => !prev)}
-                  className="inline-flex items-center gap-1 text-[#004B87] font-sans font-medium hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[#0033A1] font-sans font-medium hover:underline cursor-pointer"
                 >
                   <Users className="w-3 h-3" />
                   <span>{showRecipients ? 'Hide Member Recipients' : 'View Member Recipients'}</span>
@@ -362,7 +362,7 @@ export function ClubMessagingCenter({
               aria-label="Select Club Messaging Workspace"
               value={clubId}
               onChange={(e) => onSelectClub(e.target.value)}
-              className="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#004B87]"
+              className="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#0033A1]"
             >
               {clubOptions.map((opt) => (
                 <option key={opt.clubId} value={opt.clubId}>
@@ -375,7 +375,7 @@ export function ClubMessagingCenter({
             <button
               type="button"
               onClick={() => setShowComposer((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+              className="on-dark inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{showComposer ? 'Hide Composer' : 'New Broadcast'}</span>
@@ -385,7 +385,7 @@ export function ClubMessagingCenter({
             <button
               type="button"
               onClick={onOpenFullView}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Open Full Messaging Center</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -520,7 +520,7 @@ export function ClubMessagingCenter({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={`e.g., ${resolvedShortCode} General Body Meeting & Room Update`}
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
             </div>
 
@@ -531,7 +531,7 @@ export function ClubMessagingCenter({
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as BroadcastPriority)}
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               >
                 <option value="Standard">Standard</option>
                 <option value="Important">Important</option>
@@ -550,7 +550,7 @@ export function ClubMessagingCenter({
                   <select
                     value={whatsappGroupId}
                     onChange={(e) => setWhatsappGroupId(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                   >
                     {whatsappGroups.map((g) => (
                       <option key={g.groupId} value={g.groupId}>
@@ -608,7 +608,7 @@ export function ClubMessagingCenter({
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder="Write your announcement, Zoom/event details, or action item for club members..."
-              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
             />
           </div>
 
@@ -619,7 +619,7 @@ export function ClubMessagingCenter({
                   type="checkbox"
                   checked={pinned}
                   onChange={(e) => setPinned(e.target.checked)}
-                  className="rounded border-slate-300 text-[#004B87] focus:ring-[#004B87]"
+                  className="rounded border-slate-300 text-[#0033A1] focus:ring-[#0033A1]"
                 />
                 <span>Pin to top of club workspace</span>
               </label>
@@ -628,7 +628,7 @@ export function ClubMessagingCenter({
                   type="checkbox"
                   checked={allowMemberReplies}
                   onChange={(e) => setAllowMemberReplies(e.target.checked)}
-                  className="rounded border-slate-300 text-[#004B87] focus:ring-[#004B87]"
+                  className="rounded border-slate-300 text-[#0033A1] focus:ring-[#0033A1]"
                 />
                 <span>Allow member replies in {resolvedShortCode} workspace</span>
               </label>
@@ -637,7 +637,7 @@ export function ClubMessagingCenter({
             <button
               type="submit"
               disabled={sendingBroadcast}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+              className="on-dark inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Bell className="w-3.5 h-3.5" />
               <span>
@@ -660,7 +660,7 @@ export function ClubMessagingCenter({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={`Search ${resolvedShortCode} broadcasts or member replies...`}
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+              className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
             />
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -678,7 +678,7 @@ export function ClubMessagingCenter({
                 onClick={() => setChannelFilter(tab.id)}
                 className={`px-2.5 py-1 text-xs font-medium rounded-md border whitespace-nowrap cursor-pointer transition-colors ${
                   channelFilter === tab.id
-                    ? 'bg-[#004B87] text-white border-[#004B87]'
+                    ? 'bg-[#0033A1] text-white border-[#0033A1]'
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
@@ -695,7 +695,7 @@ export function ClubMessagingCenter({
           {broadcasts.length === 0
             ? `No broadcasts sent in the ${resolvedClubName} workspace yet. Authorized officers can use New Broadcast; members can return later for updates.`
             : 'No broadcasts match your current search or filter. Clear the search or choose another channel.'}
-          {(searchQuery || channelFilter !== 'all') && <button type="button" onClick={() => { setSearchQuery(''); setChannelFilter('all'); }} className="mt-3 block mx-auto text-[#004B87] underline">Clear message search and channel</button>}
+          {(searchQuery || channelFilter !== 'all') && <button type="button" onClick={() => { setSearchQuery(''); setChannelFilter('all'); }} className="mt-3 block mx-auto text-[#0033A1] underline">Clear message search and channel</button>}
         </div>
       ) : (
         <div className="divide-y divide-slate-200">
@@ -748,7 +748,7 @@ export function ClubMessagingCenter({
                         onClick={() =>
                           void handleToggleBroadcastFlag(b, { pinned: !b.pinned })
                         }
-                        className="inline-flex items-center gap-1 text-slate-600 hover:text-[#004B87] disabled:opacity-50 whitespace-nowrap cursor-pointer"
+                        className="inline-flex items-center gap-1 text-slate-600 hover:text-[#0033A1] disabled:opacity-50 whitespace-nowrap cursor-pointer"
                       >
                         <Pin className="w-3.5 h-3.5" />
                         <span>{b.pinned ? 'Unpin' : 'Pin'}</span>
@@ -761,7 +761,7 @@ export function ClubMessagingCenter({
                             allowMemberReplies: !b.allowMemberReplies,
                           })
                         }
-                        className="inline-flex items-center gap-1 text-slate-600 hover:text-[#004B87] disabled:opacity-50 whitespace-nowrap cursor-pointer"
+                        className="inline-flex items-center gap-1 text-slate-600 hover:text-[#0033A1] disabled:opacity-50 whitespace-nowrap cursor-pointer"
                       >
                         {b.allowMemberReplies ? (
                           <>
@@ -896,12 +896,12 @@ export function ClubMessagingCenter({
                           }))
                         }
                         placeholder={`Reply inside the ${resolvedShortCode} workspace...`}
-                        className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                        className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                       />
                       <button
                         type="submit"
                         disabled={isReplying || !replyValue.trim()}
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                        className="on-dark inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <Send className="w-3 h-3" />
                         <span>{isReplying ? 'Posting...' : 'Reply'}</span>

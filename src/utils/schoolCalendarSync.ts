@@ -234,7 +234,7 @@ export function getEventDateBadge(ev: DiscoveryEvent, currentCampusDate: string)
   if (ev.date > currentCampusDate) {
     return {
       label: 'Upcoming',
-      badgeStyle: 'bg-slate-800 text-[#C4F500]',
+      badgeStyle: 'bg-[#0033A1] text-[#FFB71B]',
       isUpcoming: true,
     };
   }

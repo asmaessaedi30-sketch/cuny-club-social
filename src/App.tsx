@@ -212,7 +212,7 @@ export default function App() {
         </div>
         <button
           onClick={() => setRbacNotice(null)}
-          className="p-1 rounded-md hover:bg-black/20 text-white/80 hover:text-white transition-colors cursor-pointer"
+          className="p-1 rounded-md hover:bg-[#0033A1]/20 text-white/80 hover:text-white transition-colors cursor-pointer"
           aria-label="Dismiss notice"
         >
           <X className="w-3.5 h-3.5" />

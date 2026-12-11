@@ -96,7 +96,7 @@ export function AdminAccountsView({ data, onRefresh }: AdminAccountsViewProps) {
                       type="button"
                       disabled={busyId === acc.accountId}
                       onClick={() => void handleReconnect(acc.clubId, acc.accountId)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap cursor-pointer"
+                      className="on-dark inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap cursor-pointer"
                     >
                       <KeyRound className="w-3.5 h-3.5" />
                       <span>{busyId === acc.accountId ? 'Reconnecting...' : 'Reconnect'}</span>

@@ -378,7 +378,7 @@ export function PublicCampusDirectory({
             </div>
             <div>
               <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-                <CalendarDays className="w-5 h-5 text-[#004B87] shrink-0" />
+                <CalendarDays className="w-5 h-5 text-[#0033A1] shrink-0" />
                 <span>Approved Campus Club Events &amp; Membership Directory</span>
               </h1>
               <p className="text-xs text-slate-600 mt-1">
@@ -398,7 +398,7 @@ export function PublicCampusDirectory({
               <button
                 type="button"
                 onClick={() => openJoinApplication(clubFilter !== 'ALL' ? clubFilter : clubs[0].clubId)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                className="on-dark inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Request to Join a Club</span>
@@ -408,7 +408,7 @@ export function PublicCampusDirectory({
               <button
                 type="button"
                 onClick={onRequestLogin}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#004B87] bg-white border border-[#004B87] hover:bg-sky-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#0033A1] bg-white border border-[#0033A1] hover:bg-sky-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <UserCheck className="w-3.5 h-3.5" />
                 <span>Member Sign-In</span>
@@ -455,7 +455,7 @@ export function PublicCampusDirectory({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search approved events, clubs, locations..."
                 aria-label="Search approved club events and organizations"
-                className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
             </div>
 
@@ -463,7 +463,7 @@ export function PublicCampusDirectory({
               value={clubFilter}
               onChange={(e) => setClubFilter(e.target.value)}
               aria-label="Filter by specific club"
-              className="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#004B87]"
+              className="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#0033A1]"
             >
               <option value="ALL">All Clubs ({clubs.length})</option>
               {clubs.map((c) => (
@@ -477,7 +477,7 @@ export function PublicCampusDirectory({
               value={eventTypeFilter}
               onChange={(e) => setEventTypeFilter(e.target.value)}
               aria-label="Filter by activity type"
-              className="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#004B87]"
+              className="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#0033A1]"
             >
               <option value="ALL">All Activity Types</option>
               {eventTypes.map((type) => (
@@ -491,7 +491,7 @@ export function PublicCampusDirectory({
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
               aria-label="Filter clubs by category"
-              className="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#004B87]"
+              className="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#0033A1]"
             >
               <option value="ALL">All Categories</option>
               {categories.map((cat) => (
@@ -530,7 +530,7 @@ export function PublicCampusDirectory({
       {requestingClub && (
         <div
           ref={joinPanelRef}
-          className="bg-white border border-[#004B87] rounded-lg overflow-hidden"
+          className="bg-white border border-[#0033A1] rounded-lg overflow-hidden"
         >
           <div className="px-5 py-3.5 border-b border-slate-200 bg-sky-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -576,7 +576,7 @@ export function PublicCampusDirectory({
                 <select
                   value={requestingClub.clubId}
                   onChange={(e) => setRequestingClubId(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                 >
                   {clubs.map((c) => (
                     <option key={c.clubId} value={c.clubId}>
@@ -597,7 +597,7 @@ export function PublicCampusDirectory({
                       required
                       value={applicantName}
                       onChange={(e) => setApplicantName(e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                     />
                   </div>
 
@@ -610,7 +610,7 @@ export function PublicCampusDirectory({
                       required
                       value={applicantEmail}
                       onChange={(e) => setApplicantEmail(e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                     />
                   </div>
 
@@ -623,7 +623,7 @@ export function PublicCampusDirectory({
                       required
                       value={applicantMajor}
                       onChange={(e) => setApplicantMajor(e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                     />
                   </div>
                 </>
@@ -637,7 +637,7 @@ export function PublicCampusDirectory({
                   type="text"
                   value={interestInput}
                   onChange={(e) => setInterestInput(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                 />
               </div>
             </div>
@@ -651,7 +651,7 @@ export function PublicCampusDirectory({
                 required
                 value={reasonInput}
                 onChange={(e) => setReasonInput(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
             </div>
 
@@ -671,7 +671,7 @@ export function PublicCampusDirectory({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                  className="on-dark inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{submitting ? 'Submitting Application...' : 'Submit Request to Join'}</span>
@@ -738,7 +738,7 @@ export function PublicCampusDirectory({
         >
           <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <CalendarDays className="w-4 h-4 text-[#004B87] shrink-0" />
+              <CalendarDays className="w-4 h-4 text-[#0033A1] shrink-0" />
               <h2 className="text-sm font-bold text-slate-900">
                 Approved Club Events &amp; Campus Activities
               </h2>
@@ -752,7 +752,7 @@ export function PublicCampusDirectory({
               return (
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="inline-flex items-center gap-1 font-medium text-slate-700">
-                    <Rss className="w-3.5 h-3.5 text-[#004B87]" />
+                    <Rss className="w-3.5 h-3.5 text-[#0033A1]" />
                     <span>Live .ics Feed:</span>
                   </span>
                   <code className="font-mono text-[11px] text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded max-w-[230px] truncate">
@@ -765,7 +765,7 @@ export function PublicCampusDirectory({
                       setFeedCopied(true);
                       setTimeout(() => setFeedCopied(false), 2500);
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#004B87] bg-white border border-slate-300 hover:border-[#004B87] rounded-md whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#0033A1] bg-white border border-slate-300 hover:border-[#0033A1] rounded-md whitespace-nowrap cursor-pointer"
                   >
                     <Copy className="w-3 h-3" />
                     <span>{feedCopied ? 'Feed URL Copied' : 'Copy Feed URL'}</span>
@@ -797,7 +797,7 @@ export function PublicCampusDirectory({
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#004B87] bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-md cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0033A1] bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-md cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>Show All Approved Events</span>
@@ -836,7 +836,7 @@ export function PublicCampusDirectory({
                             accentColor={ev.clubAccentColor}
                             size="xs"
                           />
-                          <span className="font-semibold text-[#004B87]">
+                          <span className="font-semibold text-[#0033A1]">
                             {ev.clubShortCode} · {ev.clubName}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -846,7 +846,7 @@ export function PublicCampusDirectory({
                           {ev.recurrence && ev.recurrence !== 'None' && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="text-[#004B87] font-medium">
+                              <span className="text-[#0033A1] font-medium">
                                 {ev.recurrence} Series
                               </span>
                             </>
@@ -854,7 +854,7 @@ export function PublicCampusDirectory({
                           {ev.coSponsorClubCodes && ev.coSponsorClubCodes.length > 0 && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="font-mono font-semibold text-[#004B87]">
+                              <span className="font-mono font-semibold text-[#0033A1]">
                                 Co-Sponsored w/ {ev.coSponsorClubCodes.join(', ')}
                               </span>
                             </>
@@ -871,7 +871,7 @@ export function PublicCampusDirectory({
                             ·
                           </span>
                           <span className="inline-flex items-center gap-1 font-mono-tabular text-slate-700">
-                            <Users className="w-3.5 h-3.5 text-[#004B87] shrink-0" />
+                            <Users className="w-3.5 h-3.5 text-[#0033A1] shrink-0" />
                             <span>{ev.rsvpCount ?? 0} RSVPs</span>
                             {typeof ev.inPersonCapacity === 'number' && (
                               <span className="text-slate-500">
@@ -907,7 +907,7 @@ export function PublicCampusDirectory({
                         href={buildGoogleCalendarUrl(ev)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#004B87] bg-white border border-slate-300 hover:border-[#004B87] rounded-md whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#0033A1] bg-white border border-slate-300 hover:border-[#0033A1] rounded-md whitespace-nowrap"
                       >
                         <CalendarPlus className="w-3.5 h-3.5" />
                         <span>Google Calendar</span>
@@ -927,7 +927,7 @@ export function PublicCampusDirectory({
                         <button
                           type="button"
                           onClick={() => openJoinApplication(ev.clubId)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap cursor-pointer"
+                          className="on-dark inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap cursor-pointer"
                         >
                           <Send className="w-3.5 h-3.5" />
                           <span>Request to Join {ev.clubShortCode}</span>
@@ -948,7 +948,7 @@ export function PublicCampusDirectory({
           <div className="bg-white border border-slate-200 rounded-lg p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-[#004B87]" />
+                <BookOpen className="w-4 h-4 text-[#0033A1]" />
                 <h2 className="text-sm font-bold text-slate-900">
                   Club Blog Stories &amp; Event Recaps
                 </h2>
@@ -961,7 +961,7 @@ export function PublicCampusDirectory({
                       setBlogCategoryFilter('ALL');
                       setBlogTagFilter('ALL');
                     }}
-                    className="text-xs font-medium text-[#004B87] hover:underline cursor-pointer"
+                    className="text-xs font-medium text-[#0033A1] hover:underline cursor-pointer"
                   >
                     Clear blog filters
                   </button>
@@ -982,8 +982,8 @@ export function PublicCampusDirectory({
                     onClick={() => setBlogCategoryFilter('ALL')}
                     className={`px-2.5 py-1 text-xs font-medium rounded-md border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       blogCategoryFilter === 'ALL'
-                        ? 'bg-[#004B87] text-white border-[#004B87]'
-                        : 'bg-white text-slate-700 border-slate-300 hover:border-[#004B87]'
+                        ? 'bg-[#0033A1] text-white border-[#0033A1]'
+                        : 'bg-white text-slate-700 border-slate-300 hover:border-[#0033A1]'
                     }`}
                   >
                     All Topics ({publicBlogPosts.length})
@@ -997,8 +997,8 @@ export function PublicCampusDirectory({
                         onClick={() => setBlogCategoryFilter(cat)}
                         className={`px-2.5 py-1 text-xs font-medium rounded-md border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                           blogCategoryFilter === cat
-                            ? 'bg-[#004B87] text-white border-[#004B87]'
-                            : 'bg-white text-slate-700 border-slate-300 hover:border-[#004B87]'
+                            ? 'bg-[#0033A1] text-white border-[#0033A1]'
+                            : 'bg-white text-slate-700 border-slate-300 hover:border-[#0033A1]'
                         }`}
                       >
                         {cat} ({count})
@@ -1030,8 +1030,8 @@ export function PublicCampusDirectory({
                           onClick={() => setBlogTagFilter(isActive ? 'ALL' : tag)}
                           className={`px-2 py-0.5 text-[11px] font-mono font-medium rounded border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                             isActive
-                              ? 'bg-[#004B87] text-white border-[#004B87]'
-                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#004B87]'
+                              ? 'bg-[#0033A1] text-white border-[#0033A1]'
+                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#0033A1]'
                           }`}
                         >
                           #{tag}
@@ -1050,7 +1050,7 @@ export function PublicCampusDirectory({
                 <button
                   type="button"
                   onClick={() => setActiveBlogPostId(null)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#004B87] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0033A1] hover:underline cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Back to Club Blog Stories</span>
@@ -1059,7 +1059,7 @@ export function PublicCampusDirectory({
                   <button
                     type="button"
                     onClick={() => openJoinApplication(activePublicBlogPost.clubId)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md cursor-pointer"
+                    className="on-dark inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>Request to Join {activePublicBlogPost.clubShortCode}</span>
@@ -1089,7 +1089,7 @@ export function PublicCampusDirectory({
                       accentColor={activePublicBlogPost.clubAccentColor}
                       size="xs"
                     />
-                    <span className="font-semibold text-[#004B87]">
+                    <span className="font-semibold text-[#0033A1]">
                       {activePublicBlogPost.clubShortCode} · {activePublicBlogPost.clubName}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -1099,7 +1099,7 @@ export function PublicCampusDirectory({
                         setBlogCategoryFilter(activePublicBlogPost.category);
                         setActiveBlogPostId(null);
                       }}
-                      className="font-semibold text-[#004B87] hover:underline cursor-pointer"
+                      className="font-semibold text-[#0033A1] hover:underline cursor-pointer"
                     >
                       {activePublicBlogPost.category}
                     </button>
@@ -1132,7 +1132,7 @@ export function PublicCampusDirectory({
                                 setBlogTagFilter(tag);
                                 setActiveBlogPostId(null);
                               }}
-                              className="hover:text-[#004B87] hover:underline cursor-pointer"
+                              className="hover:text-[#0033A1] hover:underline cursor-pointer"
                             >
                               #{tag}
                             </button>
@@ -1157,7 +1157,7 @@ export function PublicCampusDirectory({
                   setBlogCategoryFilter('ALL');
                   setBlogTagFilter('ALL');
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#004B87] bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-md cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0033A1] bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-md cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>Show All Club Blog Stories</span>
@@ -1180,14 +1180,14 @@ export function PublicCampusDirectory({
                         accentColor={bp.clubAccentColor}
                         size="xs"
                       />
-                      <span className="font-semibold text-[#004B87] truncate">
+                      <span className="font-semibold text-[#0033A1] truncate">
                         {bp.clubShortCode}
                       </span>
                       <span aria-hidden="true">·</span>
                       <button
                         type="button"
                         onClick={() => setBlogCategoryFilter(bp.category)}
-                        className="font-medium text-slate-700 hover:text-[#004B87] hover:underline cursor-pointer"
+                        className="font-medium text-slate-700 hover:text-[#0033A1] hover:underline cursor-pointer"
                       >
                         {bp.category}
                       </button>
@@ -1197,7 +1197,7 @@ export function PublicCampusDirectory({
                     <button
                       type="button"
                       onClick={() => setActiveBlogPostId(bp.blogPostId)}
-                      className="block text-left text-sm font-bold text-slate-900 hover:text-[#004B87] leading-snug cursor-pointer"
+                      className="block text-left text-sm font-bold text-slate-900 hover:text-[#0033A1] leading-snug cursor-pointer"
                     >
                       {bp.title}
                     </button>
@@ -1212,7 +1212,7 @@ export function PublicCampusDirectory({
                             <button
                               type="button"
                               onClick={() => setBlogTagFilter(tag)}
-                              className="hover:text-[#004B87] hover:underline cursor-pointer"
+                              className="hover:text-[#0033A1] hover:underline cursor-pointer"
                             >
                               #{tag}
                             </button>
@@ -1229,7 +1229,7 @@ export function PublicCampusDirectory({
                     <button
                       type="button"
                       onClick={() => setActiveBlogPostId(bp.blogPostId)}
-                      className="font-semibold text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                      className="font-semibold text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
                     >
                       Read Story →
                     </button>
@@ -1246,7 +1246,7 @@ export function PublicCampusDirectory({
         <section aria-label="Recognized Student Clubs and Organizations" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-[#004B87]" />
+              <Building2 className="w-4 h-4 text-[#0033A1]" />
               <h2 className="text-sm font-bold text-slate-900">
                 Recognized Student Clubs &amp; Membership Applications
               </h2>
@@ -1290,7 +1290,7 @@ export function PublicCampusDirectory({
                               size="md"
                             />
                             <div className="min-w-0">
-                              <div className="text-[11px] font-mono font-semibold text-[#004B87]">
+                              <div className="text-[11px] font-mono font-semibold text-[#0033A1]">
                                 {club.shortCode} · {club.category}
                               </div>
                               <h3 className="text-base font-bold text-slate-900 mt-0.5 leading-snug">
@@ -1317,7 +1317,7 @@ export function PublicCampusDirectory({
                             {club.contactEmail && (
                               <a
                                 href={`mailto:${club.contactEmail}`}
-                                className="text-[#004B87] hover:underline font-mono"
+                                className="text-[#0033A1] hover:underline font-mono"
                               >
                                 {club.contactEmail}
                               </a>
@@ -1330,7 +1330,7 @@ export function PublicCampusDirectory({
                                 href={club.websiteUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[#004B87] hover:underline truncate max-w-[220px]"
+                                className="text-[#0033A1] hover:underline truncate max-w-[220px]"
                               >
                                 Club Website
                               </a>
@@ -1366,7 +1366,7 @@ export function PublicCampusDirectory({
                                   });
                                 }, 40);
                               }}
-                              className="font-mono-tabular font-semibold text-[#004B87] hover:underline cursor-pointer"
+                              className="font-mono-tabular font-semibold text-[#0033A1] hover:underline cursor-pointer"
                             >
                               {club.upcomingPublicEventsCount} approved event
                               {club.upcomingPublicEventsCount === 1 ? '' : 's'} →
@@ -1412,7 +1412,7 @@ export function PublicCampusDirectory({
                             <button
                               type="button"
                               onClick={() => openJoinApplication(club.clubId)}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                              className="on-dark inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
                             >
                               <Send className="w-3.5 h-3.5" />
                               <span>Request to Join</span>

@@ -174,7 +174,7 @@ export function AudioRecorderButton({
             className={`inline-flex items-center gap-1.5 font-medium border rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 ${
               compact
                 ? 'px-2.5 py-1.5 text-xs text-slate-700 bg-white border-slate-300 hover:bg-slate-50'
-                : 'px-3.5 py-2 text-xs text-white bg-[#004B87] border-[#004B87] hover:bg-[#003865]'
+                : 'px-3.5 py-2 text-xs text-white bg-[#0033A1] border-[#0033A1] hover:bg-[#011D49]'
             }`}
           >
             {transcribing ? (

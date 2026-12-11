@@ -72,7 +72,7 @@ function getStatusDisplay(status: TaskStatus) {
     case 'Blocked':
       return { icon: AlertCircle, textClass: 'text-red-700', barClass: 'bg-red-600' };
     case 'In Progress':
-      return { icon: Clock, textClass: 'text-[#004B87]', barClass: 'bg-[#004B87]' };
+      return { icon: Clock, textClass: 'text-[#0033A1]', barClass: 'bg-[#0033A1]' };
     default:
       return { icon: Circle, textClass: 'text-slate-600', barClass: 'bg-slate-400' };
   }
@@ -384,7 +384,7 @@ export function ClubProjectTasks({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-              <ListChecks className="w-5 h-5 text-[#004B87] shrink-0" />
+              <ListChecks className="w-5 h-5 text-[#0033A1] shrink-0" />
               <span>Club Project Tasks</span>
             </h1>
             <p className="text-xs text-slate-600 mt-1">
@@ -399,7 +399,7 @@ export function ClubProjectTasks({
                 value={selectedClubId}
                 onChange={(e) => setSelectedClubId(e.target.value)}
                 aria-label="Select student club for project tasks"
-                className="px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#004B87]"
+                className="px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#0033A1]"
               >
                 {clubs.map((c) => (
                   <option key={c.clubId} value={c.clubId}>
@@ -417,7 +417,7 @@ export function ClubProjectTasks({
                   setFeedback('');
                   setShowPrepGenerator((prev) => !prev);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#004B87] bg-white border border-[#004B87] hover:bg-sky-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0033A1] bg-white border border-[#0033A1] hover:bg-sky-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <CalendarDays className="w-3.5 h-3.5" />
                 <span>Event Prep Checklist</span>
@@ -432,7 +432,7 @@ export function ClubProjectTasks({
                   setFeedback('');
                   setShowCreateForm((prev) => !prev);
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                className="on-dark inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{showCreateForm ? 'Close Task Form' : 'Assign Action Item'}</span>
@@ -454,7 +454,7 @@ export function ClubProjectTasks({
             </div>
             <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#004B87] rounded-full transition-all duration-200"
+                className="on-dark h-full bg-[#0033A1] rounded-full transition-all duration-200"
                 style={{ width: `${summary.avgProgress}%` }}
               />
             </div>
@@ -469,7 +469,7 @@ export function ClubProjectTasks({
             </div>
             <div>
               <div className="text-[11px] text-slate-500">In Progress</div>
-              <div className="text-lg font-bold font-mono-tabular text-[#004B87]">
+              <div className="text-lg font-bold font-mono-tabular text-[#0033A1]">
                 {summary.inProgress}
               </div>
             </div>
@@ -511,7 +511,7 @@ export function ClubProjectTasks({
       {showPrepGenerator && isClubLeader && events.length > 0 && (
         <form
           onSubmit={handleGenerateEventPrepChecklist}
-          className="bg-white border border-[#004B87] rounded-lg p-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3"
+          className="bg-white border border-[#0033A1] rounded-lg p-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3"
         >
           <div className="flex-1 space-y-1">
             <div className="text-xs font-semibold text-slate-900">
@@ -544,7 +544,7 @@ export function ClubProjectTasks({
             <button
               type="submit"
               disabled={generatingPrep || !prepEventId}
-              className="px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+              className="on-dark px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
             >
               {generatingPrep ? 'Generating...' : 'Add 3 Prep Tasks'}
             </button>
@@ -573,7 +573,7 @@ export function ClubProjectTasks({
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="e.g., Confirm guest speaker Zoom rehearsal and accessibility captions"
-                className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
             </div>
 
@@ -585,7 +585,7 @@ export function ClubProjectTasks({
                 required
                 value={newAssigneeId}
                 onChange={(e) => setNewAssigneeId(e.target.value)}
-                className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               >
                 {assignees.map((a) => (
                   <option key={a.userId} value={a.userId}>
@@ -705,7 +705,7 @@ export function ClubProjectTasks({
                 value={newDescription}
                 onChange={(e) => setNewDescription(e.target.value)}
                 placeholder="Outline expected handoff files, Student Life compliance steps, or review timeline..."
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
             </div>
           </div>
@@ -721,7 +721,7 @@ export function ClubProjectTasks({
             <button
               type="submit"
               disabled={submitting || !newAssigneeId}
-              className="px-4 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer"
+              className="on-dark px-4 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer"
             >
               {submitting ? 'Assigning Task...' : 'Assign Action Item'}
             </button>
@@ -763,7 +763,7 @@ export function ClubProjectTasks({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search tasks or assignees..."
                 aria-label="Search club project tasks"
-                className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
             </div>
 
@@ -843,7 +843,7 @@ export function ClubProjectTasks({
                 <button
                   type="button"
                   onClick={() => setShowCreateForm(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md cursor-pointer"
+                  className="on-dark inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Assign Action Item</span>
@@ -922,7 +922,7 @@ export function ClubProjectTasks({
 
                       <div className="pt-1 flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
                         <span className="inline-flex items-center gap-1.5 text-slate-700">
-                          <UserCheck className="w-3.5 h-3.5 text-[#004B87] shrink-0" />
+                          <UserCheck className="w-3.5 h-3.5 text-[#0033A1] shrink-0" />
                           <span>
                             Assigned to <strong className="font-semibold">{task.assigneeName}</strong>{' '}
                             ({task.assigneeRoleLabel})
@@ -933,7 +933,7 @@ export function ClubProjectTasks({
                         {task.linkedEventTitle && (
                           <>
                             <span aria-hidden="true" className="text-slate-300">·</span>
-                            <span className="inline-flex items-center gap-1 font-medium text-[#004B87]">
+                            <span className="inline-flex items-center gap-1 font-medium text-[#0033A1]">
                               <Link2 className="w-3 h-3 shrink-0" />
                               <span>Event: {task.linkedEventTitle}</span>
                             </span>

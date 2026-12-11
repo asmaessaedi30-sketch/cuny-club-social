@@ -383,7 +383,7 @@ export function ClubCommunityToolsPanel({
             </div>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+              className="on-dark px-4 py-2 rounded-lg bg-[#0033A1] hover:bg-[#011D49] text-white text-xs font-bold cursor-pointer"
             >
               {blogStatus === 'Published' ? 'Publish Post' : 'Save Draft'}
             </button>
@@ -618,7 +618,7 @@ export function ClubCommunityToolsPanel({
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+              className="on-dark px-4 py-2 rounded-lg bg-[#0033A1] hover:bg-[#011D49] text-white text-xs font-bold cursor-pointer"
             >
               Post Thread
             </button>
@@ -840,7 +840,7 @@ export function ClubCommunityToolsPanel({
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+              className="on-dark px-4 py-2 rounded-lg bg-[#0033A1] hover:bg-[#011D49] text-white text-xs font-bold cursor-pointer"
             >
               Save Resource
             </button>
@@ -873,7 +873,7 @@ export function ClubCommunityToolsPanel({
                     href={item.urlOrRef}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1"
+                    className="on-dark px-3 py-1.5 rounded-lg bg-[#0033A1] hover:bg-[#011D49] text-white text-xs font-bold flex items-center gap-1"
                   >
                     <span>Open</span>
                     <ExternalLink className="w-3 h-3" />
@@ -964,9 +964,9 @@ export function ClubCommunityToolsPanel({
           <button
             type="button"
             onClick={handleDownloadAnalyticsCsv}
-            className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer self-start"
+            className="on-dark px-3.5 py-2 rounded-lg bg-[#0033A1] hover:bg-[#011D49] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer self-start"
           >
-            <Download className="w-3.5 h-3.5 text-[#C4F500]" />
+            <Download className="w-3.5 h-3.5 text-[#FFB71B]" />
             <span>Export CSV</span>
           </button>
         </div>

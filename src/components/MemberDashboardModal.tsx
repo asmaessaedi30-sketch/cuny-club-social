@@ -180,10 +180,10 @@ export function MemberDashboardModal({
         }`}
       >
         {/* Top Member Header + My Clubs Switcher */}
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-[#0B0B0F] via-[#004B87] to-slate-900 text-white shrink-0">
+        <div className="p-4 sm:p-5 bg-gradient-to-r on-dark from-[#0033A1] via-[#0033A1] to-[#011D49] text-white shrink-0">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#C4F500]/15 border border-[#C4F500]/40 flex items-center justify-center text-[#C4F500] shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#FFB71B]/15 border border-[#FFB71B]/40 flex items-center justify-center text-[#FFB71B] shrink-0">
                 <Users className="w-5 h-5" />
               </div>
               <div>
@@ -203,7 +203,7 @@ export function MemberDashboardModal({
 
             <div className="flex items-center gap-2 self-start sm:self-center">
               <div className="flex items-center gap-2 bg-white/10 border border-white/20 rounded-xl px-2.5 py-1.5 text-xs">
-                <span className="text-[11px] font-bold text-[#C4F500]">My Clubs:</span>
+                <span className="text-[11px] font-bold text-[#FFB71B]">My Clubs:</span>
                 {myClubs.length > 0 && activeClub ? (
                   <select
                     aria-label="Switch active club"
@@ -262,7 +262,7 @@ export function MemberDashboardModal({
         <div className="relative border-b border-slate-200 bg-slate-50 shrink-0">
           <div className="flex items-center justify-between px-3 pt-1.5 pb-0.5 sm:hidden text-[10px] font-semibold text-slate-500">
             <span>Club Navigation</span>
-            <span className="inline-flex items-center gap-0.5 text-[#004B87]">
+            <span className="inline-flex items-center gap-0.5 text-[#0033A1]">
               <span>Swipe tabs</span>
               <ChevronRight className="w-3 h-3" />
             </span>
@@ -297,7 +297,7 @@ export function MemberDashboardModal({
                     onClick={() => setActiveTab(tab.id as any)}
                     className={`shrink-0 whitespace-nowrap py-2.5 px-3 sm:px-4 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg cursor-pointer ${
                       activeTab === tab.id
-                        ? 'border-[#004B87] text-[#004B87] bg-white shadow-xs font-bold'
+                        ? 'border-[#0033A1] text-[#0033A1] bg-white shadow-xs font-bold'
                         : 'border-transparent text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -330,7 +330,7 @@ export function MemberDashboardModal({
               <button
                 type="button"
                 onClick={() => setActiveTab('directory')}
-                className="px-4 py-2 rounded-xl bg-[#004B87] hover:bg-[#003865] text-white text-xs font-bold cursor-pointer"
+                className="on-dark px-4 py-2 rounded-xl bg-[#0033A1] hover:bg-[#011D49] text-white text-xs font-bold cursor-pointer"
               >
                 Browse Campus Clubs &amp; Request Access
               </button>
@@ -615,7 +615,7 @@ export function MemberDashboardModal({
                               setSelectedClubId(club.clubId);
                               setActiveTab('overview');
                             }}
-                            className="w-full py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer"
+                            className="on-dark w-full py-2 rounded-lg bg-[#0033A1] hover:bg-[#011D49] text-white font-bold text-xs cursor-pointer"
                           >
                             Open in My Clubs
                           </button>
@@ -673,7 +673,7 @@ export function MemberDashboardModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-[#004B87] hover:bg-[#003865] text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+            className="on-dark px-4 py-2 rounded-xl bg-[#0033A1] hover:bg-[#011D49] text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Public Campus Directory</span>
