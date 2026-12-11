@@ -168,7 +168,7 @@ export function ClubTeamView({
         >
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-              <UserPlus className="w-4 h-4 text-[#004B87]" />
+              <UserPlus className="w-4 h-4 text-[#0033A1]" />
               <span>Invite Eligible Club Officer</span>
             </h2>
             <span className="text-xs text-slate-500">
@@ -184,7 +184,7 @@ export function ClubTeamView({
                 value={recipientName}
                 onChange={(e) => setRecipientName(e.target.value)}
                 placeholder="e.g., Priya Sharma"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
             </div>
             <div>
@@ -197,7 +197,7 @@ export function ClubTeamView({
                 value={recipientEmail}
                 onChange={(e) => setRecipientEmail(e.target.value)}
                 placeholder="priya.sharma@spsmail.cuny.edu"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
             </div>
             <div>
@@ -207,7 +207,7 @@ export function ClubTeamView({
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value as ClubMembership['role'])}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#004B87]"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#0033A1]"
               >
                 {ASSIGNABLE_ROLES.map((r) => (
                   <option key={r} value={r}>
@@ -224,7 +224,7 @@ export function ClubTeamView({
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer"
+              className="on-dark px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer"
             >
               {busy ? 'Sending...' : 'Send Institutional Invitation'}
             </button>
@@ -366,7 +366,7 @@ export function ClubTeamView({
                         <button
                           type="button"
                           onClick={() => void handleAcceptInvite(inv.invitationId)}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#004B87] hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#0033A1] hover:underline cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>Simulate Recipient Acceptance</span>

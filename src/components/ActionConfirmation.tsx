@@ -26,7 +26,7 @@ export function ActionConfirmation({ action, onCancel }: { action: ConfirmationA
       {action.preview && <div className="mt-4 max-h-52 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">{action.preview}</div>}
       <div className="mt-5 flex flex-wrap justify-end gap-3">
         <button type="button" autoFocus onClick={onCancel} className="rounded-md border border-slate-300 px-4 py-2 text-sm">Cancel</button>
-        <button type="button" onClick={action.onConfirm} className="rounded-md bg-[#004B87] px-4 py-2 text-sm text-white">{action.confirmLabel}</button>
+        <button type="button" onClick={action.onConfirm} className="on-dark rounded-md bg-[#0033A1] px-4 py-2 text-sm text-white">{action.confirmLabel}</button>
       </div>
     </>}
   </dialog>;

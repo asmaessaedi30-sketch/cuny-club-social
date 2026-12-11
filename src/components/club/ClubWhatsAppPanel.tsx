@@ -467,7 +467,7 @@ export function ClubWhatsAppPanel({
                   setShowGroupForm(true);
                 }
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+              className="on-dark inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{groups.length > 0 ? 'Link Another Group' : 'Link WhatsApp Group'}</span>
@@ -477,7 +477,7 @@ export function ClubWhatsAppPanel({
             <button
               type="button"
               onClick={() => onNavigate('whatsapp')}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#004B87] bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#0033A1] bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Full WhatsApp Hub</span>
               <ExternalLink className="w-3 h-3" />
@@ -546,7 +546,7 @@ export function ClubWhatsAppPanel({
                 value={groupName}
                 onChange={(e) => setGroupName(e.target.value)}
                 placeholder={`e.g., ${club.shortCode} Community & Event Alerts`}
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87]"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
               />
             </div>
 
@@ -560,7 +560,7 @@ export function ClubWhatsAppPanel({
                 value={inviteLink}
                 onChange={(e) => setInviteLink(e.target.value)}
                 placeholder="https://chat.whatsapp.com/..."
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87]"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
               />
             </div>
 
@@ -571,7 +571,7 @@ export function ClubWhatsAppPanel({
               <select
                 value={groupCategory}
                 onChange={(e) => setGroupCategory(e.target.value as WhatsAppGroupCategory)}
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87]"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
               >
                 {GROUP_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -592,7 +592,7 @@ export function ClubWhatsAppPanel({
                 value={memberCountEstimate}
                 onChange={(e) => setMemberCountEstimate(e.target.value)}
                 placeholder="e.g., 45"
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87]"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
               />
             </div>
 
@@ -603,7 +603,7 @@ export function ClubWhatsAppPanel({
               <select
                 value={deliveryMode}
                 onChange={(e) => setDeliveryMode(e.target.value as WhatsAppDeliveryMode)}
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87]"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
               >
                 {DELIVERY_MODES.map((m) => (
                   <option key={m} value={m}>
@@ -622,7 +622,7 @@ export function ClubWhatsAppPanel({
                 value={groupDescription}
                 onChange={(e) => setGroupDescription(e.target.value)}
                 placeholder="Weekly reminders, Zoom links, and peer community chat"
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87]"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
               />
             </div>
           </div>
@@ -637,7 +637,7 @@ export function ClubWhatsAppPanel({
                 value={webhookUrl}
                 onChange={(e) => setWebhookUrl(e.target.value)}
                 placeholder="https://your-relay.example.com/whatsapp-webhook"
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87]"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
               />
             </div>
           )}
@@ -689,7 +689,7 @@ export function ClubWhatsAppPanel({
                 type="checkbox"
                 checked={showInviteToMembers}
                 onChange={(e) => setShowInviteToMembers(e.target.checked)}
-                className="rounded border-slate-300 text-[#004B87]"
+                className="rounded border-slate-300 text-[#0033A1]"
               />
               <span>Show join invite link to active club members</span>
             </label>
@@ -698,7 +698,7 @@ export function ClubWhatsAppPanel({
                 type="checkbox"
                 checked={autoAlertNewEvents}
                 onChange={(e) => setAutoAlertNewEvents(e.target.checked)}
-                className="rounded border-slate-300 text-[#004B87]"
+                className="rounded border-slate-300 text-[#0033A1]"
               />
               <span>Auto-log alert when a new club event is posted</span>
             </label>
@@ -707,7 +707,7 @@ export function ClubWhatsAppPanel({
                 type="checkbox"
                 checked={autoAlert24hReminders}
                 onChange={(e) => setAutoAlert24hReminders(e.target.checked)}
-                className="rounded border-slate-300 text-[#004B87]"
+                className="rounded border-slate-300 text-[#0033A1]"
               />
               <span>Enable 24h event reminder alert sync</span>
             </label>
@@ -724,7 +724,7 @@ export function ClubWhatsAppPanel({
             <button
               type="submit"
               disabled={groupSaving}
-              className="px-4 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md disabled:opacity-60 cursor-pointer"
+              className="on-dark px-4 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md disabled:opacity-60 cursor-pointer"
             >
               {groupSaving
                 ? 'Saving...'
@@ -757,7 +757,7 @@ export function ClubWhatsAppPanel({
                   resetGroupForm();
                   setShowGroupForm(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                className="on-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Link Club WhatsApp Group</span>
@@ -897,7 +897,7 @@ export function ClubWhatsAppPanel({
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                <BellRing className="w-4 h-4 text-[#004B87]" />
+                <BellRing className="w-4 h-4 text-[#0033A1]" />
                 <span>Send Message / Alert to WhatsApp Group</span>
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -926,7 +926,7 @@ export function ClubWhatsAppPanel({
                   <select
                     value={selectedGroupId}
                     onChange={(e) => setSelectedGroupId(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
                   >
                     {connectedGroups.map((g) => (
                       <option key={g.groupId} value={g.groupId}>
@@ -943,7 +943,7 @@ export function ClubWhatsAppPanel({
                   <select
                     value={alertCategory}
                     onChange={(e) => setAlertCategory(e.target.value as WhatsAppAlertCategory)}
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
                   >
                     {ALERT_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -963,7 +963,7 @@ export function ClubWhatsAppPanel({
                   <select
                     value={linkedEventId}
                     onChange={(e) => handlePrefillFromEvent(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
                   >
                     <option value="">Select an upcoming event to auto-fill details...</option>
                     {events.map((ev) => (
@@ -1017,7 +1017,7 @@ export function ClubWhatsAppPanel({
                     type="button"
                     disabled={draftingAi}
                     onClick={() => void handleAiDraft()}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#004B87] hover:underline disabled:opacity-60 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0033A1] hover:underline disabled:opacity-60 cursor-pointer"
                   >
                     <Sparkles className="w-3 h-3" />
                     <span>{draftingAi ? 'Drafting...' : 'AI Draft / Polish'}</span>
@@ -1029,7 +1029,7 @@ export function ClubWhatsAppPanel({
                   value={alertTitle}
                   onChange={(e) => setAlertTitle(e.target.value)}
                   placeholder="e.g., Room & Zoom Link for Tonight's Workshop"
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87]"
+                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
                 />
               </div>
 
@@ -1046,7 +1046,7 @@ export function ClubWhatsAppPanel({
                   value={alertBody}
                   onChange={(e) => setAlertBody(e.target.value)}
                   placeholder="Write a clear message with date, time, Zoom/room details, and RSVP call to action..."
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87]"
+                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
                 />
               </div>
 
@@ -1055,7 +1055,7 @@ export function ClubWhatsAppPanel({
                   type="checkbox"
                   checked={syncToHubNotifications}
                   onChange={(e) => setSyncToHubNotifications(e.target.checked)}
-                  className="rounded border-slate-300 text-[#004B87]"
+                  className="rounded border-slate-300 text-[#0033A1]"
                 />
                 <span>Also notify active club members in the top-bar Hub Notification Center</span>
               </label>
@@ -1065,7 +1065,7 @@ export function ClubWhatsAppPanel({
                   <button
                     type="submit"
                     disabled={sendingAlert}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap shrink-0 disabled:opacity-60 cursor-pointer"
+                    className="on-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap shrink-0 disabled:opacity-60 cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>{sendingAlert ? 'Preparing...' : 'Prepare & Log Share Link'}</span>
@@ -1122,7 +1122,7 @@ export function ClubWhatsAppPanel({
               <button
                 type="button"
                 onClick={() => onNavigate('whatsapp')}
-                className="text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                className="text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
               >
                 View all {messages.length} alerts
               </button>
@@ -1138,7 +1138,7 @@ export function ClubWhatsAppPanel({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search sent alerts..."
-                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87]"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0033A1]"
                 />
               </div>
               <select

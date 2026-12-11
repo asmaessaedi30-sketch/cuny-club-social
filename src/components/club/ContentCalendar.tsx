@@ -169,7 +169,7 @@ export function ContentCalendar({
         <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
           <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
             <span className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-              <CalendarIcon className="w-4 h-4 text-[#004B87]" />
+              <CalendarIcon className="w-4 h-4 text-[#0033A1]" />
               <span aria-live="polite">{monthLabel}</span>
             </span>
             <span className="text-xs text-slate-500">Click any post to open in Content Studio</span>
@@ -213,7 +213,7 @@ export function ContentCalendar({
                       className={`text-left p-1.5 rounded border text-[11px] leading-tight cursor-pointer ${
                         item.kind === 'Club Event'
                           ? 'bg-slate-100 border-slate-300 text-slate-800'
-                          : 'bg-sky-50 border-sky-200 text-slate-900 hover:border-[#004B87]'
+                          : 'bg-sky-50 border-sky-200 text-slate-900 hover:border-[#0033A1]'
                       }`}
                     >
                       <div className="font-semibold truncate">{item.title}</div>
@@ -252,7 +252,7 @@ export function ContentCalendar({
                         onClick={() => {
                           if (item.rawPost) onSelectPost(item.rawPost);
                         }}
-                        className="w-full text-left p-2 rounded border border-slate-200 hover:border-[#004B87] text-xs space-y-1 cursor-pointer"
+                        className="w-full text-left p-2 rounded border border-slate-200 hover:border-[#0033A1] text-xs space-y-1 cursor-pointer"
                       >
                         <div className="font-semibold text-slate-900">{item.title}</div>
                         <div className="text-[11px] text-slate-500">{item.platformLabel}</div>
@@ -271,7 +271,7 @@ export function ContentCalendar({
         <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-200 pb-3">
             <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#004B87]" />
+              <Clock className="w-4 h-4 text-[#0033A1]" />
               <span>Daily Schedule for {selectedDay}</span>
             </h2>
             <input
@@ -304,7 +304,7 @@ export function ContentCalendar({
                         <button
                           type="button"
                           onClick={() => onSelectPost(item.rawPost!)}
-                          className="text-xs font-medium text-[#004B87] hover:underline cursor-pointer"
+                          className="text-xs font-medium text-[#0033A1] hover:underline cursor-pointer"
                         >
                           Edit Post
                         </button>
@@ -352,7 +352,7 @@ export function ContentCalendar({
                       <button
                         type="button"
                         onClick={() => onSelectPost(item.rawPost!)}
-                        className="text-xs font-medium text-[#004B87] hover:underline cursor-pointer"
+                        className="text-xs font-medium text-[#0033A1] hover:underline cursor-pointer"
                       >
                         Open in Studio
                       </button>

@@ -399,7 +399,7 @@ export function ClubEventCalendar({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-              <CalendarDays className="w-5 h-5 text-[#004B87] shrink-0" />
+              <CalendarDays className="w-5 h-5 text-[#0033A1] shrink-0" />
               <span>Club Event Calendar</span>
             </h1>
             <p className="text-xs text-slate-600 mt-1 font-mono-tabular">
@@ -455,7 +455,7 @@ export function ClubEventCalendar({
                 }}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-[#004B87]" />
+                <Download className="w-3.5 h-3.5 text-[#0033A1]" />
                 <span>Export Calendar (.ics)</span>
               </button>
             )}
@@ -467,7 +467,7 @@ export function ClubEventCalendar({
                   setError('');
                   setShowCreateForm((prev) => !prev);
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                className="on-dark inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{showCreateForm ? 'Close Form' : 'Schedule Event'}</span>
@@ -484,7 +484,7 @@ export function ClubEventCalendar({
                 value={clubFilter}
                 onChange={(e) => setClubFilter(e.target.value)}
                 aria-label="Filter events by club"
-                className="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#004B87]"
+                className="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#0033A1]"
               >
                 <option value="ALL">All Authorized Clubs ({clubs.length})</option>
                 {clubs.map((c) => (
@@ -499,7 +499,7 @@ export function ClubEventCalendar({
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as 'All' | ClubEventType)}
               aria-label="Filter by event category"
-              className="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#004B87]"
+              className="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#0033A1]"
             >
               <option value="All">All Event Categories</option>
               <option value="Club Meeting">Club Meeting</option>
@@ -517,7 +517,7 @@ export function ClubEventCalendar({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search events, clubs, or rooms..."
               aria-label="Search club event calendar"
-              className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+              className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
             />
           </div>
         </div>
@@ -531,7 +531,7 @@ export function ClubEventCalendar({
           return (
             <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 min-w-0">
-                <Rss className="w-3.5 h-3.5 text-[#004B87] shrink-0" />
+                <Rss className="w-3.5 h-3.5 text-[#0033A1] shrink-0" />
                 <span className="font-medium text-slate-700 whitespace-nowrap">
                   Subscribe (.ics Live Feed):
                 </span>
@@ -547,7 +547,7 @@ export function ClubEventCalendar({
                     setFeedCopied(true);
                     setTimeout(() => setFeedCopied(false), 2500);
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#004B87] bg-white border border-slate-300 hover:border-[#004B87] rounded-md whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#0033A1] bg-white border border-slate-300 hover:border-[#0033A1] rounded-md whitespace-nowrap cursor-pointer"
                 >
                   <Copy className="w-3 h-3" />
                   <span>{feedCopied ? 'Feed URL Copied' : 'Copy Feed URL'}</span>
@@ -706,7 +706,7 @@ export function ClubEventCalendar({
                   type="checkbox"
                   checked={isPublic}
                   onChange={(e) => setIsPublic(e.target.checked)}
-                  className="accent-[#004B87]"
+                  className="accent-[#0033A1]"
                 />
                 <span>List on Public Campus Directory</span>
               </label>
@@ -734,7 +734,7 @@ export function ClubEventCalendar({
                                 : prev.filter((id) => id !== partner.clubId)
                             )
                           }
-                          className="accent-[#004B87]"
+                          className="accent-[#0033A1]"
                         />
                         <span>
                           {partner.name} ({partner.shortCode})
@@ -769,7 +769,7 @@ export function ClubEventCalendar({
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer"
+              className="on-dark px-4 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer"
             >
               {submitting ? 'Scheduling...' : 'Publish to Event Calendar'}
             </button>
@@ -806,7 +806,7 @@ export function ClubEventCalendar({
                     }}
                     className={`px-2.5 py-1 text-xs font-mono-tabular rounded border transition-colors whitespace-nowrap cursor-pointer ${
                       currentMonthPrefix === m.ym
-                        ? 'bg-sky-50 border-[#004B87] text-[#004B87] font-semibold'
+                        ? 'bg-sky-50 border-[#0033A1] text-[#0033A1] font-semibold'
                         : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -891,14 +891,14 @@ export function ClubEventCalendar({
                       <span
                         className={`text-xs font-mono-tabular font-semibold ${
                           isToday
-                            ? 'text-[#004B87] underline underline-offset-4'
+                            ? 'text-[#0033A1] underline underline-offset-4'
                             : 'text-slate-700'
                         }`}
                       >
                         {cell.dayNum}
                       </span>
                       {isToday && (
-                        <span className="text-[10px] font-medium text-[#004B87]">Today</span>
+                        <span className="text-[10px] font-medium text-[#0033A1]">Today</span>
                       )}
                     </div>
 
@@ -919,8 +919,8 @@ export function ClubEventCalendar({
                             }}
                             className={`w-full text-left p-1.5 rounded border text-[11px] leading-snug transition-colors cursor-pointer ${
                               isPicked
-                                ? 'bg-[#004B87] border-[#004B87] text-white'
-                                : 'bg-sky-50/80 border-sky-200 text-slate-900 hover:border-[#004B87]'
+                                ? 'bg-[#0033A1] border-[#0033A1] text-white'
+                                : 'bg-sky-50/80 border-sky-200 text-slate-900 hover:border-[#0033A1]'
                             }`}
                           >
                             <div className="font-semibold truncate">{ev.title}</div>
@@ -954,7 +954,7 @@ export function ClubEventCalendar({
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
-                className="text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                className="text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
               >
                 Switch to Full List View
               </button>
@@ -980,7 +980,7 @@ export function ClubEventCalendar({
                       <div className="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                            <span className="font-semibold text-[#004B87]">
+                            <span className="font-semibold text-[#0033A1]">
                               {clubCode ? `${clubCode} · ${clubLabel}` : clubLabel}
                             </span>
                             <span aria-hidden="true">·</span>
@@ -988,7 +988,7 @@ export function ClubEventCalendar({
                             {ev.recurrence && ev.recurrence !== 'None' && (
                               <>
                                 <span aria-hidden="true">·</span>
-                                <span className="inline-flex items-center gap-1 text-[#004B87] font-medium">
+                                <span className="inline-flex items-center gap-1 text-[#0033A1] font-medium">
                                   <Repeat className="w-3 h-3" />
                                   <span>{ev.recurrence}</span>
                                 </span>
@@ -1001,7 +1001,7 @@ export function ClubEventCalendar({
                             {ev.coSponsorClubCodes && ev.coSponsorClubCodes.length > 0 && (
                               <>
                                 <span aria-hidden="true">·</span>
-                                <span className="font-mono font-semibold text-[#004B87]">
+                                <span className="font-mono font-semibold text-[#0033A1]">
                                   Co-Sponsored w/ {ev.coSponsorClubCodes.join(', ')}
                                 </span>
                               </>
@@ -1022,7 +1022,7 @@ export function ClubEventCalendar({
                             </span>
                             <span aria-hidden="true" className="text-slate-300">·</span>
                             <span className="inline-flex items-center gap-1 text-slate-700 font-mono-tabular">
-                              <Users className="w-3.5 h-3.5 text-[#004B87] shrink-0" />
+                              <Users className="w-3.5 h-3.5 text-[#0033A1] shrink-0" />
                               <strong>{rsvpCount}</strong> expected attending
                               {typeof ev.inPersonCapacity === 'number' && (
                                 <span className="text-slate-500">
@@ -1085,7 +1085,7 @@ export function ClubEventCalendar({
                                 ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100/70'
                                 : isGoing
                                   ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100/70'
-                                  : 'bg-white border-[#004B87] text-[#004B87] hover:bg-sky-50'
+                                  : 'bg-white border-[#0033A1] text-[#0033A1] hover:bg-sky-50'
                             }`}
                           >
                             {ev.userOnWaitlist ? (
@@ -1121,7 +1121,7 @@ export function ClubEventCalendar({
                             }
                             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border whitespace-nowrap shrink-0 cursor-pointer ${
                               checkInEventId === ev.eventId
-                                ? 'bg-[#004B87] text-white border-[#004B87]'
+                                ? 'bg-[#0033A1] text-white border-[#0033A1]'
                                 : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                             }`}
                           >
@@ -1136,7 +1136,7 @@ export function ClubEventCalendar({
                             onClick={() => downloadEventIcs(ev)}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
                           >
-                            <CalendarPlus className="w-3.5 h-3.5 text-[#004B87]" />
+                            <CalendarPlus className="w-3.5 h-3.5 text-[#0033A1]" />
                             <span>.ics</span>
                           </button>
 
@@ -1154,7 +1154,7 @@ export function ClubEventCalendar({
                             <button
                               type="button"
                               onClick={() => onDraftPostForEvent(ev)}
-                              className="inline-flex items-center gap-1 text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
                             >
                               <span>Draft Social Post</span>
                               <ArrowRight className="w-3.5 h-3.5" />
@@ -1229,7 +1229,7 @@ export function ClubEventCalendar({
 
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                            <span className="font-semibold text-[#004B87]">
+                            <span className="font-semibold text-[#0033A1]">
                               {clubCode ? `${clubCode} · ${clubLabel}` : clubLabel}
                             </span>
                             <span aria-hidden="true">·</span>
@@ -1237,7 +1237,7 @@ export function ClubEventCalendar({
                             {ev.recurrence && ev.recurrence !== 'None' && (
                               <>
                                 <span aria-hidden="true">·</span>
-                                <span className="inline-flex items-center gap-1 text-[#004B87] font-medium">
+                                <span className="inline-flex items-center gap-1 text-[#0033A1] font-medium">
                                   <Repeat className="w-3 h-3" />
                                   <span>{ev.recurrence}</span>
                                 </span>
@@ -1252,7 +1252,7 @@ export function ClubEventCalendar({
                             {ev.coSponsorClubCodes && ev.coSponsorClubCodes.length > 0 && (
                               <>
                                 <span aria-hidden="true">·</span>
-                                <span className="font-mono font-semibold text-[#004B87]">
+                                <span className="font-mono font-semibold text-[#0033A1]">
                                   Co-Sponsored w/ {ev.coSponsorClubCodes.join(', ')}
                                 </span>
                               </>
@@ -1273,7 +1273,7 @@ export function ClubEventCalendar({
                             </span>
                             <span aria-hidden="true" className="text-slate-300">·</span>
                             <span className="inline-flex items-center gap-1.5 text-slate-700 font-mono-tabular">
-                              <Users className="w-3.5 h-3.5 text-[#004B87] shrink-0" />
+                              <Users className="w-3.5 h-3.5 text-[#0033A1] shrink-0" />
                               <span className="font-semibold text-slate-900">
                                 {rsvpCount}
                               </span>
@@ -1349,7 +1349,7 @@ export function ClubEventCalendar({
                               ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100/70'
                               : isGoing
                                 ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100/70'
-                                : 'bg-white border-[#004B87] text-[#004B87] hover:bg-sky-50'
+                                : 'bg-white border-[#0033A1] text-[#0033A1] hover:bg-sky-50'
                           }`}
                         >
                           {ev.userOnWaitlist ? (
@@ -1385,7 +1385,7 @@ export function ClubEventCalendar({
                           }
                           className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border whitespace-nowrap shrink-0 cursor-pointer ${
                             checkInEventId === ev.eventId
-                              ? 'bg-[#004B87] text-white border-[#004B87]'
+                              ? 'bg-[#0033A1] text-white border-[#0033A1]'
                               : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                           }`}
                         >
@@ -1400,7 +1400,7 @@ export function ClubEventCalendar({
                           onClick={() => downloadEventIcs(ev)}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
                         >
-                          <CalendarPlus className="w-3.5 h-3.5 text-[#004B87]" />
+                          <CalendarPlus className="w-3.5 h-3.5 text-[#0033A1]" />
                           <span>.ics</span>
                         </button>
 
@@ -1418,7 +1418,7 @@ export function ClubEventCalendar({
                           <button
                             type="button"
                             onClick={() => onDraftPostForEvent(ev)}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
                           >
                             <span>Draft Social Post</span>
                             <ArrowRight className="w-3.5 h-3.5" />

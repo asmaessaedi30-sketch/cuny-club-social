@@ -221,7 +221,7 @@ export function AiAssistantView({
 
       {/* Mandatory AI Governance Guardrail Banner */}
       <div className="bg-slate-100 border border-slate-200 rounded-lg p-4 flex items-start gap-3 text-xs text-slate-700">
-        <ShieldCheck className="w-4 h-4 text-[#004B87] shrink-0 mt-0.5" />
+        <ShieldCheck className="w-4 h-4 text-[#0033A1] shrink-0 mt-0.5" />
         <div>
           <span className="font-semibold text-slate-900">AI Governance Policy (Section B7):</span>{' '}
           AI-generated content is never automatically published. All outputs are returned as editable
@@ -290,7 +290,7 @@ export function AiAssistantView({
             <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-5">
               <form onSubmit={handleSearchResearch} className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-[#004B87]" />
+                  <Globe className="w-4 h-4 text-[#0033A1]" />
                   <h2 className="text-sm font-semibold text-slate-900">
                     Google Search Grounded Research (gemini-4-hydrogen)
                   </h2>
@@ -308,13 +308,13 @@ export function AiAssistantView({
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Ask a question backed by live Google Search..."
-                      className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                      className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={loading}
-                    className="px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                    className="on-dark px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
                   >
                     {loading ? 'Searching...' : 'Search with Google'}
                   </button>
@@ -338,7 +338,7 @@ export function AiAssistantView({
                               href={src.uri}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs text-[#004B87] hover:underline break-all"
+                              className="inline-flex items-center gap-1.5 text-xs text-[#0033A1] hover:underline break-all"
                             >
                               <span>{src.title}</span>
                               <ExternalLink className="w-3 h-3 shrink-0" />
@@ -360,7 +360,7 @@ export function AiAssistantView({
                         });
                         onSendDraftToStudio();
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md cursor-pointer"
+                      className="on-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md cursor-pointer"
                     >
                       <span>Send Findings to Content Studio</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -374,7 +374,7 @@ export function AiAssistantView({
           {activeTab === 'transcribe' && (
             <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
               <div className="flex items-center gap-2">
-                <Mic className="w-4 h-4 text-[#004B87]" />
+                <Mic className="w-4 h-4 text-[#0033A1]" />
                 <h2 className="text-sm font-semibold text-slate-900">
                   Voice & Audio Transcription (gemini-3.5-transcribe)
                 </h2>
@@ -403,7 +403,7 @@ export function AiAssistantView({
                   value={transcriptText}
                   onChange={(e) => setTranscriptText(e.target.value)}
                   placeholder="Record or upload audio to generate a clean transcript..."
-                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                 />
               </div>
 
@@ -427,7 +427,7 @@ export function AiAssistantView({
                       });
                       onSendDraftToStudio();
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md cursor-pointer"
+                    className="on-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md cursor-pointer"
                   >
                     <span>Send Transcript to Content Studio</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -531,7 +531,7 @@ export function AiAssistantView({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer"
+                  className="on-dark inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>{loading ? 'Generating Draft...' : 'Generate Suggested Caption'}</span>
@@ -572,7 +572,7 @@ export function AiAssistantView({
                     <div className="text-xs space-y-2">
                       <div>
                         <span className="font-semibold text-slate-700">Suggested Hashtags:</span>{' '}
-                        <span className="text-[#004B87]">{captionResult.hashtags.join(' ')}</span>
+                        <span className="text-[#0033A1]">{captionResult.hashtags.join(' ')}</span>
                       </div>
                       <div>
                         <span className="font-semibold text-slate-700">Call to Action:</span>{' '}
@@ -593,7 +593,7 @@ export function AiAssistantView({
                       <button
                         type="button"
                         onClick={sendCaptionToStudio}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md cursor-pointer"
+                        className="on-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md cursor-pointer"
                       >
                         <span>Send to Content Studio Draft</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -625,7 +625,7 @@ export function AiAssistantView({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer"
+                  className="on-dark px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer"
                 >
                   {loading ? 'Adapting...' : 'Generate Platform Variations'}
                 </button>
@@ -671,7 +671,7 @@ export function AiAssistantView({
                   type="button"
                   disabled={loading}
                   onClick={() => void handleIdeas()}
-                  className="px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                  className="on-dark px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
                 >
                   {loading ? 'Brainstorming...' : 'Suggest Content Ideas'}
                 </button>
@@ -680,7 +680,7 @@ export function AiAssistantView({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {ideasResult.map((idea, idx) => (
                     <div key={idx} className="p-4 border border-slate-200 rounded-md space-y-2">
-                      <div className="text-xs text-[#004B87] font-medium">
+                      <div className="text-xs text-[#0033A1] font-medium">
                         {idea.platform} · {idea.format}
                       </div>
                       <div className="text-sm font-semibold text-slate-900">{idea.title}</div>
@@ -699,7 +699,7 @@ export function AiAssistantView({
                           });
                           onSendDraftToStudio();
                         }}
-                        className="text-xs font-medium text-[#004B87] hover:underline pt-1 cursor-pointer"
+                        className="text-xs font-medium text-[#0033A1] hover:underline pt-1 cursor-pointer"
                       >
                         Draft this idea in Content Studio
                       </button>
@@ -745,7 +745,7 @@ export function AiAssistantView({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer"
+                  className="on-dark px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer"
                 >
                   {loading ? 'Analyzing...' : 'Generate Alt-Text & Readability Check'}
                 </button>

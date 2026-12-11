@@ -741,7 +741,7 @@ export function AdminDashboard({
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <StudentLifeLogo className="h-12 w-auto" />
           <div>
-            <div className="text-xs font-semibold text-[#004B87]">
+            <div className="text-xs font-semibold text-[#0033A1]">
               CUNY SPS Office of Student Life · Institutional Governance Console
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 mt-0.5">
@@ -761,7 +761,7 @@ export function AdminDashboard({
               setActiveSection('audit');
               void handleRefreshAuditLogs();
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:border-[#004B87] hover:text-[#004B87] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:border-[#0033A1] hover:text-[#0033A1] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Activity className="w-3.5 h-3.5" />
             <span>Audit Logs</span>
@@ -772,7 +772,7 @@ export function AdminDashboard({
               setActiveSection('workspaces');
               setShowCreateClubForm(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="on-dark inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Create Club Workspace</span>
@@ -819,7 +819,7 @@ export function AdminDashboard({
             onClick={() => setActiveSection(card.section)}
             className={`text-left bg-white border rounded-lg p-4 transition-colors cursor-pointer ${
               activeSection === card.section
-                ? 'border-[#004B87]'
+                ? 'border-[#0033A1]'
                 : 'border-slate-200 hover:border-slate-400'
             }`}
           >
@@ -853,7 +853,7 @@ export function AdminDashboard({
               onClick={() => setActiveSection(tab.id)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isActive
-                  ? 'bg-white text-[#004B87] font-semibold shadow-sm'
+                  ? 'bg-white text-[#0033A1] font-semibold shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -878,7 +878,7 @@ export function AdminDashboard({
             <div className="bg-white border border-slate-200 rounded-lg p-4 flex flex-col justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-                  <Building2 className="w-4 h-4 text-[#004B87] shrink-0" />
+                  <Building2 className="w-4 h-4 text-[#0033A1] shrink-0" />
                   <span>Club Workspaces</span>
                 </div>
                 <p className="text-xs text-slate-500">
@@ -891,7 +891,7 @@ export function AdminDashboard({
                   setActiveSection('workspaces');
                   setShowCreateClubForm(true);
                 }}
-                className="inline-flex items-center justify-between w-full px-3 py-1.5 text-xs font-medium text-[#004B87] bg-slate-50 hover:bg-sky-50 border border-slate-200 rounded cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-between w-full px-3 py-1.5 text-xs font-medium text-[#0033A1] bg-slate-50 hover:bg-sky-50 border border-slate-200 rounded cursor-pointer whitespace-nowrap"
               >
                 <span>Create / Activate</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -901,7 +901,7 @@ export function AdminDashboard({
             <div className="bg-white border border-slate-200 rounded-lg p-4 flex flex-col justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-                  <UserCheck className="w-4 h-4 text-[#004B87] shrink-0" />
+                  <UserCheck className="w-4 h-4 text-[#0033A1] shrink-0" />
                   <span>Authorize Leaders</span>
                 </div>
                 <p className="text-xs text-slate-500">
@@ -911,7 +911,7 @@ export function AdminDashboard({
               <button
                 type="button"
                 onClick={() => setActiveSection('leaders')}
-                className="inline-flex items-center justify-between w-full px-3 py-1.5 text-xs font-medium text-[#004B87] bg-slate-50 hover:bg-sky-50 border border-slate-200 rounded cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-between w-full px-3 py-1.5 text-xs font-medium text-[#0033A1] bg-slate-50 hover:bg-sky-50 border border-slate-200 rounded cursor-pointer whitespace-nowrap"
               >
                 <span>Authorize / Transfer</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -921,7 +921,7 @@ export function AdminDashboard({
             <div className="bg-white border border-slate-200 rounded-lg p-4 flex flex-col justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-                  <ClipboardCheck className="w-4 h-4 text-[#004B87] shrink-0" />
+                  <ClipboardCheck className="w-4 h-4 text-[#0033A1] shrink-0" />
                   <span>Account Requests</span>
                 </div>
                 <p className="text-xs text-slate-500">
@@ -931,7 +931,7 @@ export function AdminDashboard({
               <button
                 type="button"
                 onClick={() => setActiveSection('requests')}
-                className="inline-flex items-center justify-between w-full px-3 py-1.5 text-xs font-medium text-[#004B87] bg-slate-50 hover:bg-sky-50 border border-slate-200 rounded cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-between w-full px-3 py-1.5 text-xs font-medium text-[#0033A1] bg-slate-50 hover:bg-sky-50 border border-slate-200 rounded cursor-pointer whitespace-nowrap"
               >
                 <span>Review &amp; Decide</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -941,7 +941,7 @@ export function AdminDashboard({
             <div className="bg-white border border-slate-200 rounded-lg p-4 flex flex-col justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-                  <Users className="w-4 h-4 text-[#004B87] shrink-0" />
+                  <Users className="w-4 h-4 text-[#0033A1] shrink-0" />
                   <span>Membership Lists</span>
                 </div>
                 <p className="text-xs text-slate-500">
@@ -951,7 +951,7 @@ export function AdminDashboard({
               <button
                 type="button"
                 onClick={() => setActiveSection('memberships')}
-                className="inline-flex items-center justify-between w-full px-3 py-1.5 text-xs font-medium text-[#004B87] bg-slate-50 hover:bg-sky-50 border border-slate-200 rounded cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-between w-full px-3 py-1.5 text-xs font-medium text-[#0033A1] bg-slate-50 hover:bg-sky-50 border border-slate-200 rounded cursor-pointer whitespace-nowrap"
               >
                 <span>View Rosters</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -961,7 +961,7 @@ export function AdminDashboard({
             <div className="bg-white border border-slate-200 rounded-lg p-4 flex flex-col justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-                  <Activity className="w-4 h-4 text-[#004B87] shrink-0" />
+                  <Activity className="w-4 h-4 text-[#0033A1] shrink-0" />
                   <span>Audit Logs</span>
                 </div>
                 <p className="text-xs text-slate-500">
@@ -971,7 +971,7 @@ export function AdminDashboard({
               <button
                 type="button"
                 onClick={() => setActiveSection('audit')}
-                className="inline-flex items-center justify-between w-full px-3 py-1.5 text-xs font-medium text-[#004B87] bg-slate-50 hover:bg-sky-50 border border-slate-200 rounded cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-between w-full px-3 py-1.5 text-xs font-medium text-[#0033A1] bg-slate-50 hover:bg-sky-50 border border-slate-200 rounded cursor-pointer whitespace-nowrap"
               >
                 <span>Inspect &amp; Export</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -987,7 +987,7 @@ export function AdminDashboard({
             <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#004B87]" />
+                  <ShieldCheck className="w-4 h-4 text-[#0033A1]" />
                   <span>CUNY SPS Governance Operating Model (Three Responsibility Levels)</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -995,14 +995,14 @@ export function AdminDashboard({
                   custodianship, leader authorization, account approvals, and audit controls.
                 </p>
               </div>
-              <span className="text-[11px] font-mono-tabular text-[#004B87] font-semibold whitespace-nowrap">
+              <span className="text-[11px] font-mono-tabular text-[#0033A1] font-semibold whitespace-nowrap">
                 CUNY Comms Account SLA: ~10 Business Days
               </span>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
               <div className="p-4 space-y-2 bg-sky-50/30">
-                <div className="text-[11px] font-mono font-semibold text-[#004B87]">
+                <div className="text-[11px] font-mono font-semibold text-[#0033A1]">
                   L1 · OWN &amp; ADMINISTER (STUDENT LIFE CONSOLE)
                 </div>
                 <div className="text-sm font-bold text-slate-900">
@@ -1049,26 +1049,26 @@ export function AdminDashboard({
             <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-600">
               <div className="flex flex-wrap items-center gap-4">
                 <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
-                  <KeyRound className="w-3.5 h-3.5 text-[#004B87]" />
+                  <KeyRound className="w-3.5 h-3.5 text-[#0033A1]" />
                   <span>CUNY Identity &amp; RBAC</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
-                  <Lock className="w-3.5 h-3.5 text-[#004B87]" />
+                  <Lock className="w-3.5 h-3.5 text-[#0033A1]" />
                   <span>Encrypted Token Vault (Staff Custodian)</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
-                  <Clock className="w-3.5 h-3.5 text-[#004B87]" />
+                  <Clock className="w-3.5 h-3.5 text-[#0033A1]" />
                   <span>CUNY Comms Approval Handoff</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
-                  <Activity className="w-3.5 h-3.5 text-[#004B87]" />
+                  <Activity className="w-3.5 h-3.5 text-[#0033A1]" />
                   <span>Immutable Audit Log</span>
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveSection('audit')}
-                className="text-xs font-medium text-[#004B87] hover:underline cursor-pointer whitespace-nowrap"
+                className="text-xs font-medium text-[#0033A1] hover:underline cursor-pointer whitespace-nowrap"
               >
                 Open Audit Log Manager →
               </button>
@@ -1090,7 +1090,7 @@ export function AdminDashboard({
                 <button
                   type="button"
                   onClick={() => setActiveSection('requests')}
-                  className="text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                  className="text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Open Request Inspector
                 </button>
@@ -1139,7 +1139,7 @@ export function AdminDashboard({
                                   'Student Life eligibility verified; forwarded to CUNY Office of Communications and Marketing (10-business-day SLA).'
                                 )
                               }
-                              className="px-2.5 py-1 text-xs font-medium text-[#004B87] bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                              className="px-2.5 py-1 text-xs font-medium text-[#0033A1] bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded cursor-pointer disabled:opacity-50 whitespace-nowrap"
                             >
                               Forward to CUNY Comms
                             </button>
@@ -1159,7 +1159,7 @@ export function AdminDashboard({
                                   : 'CUNY Communications & Student Life approved request within authority.'
                               )
                             }
-                            className="px-2.5 py-1 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                            className="on-dark px-2.5 py-1 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded cursor-pointer disabled:opacity-50 whitespace-nowrap"
                           >
                             {req.status === 'Approved for Setup'
                               ? 'Mark Connected'
@@ -1202,7 +1202,7 @@ export function AdminDashboard({
                 <button
                   type="button"
                   onClick={() => onNavigate('social-accounts')}
-                  className="text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                  className="text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Full Inventory
                 </button>
@@ -1252,7 +1252,7 @@ export function AdminDashboard({
               <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                    <DollarSign className="w-4 h-4 text-[#004B87]" />
+                    <DollarSign className="w-4 h-4 text-[#0033A1]" />
                     <span>Pending Club Funding Increase Requests ({pendingBudgetRequests.length})</span>
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -1262,7 +1262,7 @@ export function AdminDashboard({
                 <button
                   type="button"
                   onClick={() => setActiveSection('budget-requests')}
-                  className="text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                  className="text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Open Funding Queue
                 </button>
@@ -1288,7 +1288,7 @@ export function AdminDashboard({
                           <div className="text-sm font-bold text-slate-900">
                             {reqItem.eventOrInitiativeTitle}
                           </div>
-                          <div className="text-xs font-mono-tabular text-[#004B87] font-semibold">
+                          <div className="text-xs font-mono-tabular text-[#0033A1] font-semibold">
                             +${reqItem.requestedAdditionalUsd.toFixed(2)} requested (${reqItem.currentAllocatedUsd.toFixed(2)} → ${reqItem.proposedTotalUsd.toFixed(2)} proposed cap)
                           </div>
                         </div>
@@ -1320,7 +1320,7 @@ export function AdminDashboard({
                                 [reqItem.requestId]: e.target.value,
                               }))
                             }
-                            className="w-24 px-2 py-1.5 text-xs font-mono-tabular border border-slate-300 rounded focus:outline-none focus:border-[#004B87]"
+                            className="w-24 px-2 py-1.5 text-xs font-mono-tabular border border-slate-300 rounded focus:outline-none focus:border-[#0033A1]"
                             aria-label={`Approved amount for ${reqItem.requestId}`}
                           />
                         </div>
@@ -1334,7 +1334,7 @@ export function AdminDashboard({
                             }))
                           }
                           placeholder="Review note / denial reason (required to deny)..."
-                          className="flex-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded focus:outline-none focus:border-[#004B87]"
+                          className="flex-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded focus:outline-none focus:border-[#0033A1]"
                           aria-label={`Decision notes for ${reqItem.requestId}`}
                         />
                         <div className="flex items-center gap-2 shrink-0">
@@ -1369,7 +1369,7 @@ export function AdminDashboard({
               <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                    <DollarSign className="w-4 h-4 text-[#004B87]" />
+                    <DollarSign className="w-4 h-4 text-[#0033A1]" />
                     <span>Club Semester Budget Ledgers (Student Activity Fee)</span>
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -1380,14 +1380,14 @@ export function AdminDashboard({
                   <button
                     type="button"
                     onClick={() => setActiveSection('budget-requests')}
-                    className="text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                    className="text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
                   >
                     Funding Increase Queue ({pendingBudgetRequests.length})
                   </button>
                   <button
                     type="button"
                     onClick={() => onNavigate('club-resources')}
-                    className="text-xs font-medium text-slate-600 hover:text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                    className="text-xs font-medium text-slate-600 hover:text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
                   >
                     Financial packets
                   </button>
@@ -1418,7 +1418,7 @@ export function AdminDashboard({
                             <button
                               type="button"
                               onClick={() => onOpenClubWorkspace(b.clubId)}
-                              className="font-semibold text-slate-900 hover:text-[#004B87] hover:underline text-left cursor-pointer"
+                              className="font-semibold text-slate-900 hover:text-[#0033A1] hover:underline text-left cursor-pointer"
                             >
                               {b.clubName}
                             </button>
@@ -1446,7 +1446,7 @@ export function AdminDashboard({
                             <div className="flex items-center gap-2">
                               <div className="flex-1 h-2 bg-slate-100 rounded overflow-hidden border border-slate-200">
                                 <div
-                                  className={`h-full ${pct >= 85 ? 'bg-amber-600' : 'bg-[#004B87]'}`}
+                                  className={`h-full ${pct >= 85 ? 'bg-amber-600' : 'bg-[#0033A1]'}`}
                                   style={{ width: `${pct}%` }}
                                 />
                               </div>
@@ -1486,7 +1486,7 @@ export function AdminDashboard({
                 <button
                   type="button"
                   onClick={() => setActiveSection('audit')}
-                  className="text-xs font-medium text-[#004B87] hover:underline cursor-pointer whitespace-nowrap"
+                  className="text-xs font-medium text-[#0033A1] hover:underline cursor-pointer whitespace-nowrap"
                 >
                   Manage Audit Logs
                 </button>
@@ -1555,7 +1555,7 @@ export function AdminDashboard({
               <button
                 type="button"
                 onClick={() => setShowCreateClubForm((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap cursor-pointer"
+                className="on-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{showCreateClubForm ? 'Hide Create Form' : 'New Club Workspace'}</span>
@@ -1593,7 +1593,7 @@ export function AdminDashboard({
                     value={newClubName}
                     onChange={(e) => setNewClubName(e.target.value)}
                     placeholder="e.g., CUNY SPS Health Informatics Society"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                   />
                 </div>
                 <div>
@@ -1606,7 +1606,7 @@ export function AdminDashboard({
                     value={newClubCode}
                     onChange={(e) => setNewClubCode(e.target.value)}
                     placeholder="e.g., HIS-SPS"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                   />
                 </div>
                 <div>
@@ -1616,7 +1616,7 @@ export function AdminDashboard({
                   <select
                     value={newClubCategory}
                     onChange={(e) => setNewClubCategory(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#004B87]"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#0033A1]"
                   >
                     <option>Academic &amp; Research</option>
                     <option>Technology &amp; Innovation</option>
@@ -1635,7 +1635,7 @@ export function AdminDashboard({
                     value={newClubAdvisor}
                     onChange={(e) => setNewClubAdvisor(e.target.value)}
                     placeholder="e.g., Prof. Alex Morgan"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                   />
                 </div>
               </div>
@@ -1649,7 +1649,7 @@ export function AdminDashboard({
                   value={newClubDescription}
                   onChange={(e) => setNewClubDescription(e.target.value)}
                   placeholder="Summarize organization mission, target CUNY SPS students, and campus activities..."
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                 />
               </div>
 
@@ -1659,7 +1659,7 @@ export function AdminDashboard({
                     type="checkbox"
                     checked={activateImmediately}
                     onChange={(e) => setActivateImmediately(e.target.checked)}
-                    className="accent-[#004B87]"
+                    className="accent-[#0033A1]"
                   />
                   <span>Activate workspace immediately upon creation (otherwise Pending Approval)</span>
                 </label>
@@ -1675,7 +1675,7 @@ export function AdminDashboard({
                   <button
                     type="submit"
                     disabled={clubBusy}
-                    className="px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer whitespace-nowrap"
+                    className="on-dark px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer whitespace-nowrap"
                   >
                     {clubBusy
                       ? 'Saving...'
@@ -1697,7 +1697,7 @@ export function AdminDashboard({
                 value={clubSearch}
                 onChange={(e) => setClubSearch(e.target.value)}
                 placeholder="Filter clubs by name, short code, category, or advisor..."
-                className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
             </div>
             <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-md">
@@ -1799,7 +1799,7 @@ export function AdminDashboard({
                                   prev === club.clubId ? null : club.clubId
                                 )
                               }
-                              className="inline-flex items-center gap-1 text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
                             >
                               <Pencil className="w-3 h-3" />
                               <span>{editingClubProfileId === club.clubId ? 'Close' : 'Edit Profile'}</span>
@@ -1807,7 +1807,7 @@ export function AdminDashboard({
                             <button
                               type="button"
                               onClick={() => handleInspectClubMembers(club.clubId)}
-                              className="text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                              className="text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
                             >
                               Members
                             </button>
@@ -1817,7 +1817,7 @@ export function AdminDashboard({
                                 setLeaderClubId(club.clubId);
                                 setActiveSection('leaders');
                               }}
-                              className="text-xs font-medium text-slate-700 hover:text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                              className="text-xs font-medium text-slate-700 hover:text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
                             >
                               Authorize Lead
                             </button>
@@ -1835,7 +1835,7 @@ export function AdminDashboard({
                                 <button
                                   type="button"
                                   onClick={() => onOpenClubWorkspace(club.clubId)}
-                                  className="text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                                  className="text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
                                 >
                                   Open Portal
                                 </button>
@@ -1853,7 +1853,7 @@ export function AdminDashboard({
                                 type="button"
                                 disabled={isUpdating}
                                 onClick={() => void handleUpdateClubStatus(club, 'Active')}
-                                className="px-2.5 py-1 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded whitespace-nowrap cursor-pointer disabled:opacity-50"
+                                className="on-dark px-2.5 py-1 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded whitespace-nowrap cursor-pointer disabled:opacity-50"
                               >
                                 Restore Active
                               </button>
@@ -1903,7 +1903,7 @@ export function AdminDashboard({
               className="lg:col-span-5 bg-white border border-slate-200 rounded-lg p-5 space-y-4"
             >
               <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
-                <ArrowRightLeft className="w-4 h-4 text-[#004B87]" />
+                <ArrowRightLeft className="w-4 h-4 text-[#0033A1]" />
                 <h3 className="text-sm font-semibold text-slate-900">
                   Authorize Leader or Execute Transfer
                 </h3>
@@ -1919,7 +1919,7 @@ export function AdminDashboard({
                     setLeaderClubId(e.target.value);
                     setOutgoingUserId('');
                   }}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#004B87]"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#0033A1]"
                 >
                   {clubs.map((c) => (
                     <option key={c.clubId} value={c.clubId}>
@@ -1936,7 +1936,7 @@ export function AdminDashboard({
                 <select
                   value={incomingUserId}
                   onChange={(e) => setIncomingUserId(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#004B87]"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#0033A1]"
                 >
                   {eligibleUsers.map((u) => (
                     <option key={u.userId} value={u.userId}>
@@ -1953,7 +1953,7 @@ export function AdminDashboard({
                 <select
                   value={outgoingUserId}
                   onChange={(e) => setOutgoingUserId(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#004B87]"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#0033A1]"
                 >
                   <option value="">None — Authorize additional co-leader</option>
                   {leaders
@@ -1975,14 +1975,14 @@ export function AdminDashboard({
                   required
                   value={leaderReason}
                   onChange={(e) => setLeaderReason(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={leaderBusy || eligibleUsers.length === 0}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer whitespace-nowrap"
+                className="on-dark w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer whitespace-nowrap"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>
@@ -2007,7 +2007,7 @@ export function AdminDashboard({
                     value={leaderSearch}
                     onChange={(e) => setLeaderSearch(e.target.value)}
                     placeholder="Filter leaders..."
-                    className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                    className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                   />
                 </div>
               </div>
@@ -2056,7 +2056,7 @@ export function AdminDashboard({
                                   setLeaderClubId(leader.clubId);
                                   setOutgoingUserId(leader.userId);
                                 }}
-                                className="text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                                className="text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
                               >
                                 Prepare Handover
                               </button>
@@ -2194,7 +2194,7 @@ export function AdminDashboard({
                           key={step}
                           className={`p-2 rounded border text-[11px] leading-tight ${
                             current
-                              ? 'border-[#004B87] bg-sky-50 font-semibold text-[#004B87]'
+                              ? 'border-[#0033A1] bg-sky-50 font-semibold text-[#0033A1]'
                               : passed
                                 ? 'border-emerald-200 bg-emerald-50/50 text-emerald-800'
                                 : 'border-slate-200 bg-slate-50 text-slate-500'
@@ -2235,7 +2235,7 @@ export function AdminDashboard({
                 <div className="pt-4 border-t border-slate-200 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                      <CheckSquare className="w-4 h-4 text-[#004B87]" />
+                      <CheckSquare className="w-4 h-4 text-[#0033A1]" />
                       <span>Record Administrative Decision</span>
                     </h4>
                     <div className="flex flex-wrap items-center gap-2">
@@ -2283,7 +2283,7 @@ export function AdminDashboard({
                         onChange={(e) =>
                           setDecisionStatus(e.target.value as AccountRequestStatus)
                         }
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#004B87]"
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#0033A1]"
                       >
                         {ALL_DECISION_STATUSES.map((s) => (
                           <option key={s} value={s}>
@@ -2299,7 +2299,7 @@ export function AdminDashboard({
                       <select
                         value={decisionAuthority}
                         onChange={(e) => setDecisionAuthority(e.target.value)}
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#004B87]"
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#0033A1]"
                       >
                         <option>CUNY SPS Office of Student Life</option>
                         <option>CUNY Office of Communications and Marketing</option>
@@ -2317,7 +2317,7 @@ export function AdminDashboard({
                       value={decisionNotes}
                       onChange={(e) => setDecisionNotes(e.target.value)}
                       placeholder="Document eligibility verification, CUNY communications reference, or rejection reason..."
-                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                     />
                   </div>
 
@@ -2333,7 +2333,7 @@ export function AdminDashboard({
                           decisionNotes
                         )
                       }
-                      className="px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer whitespace-nowrap"
+                      className="on-dark px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer whitespace-nowrap"
                     >
                       {busyRequestId === selectedRequest.requestId
                         ? 'Recording...'
@@ -2458,7 +2458,7 @@ export function AdminDashboard({
                       </div>
                       <div className="flex flex-col items-start sm:items-end gap-1 shrink-0">
                         <StatusText status={reqItem.status} />
-                        <div className="text-xs font-mono-tabular font-semibold text-[#004B87]">
+                        <div className="text-xs font-mono-tabular font-semibold text-[#0033A1]">
                           +${reqItem.requestedAdditionalUsd.toFixed(2)} requested (${reqItem.currentAllocatedUsd.toFixed(2)} → ${reqItem.proposedTotalUsd.toFixed(2)})
                         </div>
                       </div>
@@ -2492,7 +2492,7 @@ export function AdminDashboard({
                                 [reqItem.requestId]: e.target.value,
                               }))
                             }
-                            className="w-28 px-2.5 py-1.5 text-xs font-mono-tabular border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                            className="w-28 px-2.5 py-1.5 text-xs font-mono-tabular border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                           />
                         </div>
                         <input
@@ -2505,7 +2505,7 @@ export function AdminDashboard({
                             }))
                           }
                           placeholder="Approval guidance or denial reason (required to deny)..."
-                          className="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                          className="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                         />
                         <div className="flex items-center gap-2 shrink-0">
                           <button
@@ -2565,7 +2565,7 @@ export function AdminDashboard({
           <div className="px-5 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
               <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#004B87]" />
+                <Users className="w-4 h-4 text-[#0033A1]" />
                 <span>Club Membership Lists &amp; Officer Rosters</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -2582,7 +2582,7 @@ export function AdminDashboard({
                   onChange={(e) => setMemberSearch(e.target.value)}
                   placeholder="Search member, email, title..."
                   aria-label="Search club members"
-                  className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                  className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                 />
               </div>
 
@@ -2590,7 +2590,7 @@ export function AdminDashboard({
                 aria-label="Filter membership by club"
                 value={selectedRosterClubId}
                 onChange={(e) => void handleSelectRosterClub(e.target.value)}
-                className="px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#004B87]"
+                className="px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0033A1]"
               >
                 <option value="ALL">All Participating Clubs ({memberships.length})</option>
                 {clubs.map((c) => (
@@ -2604,7 +2604,7 @@ export function AdminDashboard({
                 aria-label="Filter membership by role"
                 value={memberRoleFilter}
                 onChange={(e) => setMemberRoleFilter(e.target.value)}
-                className="px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#004B87]"
+                className="px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-[#0033A1]"
               >
                 <option value="ALL">All Roles</option>
                 <option value="CLUB_LEAD">Club Lead</option>
@@ -2659,7 +2659,7 @@ export function AdminDashboard({
                             {formatRoleLabel(m.role)}
                           </div>
                           {m.officerTitle && (
-                            <div className="text-[11px] text-[#004B87] font-medium">
+                            <div className="text-[11px] text-[#0033A1] font-medium">
                               {m.officerTitle}
                             </div>
                           )}
@@ -2743,7 +2743,7 @@ export function AdminDashboard({
                 type="button"
                 disabled={filteredAuditLogs.length === 0}
                 onClick={handleExportAuditCsv}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer whitespace-nowrap"
+                className="on-dark inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export CSV</span>
@@ -2762,7 +2762,7 @@ export function AdminDashboard({
                   onChange={(e) => setAuditQuery(e.target.value)}
                   placeholder="Search event ID, actor, action, target, or details..."
                   aria-label="Filter audit logs"
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                 />
               </div>
 
@@ -2771,7 +2771,7 @@ export function AdminDashboard({
                   type="checkbox"
                   checked={securityOnly}
                   onChange={(e) => setSecurityOnly(e.target.checked)}
-                  className="accent-[#004B87]"
+                  className="accent-[#0033A1]"
                 />
                 <span>Security &amp; Access Alerts Only</span>
               </label>

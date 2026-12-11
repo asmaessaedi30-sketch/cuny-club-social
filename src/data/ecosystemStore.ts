@@ -2069,7 +2069,7 @@ class EcosystemStore {
       whoItWelcomes:
         data.whoItWelcomes?.trim() ||
         `Welcomes all undergraduate, graduate, online, and hybrid CUNY SPS students interested in ${data.name.trim()}.`,
-      accentColor: data.accentColor || '#4F46E5',
+      accentColor: data.accentColor || '#0033A1',
       isFeatured: false,
       joinUrl: data.joinUrl?.trim() || 'https://sps.cuny.edu/student-success/student-life/student-clubs-and-organizations',
       channels,

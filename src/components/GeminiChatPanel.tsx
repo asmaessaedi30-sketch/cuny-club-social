@@ -116,7 +116,7 @@ export function GeminiChatPanel({
       <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-[#004B87] shrink-0" />
+            <MessageSquare className="w-4 h-4 text-[#0033A1] shrink-0" />
             <h2 className="text-sm font-semibold text-slate-900">
               {club ? `${club.name} — Gemini Assistant Chat` : 'Student Life Governance Chat'}
             </h2>
@@ -150,7 +150,7 @@ export function GeminiChatPanel({
               checked={useSearch}
               onChange={(e) => setUseSearch(e.target.checked)}
             />
-            <Globe className="w-3.5 h-3.5 text-[#004B87]" />
+            <Globe className="w-3.5 h-3.5 text-[#0033A1]" />
             <span>Google Search Grounding</span>
           </label>
 
@@ -187,7 +187,7 @@ export function GeminiChatPanel({
                   type="button"
                   disabled={isViewer}
                   onClick={() => void sendMessage(promptText)}
-                  className="text-left p-3 text-xs text-slate-700 bg-slate-50 hover:bg-sky-50/70 border border-slate-200 hover:border-[#004B87] rounded-md transition-colors cursor-pointer disabled:opacity-50"
+                  className="text-left p-3 text-xs text-slate-700 bg-slate-50 hover:bg-sky-50/70 border border-slate-200 hover:border-[#0033A1] rounded-md transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {promptText}
                 </button>
@@ -203,7 +203,7 @@ export function GeminiChatPanel({
               <div
                 className={`max-w-[85%] rounded-lg px-4 py-3 text-xs leading-relaxed ${
                   msg.role === 'user'
-                    ? 'bg-[#004B87] text-white'
+                    ? 'bg-[#0033A1] text-white'
                     : 'bg-slate-50 border border-slate-200 text-slate-800'
                 }`}
               >
@@ -224,7 +224,7 @@ export function GeminiChatPanel({
                 {msg.sources && msg.sources.length > 0 && (
                   <div className="mt-3 pt-2.5 border-t border-slate-200 space-y-1">
                     <div className="text-[11px] font-semibold text-slate-700 flex items-center gap-1">
-                      <Globe className="w-3 h-3 text-[#004B87]" />
+                      <Globe className="w-3 h-3 text-[#0033A1]" />
                       <span>Google Search Sources ({msg.sources.length})</span>
                     </div>
                     <ul className="space-y-1">
@@ -234,7 +234,7 @@ export function GeminiChatPanel({
                             href={src.uri}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] text-[#004B87] hover:underline break-all"
+                            className="inline-flex items-center gap-1 text-[11px] text-[#0033A1] hover:underline break-all"
                           >
                             <span>{src.title}</span>
                             <ExternalLink className="w-3 h-3 shrink-0" />
@@ -250,7 +250,7 @@ export function GeminiChatPanel({
                     <button
                       type="button"
                       onClick={() => onSendReplyToStudio(msg.text)}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#004B87] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0033A1] hover:underline cursor-pointer"
                     >
                       <span>Use in Content Studio Draft</span>
                       <ArrowRight className="w-3 h-3" />
@@ -264,7 +264,7 @@ export function GeminiChatPanel({
 
         {sending && (
           <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#004B87]" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0033A1]" />
             <span>
               Generating response{useSearch ? ' with Google Search grounding' : ''}...
             </span>
@@ -305,7 +305,7 @@ export function GeminiChatPanel({
                 ? 'Viewer role has read-only access.'
                 : 'Ask a follow-up question, draft ideas, or dictate with the microphone...'
             }
-            className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87] disabled:bg-slate-100"
+            className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1] disabled:bg-slate-100"
           />
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -323,7 +323,7 @@ export function GeminiChatPanel({
           <button
             type="submit"
             disabled={isViewer || sending || !input.trim()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+            className="on-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" />
             <span>Send</span>

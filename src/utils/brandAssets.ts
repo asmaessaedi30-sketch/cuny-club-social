@@ -7,20 +7,20 @@ export const HUB_LOCKUP_DARK_SVG_URL = './club-social-hub-lockup-dark.svg';
 export const HUB_LOCKUP_LIGHT_SVG_URL = './club-social-hub-lockup-light.svg';
 
 export const HUB_BRAND_PALETTE = [
-  { name: 'Ink', hex: '#0B0B0F', role: 'Primary Dark Surface & Wordmark' },
-  { name: 'Paper', hex: '#F4F4F2', role: 'Inverse Light Canvas' },
-  { name: 'Signal Lime', hex: '#C4F500', role: 'Hub Node & Period Accent' },
-  { name: 'CUNY Navy', hex: '#004B87', role: 'Institutional Governance Primary' },
+  { name: 'CUNY Blue', hex: '#0033A1', role: 'Primary surface, buttons & links' },
+  { name: 'Taxi', hex: '#FFB71B', role: 'Primary accent & Hub node' },
+  { name: 'Indigo', hex: '#011D49', role: 'Headings, wordmark & dark surfaces' },
+  { name: 'Smoke', hex: '#F0F1F1', role: 'Light canvas' },
 ] as const;
 
 export const CLUB_ACCENT_PRESETS = [
-  { name: 'CUNY Navy', hex: '#004B87' },
-  { name: 'Slate Ink', hex: '#0F172A' },
-  { name: 'Teal', hex: '#0F766E' },
-  { name: 'Cobalt', hex: '#1D4ED8' },
-  { name: 'Indigo', hex: '#6D28D9' },
-  { name: 'Amber Gold', hex: '#B45309' },
-  { name: 'Crimson', hex: '#BE123C' },
+  { name: 'CUNY Blue', hex: '#0033A1' },
+  { name: 'Indigo', hex: '#011D49' },
+  { name: 'Sea Green', hex: '#005C5A' },
+  { name: 'Azure', hex: '#1F5CFF' },
+  { name: 'Lilac', hex: '#9A3CB0' },
+  { name: 'Umber', hex: '#896B25' },
+  { name: 'Cranberry', hex: '#A80400' },
 ] as const;
 
 export function isAiClubEntity(

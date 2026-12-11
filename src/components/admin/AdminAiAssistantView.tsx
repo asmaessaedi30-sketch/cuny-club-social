@@ -50,7 +50,7 @@ export function AdminAiAssistantView() {
       </div>
 
       <div className="bg-slate-100 border border-slate-200 rounded-lg p-4 flex items-start gap-3 text-xs text-slate-700">
-        <ShieldCheck className="w-4 h-4 text-[#004B87] shrink-0 mt-0.5" />
+        <ShieldCheck className="w-4 h-4 text-[#0033A1] shrink-0 mt-0.5" />
         <div>
           <span className="font-semibold text-slate-900">Institutional AI Guardrail:</span> All AI
           outputs are advisory and auditable. Never input confidential student PII or credential
@@ -85,7 +85,7 @@ export function AdminAiAssistantView() {
         <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-5">
           <form onSubmit={handleSearch} className="space-y-3">
             <div className="flex items-center gap-2">
-              <Globe className="w-4 h-4 text-[#004B87]" />
+              <Globe className="w-4 h-4 text-[#0033A1]" />
               <h2 className="text-sm font-semibold text-slate-900">
                 Google Search Grounded Research (gemini-4-hydrogen)
               </h2>
@@ -103,13 +103,13 @@ export function AdminAiAssistantView() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Enter a research topic..."
-                  className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                  className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={searching}
-                className="px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                className="on-dark px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
               >
                 {searching ? 'Searching...' : 'Search with Google'}
               </button>
@@ -139,7 +139,7 @@ export function AdminAiAssistantView() {
                           href={src.uri}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs text-[#004B87] hover:underline break-all"
+                          className="inline-flex items-center gap-1.5 text-xs text-[#0033A1] hover:underline break-all"
                         >
                           <span>{src.title}</span>
                           <ExternalLink className="w-3 h-3 shrink-0" />
@@ -157,7 +157,7 @@ export function AdminAiAssistantView() {
       {activeTab === 'transcribe' && (
         <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
           <div className="flex items-center gap-2">
-            <Mic className="w-4 h-4 text-[#004B87]" />
+            <Mic className="w-4 h-4 text-[#0033A1]" />
             <h2 className="text-sm font-semibold text-slate-900">
               Voice & Meeting Audio Transcription (gemini-3.5-transcribe)
             </h2>
@@ -186,7 +186,7 @@ export function AdminAiAssistantView() {
               value={transcript}
               onChange={(e) => setTranscript(e.target.value)}
               placeholder="Transcribed audio text will appear here..."
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
             />
           </div>
         </div>

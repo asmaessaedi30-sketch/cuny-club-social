@@ -529,7 +529,7 @@ export function EventAnalyticsView({
                 value={selectedClubId}
                 onChange={(e) => setSelectedClubId(e.target.value)}
                 aria-label="Select student club for event analytics"
-                className="px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#004B87]"
+                className="px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#0033A1]"
               >
                 {clubs.map((c) => (
                   <option key={c.clubId} value={c.clubId}>
@@ -546,7 +546,7 @@ export function EventAnalyticsView({
                 setActiveIndex(null);
               }}
               aria-label="Filter by academic semester"
-              className="px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#004B87]"
+              className="px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#0033A1]"
             >
               {availableSemesters.map((sem) => (
                 <option key={sem} value={sem}>
@@ -574,7 +574,7 @@ export function EventAnalyticsView({
                   setFeedback('');
                   setShowLogForm((prev) => !prev);
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                className="on-dark inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{showLogForm ? 'Close Log Form' : 'Log Event Attendance'}</span>
@@ -754,7 +754,7 @@ export function EventAnalyticsView({
             <button
               type="submit"
               disabled={submittingLog}
-              className="px-4 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer"
+              className="on-dark px-4 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer"
             >
               {submittingLog ? 'Saving Record...' : 'Save Attendance Record'}
             </button>
@@ -798,7 +798,7 @@ export function EventAnalyticsView({
               <button
                 type="button"
                 onClick={() => setShowLogForm(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md cursor-pointer"
+                className="on-dark inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Log First Event Attendance</span>
@@ -847,7 +847,7 @@ export function EventAnalyticsView({
             <div className="bg-white border border-slate-200 rounded-lg p-4">
               <div className="text-xs text-slate-500">RSVP-to-Attendance Rate</div>
               <div className="mt-1.5 flex items-baseline justify-between gap-2">
-                <span className="text-2xl font-bold font-mono-tabular text-[#004B87]">
+                <span className="text-2xl font-bold font-mono-tabular text-[#0033A1]">
                   {summary.showUpRate}%
                 </span>
                 <span className="text-xs font-mono-tabular text-slate-600">
@@ -883,7 +883,7 @@ export function EventAnalyticsView({
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-[#004B87] shrink-0" />
+                  <TrendingUp className="w-4 h-4 text-[#0033A1] shrink-0" />
                   <span>
                     {chartMode === 'timeline'
                       ? 'Chronological Event Attendance Trend'
@@ -901,7 +901,7 @@ export function EventAnalyticsView({
                     type="checkbox"
                     checked={showRsvpSeries}
                     onChange={(e) => setShowRsvpSeries(e.target.checked)}
-                    className="accent-[#0284C7] rounded"
+                    className="accent-[#1F5CFF] rounded"
                   />
                   <span>Show RSVPs</span>
                 </label>
@@ -969,7 +969,7 @@ export function EventAnalyticsView({
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-4 font-mono-tabular shrink-0">
-                    <span className="text-[#004B87] font-semibold">
+                    <span className="text-[#0033A1] font-semibold">
                       Attended: {inspectedTimelinePoint.attendedCount}
                     </span>
                     <span className="text-sky-700">
@@ -998,7 +998,7 @@ export function EventAnalyticsView({
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-4 font-mono-tabular shrink-0">
-                    <span className="text-[#004B87] font-semibold">
+                    <span className="text-[#0033A1] font-semibold">
                       Total Attended: {inspectedMonth.totalAttended} (avg {inspectedMonth.avgAttended}/event)
                     </span>
                     <span className="text-sky-700">
@@ -1023,8 +1023,8 @@ export function EventAnalyticsView({
                 >
                   <defs>
                     <linearGradient id={`att-fill-${gradientId}`} x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#004B87" stopOpacity="0.18" />
-                      <stop offset="100%" stopColor="#004B87" stopOpacity="0.01" />
+                      <stop offset="0%" stopColor="#0033A1" stopOpacity="0.18" />
+                      <stop offset="100%" stopColor="#0033A1" stopOpacity="0.01" />
                     </linearGradient>
                   </defs>
 
@@ -1036,7 +1036,7 @@ export function EventAnalyticsView({
                         y1={tick.y}
                         x2={timelineChart.W - timelineChart.padR}
                         y2={tick.y}
-                        stroke="#E2E8F0"
+                        stroke="#D8D7D6"
                         strokeDasharray={tick.value === 0 ? undefined : '4 4'}
                         strokeWidth={1}
                       />
@@ -1045,7 +1045,7 @@ export function EventAnalyticsView({
                         y={tick.y + 4}
                         textAnchor="end"
                         fontSize={11}
-                        fill="#64748B"
+                        fill="#76777A"
                         style={{ fontFamily: 'var(--font-mono)' }}
                       >
                         {tick.value}
@@ -1074,7 +1074,7 @@ export function EventAnalyticsView({
                     <path
                       d={timelineChart.regPath}
                       fill="none"
-                      stroke="#0284C7"
+                      stroke="#1F5CFF"
                       strokeWidth={2}
                       strokeDasharray="6 4"
                     />
@@ -1085,7 +1085,7 @@ export function EventAnalyticsView({
                     <path
                       d={timelineChart.attPath}
                       fill="none"
-                      stroke="#004B87"
+                      stroke="#0033A1"
                       strokeWidth={2.75}
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -1111,7 +1111,7 @@ export function EventAnalyticsView({
                             y1={timelineChart.padT}
                             x2={pt.x}
                             y2={timelineChart.padT + timelineChart.plotH}
-                            stroke="#CBD5E1"
+                            stroke="#D8D7D6"
                             strokeWidth={1}
                           />
                         )}
@@ -1123,7 +1123,7 @@ export function EventAnalyticsView({
                             cy={pt.yReg}
                             r={isSelected ? 4.5 : 3.5}
                             fill="#FFFFFF"
-                            stroke="#0284C7"
+                            stroke="#1F5CFF"
                             strokeWidth={2}
                           />
                         )}
@@ -1133,8 +1133,8 @@ export function EventAnalyticsView({
                           cx={pt.x}
                           cy={pt.yAtt}
                           r={isSelected ? 6 : 4.5}
-                          fill={isSelected ? '#004B87' : '#FFFFFF'}
-                          stroke="#004B87"
+                          fill={isSelected ? '#0033A1' : '#FFFFFF'}
+                          stroke="#0033A1"
                           strokeWidth={2.5}
                         />
 
@@ -1145,7 +1145,7 @@ export function EventAnalyticsView({
                           textAnchor="middle"
                           fontSize={11}
                           fontWeight={isSelected ? 700 : 500}
-                          fill={isSelected ? '#0F172A' : '#475569'}
+                          fill={isSelected ? '#011D49' : '#383838'}
                           style={{ fontFamily: 'var(--font-mono)' }}
                         >
                           {pt.record.attendedCount}
@@ -1158,7 +1158,7 @@ export function EventAnalyticsView({
                           textAnchor="middle"
                           fontSize={11}
                           fontWeight={isSelected ? 700 : 400}
-                          fill={isSelected ? '#004B87' : '#64748B'}
+                          fill={isSelected ? '#0033A1' : '#76777A'}
                           style={{ fontFamily: 'var(--font-mono)' }}
                         >
                           {formatShortDate(pt.record.date)}
@@ -1181,7 +1181,7 @@ export function EventAnalyticsView({
                         y1={tick.y}
                         x2={monthlyChart.W - monthlyChart.padR}
                         y2={tick.y}
-                        stroke="#E2E8F0"
+                        stroke="#D8D7D6"
                         strokeDasharray={tick.value === 0 ? undefined : '4 4'}
                         strokeWidth={1}
                       />
@@ -1190,7 +1190,7 @@ export function EventAnalyticsView({
                         y={tick.y + 4}
                         textAnchor="end"
                         fontSize={11}
-                        fill="#64748B"
+                        fill="#76777A"
                         style={{ fontFamily: 'var(--font-mono)' }}
                       >
                         {tick.value}
@@ -1238,7 +1238,7 @@ export function EventAnalyticsView({
                           width={g.barW}
                           height={Math.max(2, g.attH)}
                           rx={3}
-                          fill={isSelected ? '#003865' : '#004B87'}
+                          fill={isSelected ? '#011D49' : '#0033A1'}
                         />
                         <text
                           x={g.attX + g.barW / 2}
@@ -1246,7 +1246,7 @@ export function EventAnalyticsView({
                           textAnchor="middle"
                           fontSize={11}
                           fontWeight={600}
-                          fill="#0F172A"
+                          fill="#011D49"
                           style={{ fontFamily: 'var(--font-mono)' }}
                         >
                           {g.month.totalAttended}
@@ -1258,7 +1258,7 @@ export function EventAnalyticsView({
                           textAnchor="middle"
                           fontSize={11}
                           fontWeight={isSelected ? 700 : 500}
-                          fill={isSelected ? '#004B87' : '#475569'}
+                          fill={isSelected ? '#0033A1' : '#383838'}
                           style={{ fontFamily: 'var(--font-mono)' }}
                         >
                           {g.month.label}
@@ -1273,12 +1273,12 @@ export function EventAnalyticsView({
             {/* Chart Legend */}
             <div className="flex flex-wrap items-center gap-5 pt-2 border-t border-slate-100 text-xs text-slate-600">
               <span className="inline-flex items-center gap-2">
-                <span className="w-3.5 h-1 bg-[#004B87] rounded-full inline-block" />
+                <span className="on-dark w-3.5 h-1 bg-[#0033A1] rounded-full inline-block" />
                 <span>Actual Attendance (Checked In)</span>
               </span>
               {showRsvpSeries && (
                 <span className="inline-flex items-center gap-2">
-                  <span className="w-3.5 h-0.5 border-t-2 border-dashed border-[#0284C7] inline-block" />
+                  <span className="w-3.5 h-0.5 border-t-2 border-dashed border-[#1F5CFF] inline-block" />
                   <span>Registered RSVPs</span>
                 </span>
               )}
@@ -1322,7 +1322,7 @@ export function EventAnalyticsView({
                       </div>
                       <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#004B87] rounded-full transition-all duration-200"
+                          className="on-dark h-full bg-[#0033A1] rounded-full transition-all duration-200"
                           style={{ width: `${widthPct}%` }}
                         />
                       </div>
@@ -1335,7 +1335,7 @@ export function EventAnalyticsView({
             <section className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between space-y-4">
               <div>
                 <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-[#004B87]" />
+                  <Calendar className="w-4 h-4 text-[#0033A1]" />
                   <span>Upcoming Events RSVP Pipeline</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -1365,7 +1365,7 @@ export function EventAnalyticsView({
                               {up.date} · {up.time} · {up.eventType}
                             </div>
                           </div>
-                          <div className="inline-flex items-center gap-1.5 text-xs font-mono-tabular font-semibold text-[#004B87] whitespace-nowrap shrink-0">
+                          <div className="inline-flex items-center gap-1.5 text-xs font-mono-tabular font-semibold text-[#0033A1] whitespace-nowrap shrink-0">
                             <Users className="w-3.5 h-3.5" />
                             <span>{up.rsvpCount} RSVPs</span>
                             {(up.waitlistCount ?? 0) > 0 && (
@@ -1377,7 +1377,7 @@ export function EventAnalyticsView({
                         </div>
                         <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-[#0284C7] rounded-full"
+                            className="h-full bg-[#1F5CFF] rounded-full"
                             style={{ width: `${Math.max(4, pacePct)}%` }}
                           />
                         </div>
@@ -1418,7 +1418,7 @@ export function EventAnalyticsView({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                      <Filter className="w-4 h-4 text-[#004B87]" />
+                      <Filter className="w-4 h-4 text-[#0033A1]" />
                       <span>Unified Club Engagement Funnel (Reach → RSVP → Check-In → Join)</span>
                     </h2>
                     <p className="text-xs text-slate-500 mt-0.5">
@@ -1426,7 +1426,7 @@ export function EventAnalyticsView({
                     </p>
                   </div>
                   <div className="flex items-center gap-3 text-xs font-mono-tabular text-slate-600 shrink-0">
-                    <span>Attendance Conv: <strong className="text-[#004B87]">{rsvpToCheckIn}%</strong></span>
+                    <span>Attendance Conv: <strong className="text-[#0033A1]">{rsvpToCheckIn}%</strong></span>
                     <span aria-hidden="true">·</span>
                     <span>Join Approval: <strong className="text-emerald-700">{joinConv}%</strong></span>
                   </div>
@@ -1449,7 +1449,7 @@ export function EventAnalyticsView({
                         <div className="space-y-1">
                           <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-[#004B87] rounded-full"
+                              className="on-dark h-full bg-[#0033A1] rounded-full"
                               style={{ width: `${barPct}%` }}
                             />
                           </div>
@@ -1514,7 +1514,7 @@ export function EventAnalyticsView({
                           <div className="font-semibold text-slate-900">
                             {rec.title}
                             {coSponsorLabels.length > 0 && (
-                              <span className="ml-2 text-[11px] font-mono text-[#004B87]">
+                              <span className="ml-2 text-[11px] font-mono text-[#0033A1]">
                                 · Co-Sponsored: {coSponsorLabels.join(', ')}
                               </span>
                             )}
@@ -1569,7 +1569,7 @@ export function EventAnalyticsView({
                             `${rec.capacity} (${fillPct}%)`
                           )}
                         </td>
-                        <td className="py-2.5 px-4 text-right font-mono-tabular font-semibold text-[#004B87]">
+                        <td className="py-2.5 px-4 text-right font-mono-tabular font-semibold text-[#0033A1]">
                           {showUp}%
                         </td>
                         <td className="py-2.5 px-4 text-right font-mono-tabular text-amber-700 whitespace-nowrap">
@@ -1590,7 +1590,7 @@ export function EventAnalyticsView({
                                   type="button"
                                   disabled={savingEdit}
                                   onClick={() => void handleSaveEdit(rec)}
-                                  className="text-xs font-medium text-[#004B87] hover:underline cursor-pointer disabled:opacity-50"
+                                  className="text-xs font-medium text-[#0033A1] hover:underline cursor-pointer disabled:opacity-50"
                                 >
                                   {savingEdit ? 'Saving...' : 'Save'}
                                 </button>
@@ -1606,7 +1606,7 @@ export function EventAnalyticsView({
                               <button
                                 type="button"
                                 onClick={() => handleStartEdit(rec)}
-                                className="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-[#004B87] cursor-pointer"
+                                className="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-[#0033A1] cursor-pointer"
                               >
                                 <Edit3 className="w-3 h-3" />
                                 <span>Edit</span>

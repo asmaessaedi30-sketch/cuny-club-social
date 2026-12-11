@@ -193,8 +193,8 @@ test('Screen 9 (Progressive Web App - PWA) validates manifest, service worker, i
   assert.equal(manifest.name, 'CUNY SPS Club Social Hub');
   assert.equal(manifest.short_name, 'ClubSocialHub');
   assert.equal(manifest.display, 'standalone');
-  assert.equal(manifest.theme_color, '#0B0B0F');
-  assert.equal(manifest.background_color, '#0B0B0F');
+  assert.equal(manifest.theme_color, '#0033A1');
+  assert.equal(manifest.background_color, '#0033A1');
   assert.ok(manifest.icons && manifest.icons.length >= 3, 'Must contain at least 192x192, 512x512, and maskable icons');
 
   // 2. Icon files exist on disk
@@ -222,7 +222,7 @@ test('Screen 9 (Progressive Web App - PWA) validates manifest, service worker, i
   const indexHtmlPath = path.join(rootDir, 'index.html');
   const indexHtml = fs.readFileSync(indexHtmlPath, 'utf8');
   assert.match(indexHtml, /<link\s+rel=["']manifest["']\s+href=["']\.\/manifest\.webmanifest["']/i, 'index.html must link to manifest.webmanifest');
-  assert.match(indexHtml, /<meta\s+name=["']theme-color["']\s+content=["']#0B0B0F["']/i, 'index.html must set theme-color to #0B0B0F');
+  assert.match(indexHtml, /<meta\s+name=["']theme-color["']\s+content=["']#0033A1["']/i, 'index.html must set theme-color to #0033A1 (CUNY Blue)');
   assert.match(indexHtml, /<link\s+rel=["']apple-touch-icon["']/i, 'index.html must set apple-touch-icon');
   assert.match(indexHtml, /navigator\.serviceWorker\.register/i, 'index.html must register service worker');
 

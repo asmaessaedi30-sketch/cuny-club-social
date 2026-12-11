@@ -85,7 +85,7 @@ function DeterministicQrMatrix({ value }: { value: string }) {
       {cells.map((row, r) =>
         row.map((filled, c) =>
           filled ? (
-            <rect key={`${r}-${c}`} x={c} y={r} width={1} height={1} fill="#0F172A" />
+            <rect key={`${r}-${c}`} x={c} y={r} width={1} height={1} fill="#011D49" />
           ) : null
         )
       )}
@@ -230,7 +230,7 @@ export function EventCheckInDrawer({
           <DeterministicQrMatrix value={`${event.eventId}:${displayCode}`} />
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="inline-flex items-center gap-1 font-semibold text-[#004B87]">
+              <span className="inline-flex items-center gap-1 font-semibold text-[#0033A1]">
                 <QrCode className="w-3.5 h-3.5" />
                 <span>Live Event Check-In</span>
               </span>
@@ -300,12 +300,12 @@ export function EventCheckInDrawer({
           onChange={(e) => setCodeInput(e.target.value)}
           placeholder={`Enter code (e.g. ${displayCode})`}
           aria-label="Event check-in code"
-          className="px-3 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+          className="px-3 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
         />
         <button
           type="submit"
           disabled={busyKey === 'self' || !codeInput.trim()}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+          className="on-dark inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
         >
           <CheckCircle2 className="w-3.5 h-3.5" />
           <span>{busyKey === 'self' ? 'Verifying...' : 'Check In with Code'}</span>
@@ -327,7 +327,7 @@ export function EventCheckInDrawer({
         <div className="bg-white border border-slate-200 rounded-md overflow-hidden">
           <div className="px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
             <div className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-[#004B87]" />
+              <Users className="w-3.5 h-3.5 text-[#0033A1]" />
               <span>Attendee &amp; Member Roster Check-In ({data.roster.length})</span>
             </div>
 
@@ -347,7 +347,7 @@ export function EventCheckInDrawer({
               <button
                 type="submit"
                 disabled={busyKey === 'walkin'}
-                className="px-2.5 py-1 text-xs font-medium text-[#004B87] bg-white border border-[#004B87] hover:bg-sky-50 rounded-md cursor-pointer"
+                className="px-2.5 py-1 text-xs font-medium text-[#0033A1] bg-white border border-[#0033A1] hover:bg-sky-50 rounded-md cursor-pointer"
               >
                 Save &amp; Sync
               </button>
@@ -373,7 +373,7 @@ export function EventCheckInDrawer({
                   className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-md border whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 ${
                     member.checkedIn
                       ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100/70'
-                      : 'bg-white border-slate-300 text-slate-700 hover:border-[#004B87] hover:text-[#004B87]'
+                      : 'bg-white border-slate-300 text-slate-700 hover:border-[#0033A1] hover:text-[#0033A1]'
                   }`}
                 >
                   <UserCheck className="w-3.5 h-3.5" />
@@ -438,7 +438,7 @@ export function EventCheckInDrawer({
                 onClick={() => setPulseRelevant(true)}
                 className={`px-3 py-1 text-xs font-medium rounded border cursor-pointer ${
                   pulseRelevant
-                    ? 'bg-[#004B87] text-white border-[#004B87]'
+                    ? 'bg-[#0033A1] text-white border-[#0033A1]'
                     : 'bg-white text-slate-700 border-slate-300'
                 }`}
               >
@@ -473,7 +473,7 @@ export function EventCheckInDrawer({
               <button
                 type="submit"
                 disabled={submittingPulse}
-                className="px-3 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                className="on-dark px-3 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
               >
                 {submittingPulse ? 'Saving...' : 'Submit Pulse'}
               </button>

@@ -112,7 +112,7 @@ export function ClubSettingsView({ club, effectiveRole, onRefresh }: ClubSetting
             type="button"
             disabled={charterBusy}
             onClick={() => void handleExportCharter('pdf')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap cursor-pointer"
+            className="on-dark inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap cursor-pointer"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Export Renewal PDF</span>

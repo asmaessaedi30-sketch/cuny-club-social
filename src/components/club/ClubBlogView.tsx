@@ -193,7 +193,7 @@ function BlogCoverVisual({
   }, [coverImageUrl]);
 
   const safeAccent =
-    accentColor && /^#[0-9a-fA-F]{3,8}$/.test(accentColor) ? accentColor : '#004B87';
+    accentColor && /^#[0-9a-fA-F]{3,8}$/.test(accentColor) ? accentColor : '#0033A1';
 
   if (coverImageUrl && !imgFailed) {
     return (
@@ -846,7 +846,7 @@ export function ClubBlogView({
               {club.shortCode} · Official Club Blog · {formatRoleLabel(effectiveRole)}
             </div>
             <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-[#004B87] shrink-0" />
+              <BookOpen className="w-5 h-5 text-[#0033A1] shrink-0" />
               <span className="truncate">{club.name} — Blog &amp; Editorial Hub</span>
             </h1>
             <p className="text-xs text-slate-600">
@@ -874,7 +874,7 @@ export function ClubBlogView({
               value={club.clubId}
               onChange={(e) => onSelectClub(e.target.value)}
               aria-label="Select club blog workspace"
-              className="px-3 py-2 text-xs font-medium bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#004B87]"
+              className="px-3 py-2 text-xs font-medium bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#0033A1]"
             >
               {clubOptions.map((opt) => (
                 <option key={opt.clubId} value={opt.clubId}>
@@ -889,7 +889,7 @@ export function ClubBlogView({
               onClick={() => setShowTaxonomyManager((prev) => !prev)}
               className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border whitespace-nowrap shrink-0 cursor-pointer ${
                 showTaxonomyManager
-                  ? 'bg-sky-50 text-[#004B87] border-[#004B87]'
+                  ? 'bg-sky-50 text-[#0033A1] border-[#0033A1]'
                   : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
               }`}
             >
@@ -901,7 +901,7 @@ export function ClubBlogView({
             <button
               type="button"
               onClick={() => (composerOpen ? setComposerOpen(false) : openNewComposer())}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+              className="on-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
             >
               <PenSquare className="w-3.5 h-3.5" />
               <span>{composerOpen ? 'Close Editor' : 'Write Blog Post'}</span>
@@ -930,7 +930,7 @@ export function ClubBlogView({
           <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Tag className="w-4 h-4 text-[#004B87]" />
+                <Tag className="w-4 h-4 text-[#0033A1]" />
                 <span>Blog Category &amp; Tag Management · {club.shortCode}</span>
               </h2>
               <p className="text-xs text-slate-600 mt-0.5">
@@ -968,12 +968,12 @@ export function ClubBlogView({
                   onChange={(e) => setNewCategoryInput(e.target.value)}
                   placeholder="Add custom category (e.g., Hackathon Dispatch)"
                   aria-label="New blog category name"
-                  className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                  className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                 />
                 <button
                   type="submit"
                   disabled={taxonomyBusy || !newCategoryInput.trim()}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                  className="on-dark inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Category</span>
@@ -997,13 +997,13 @@ export function ClubBlogView({
                             value={renameCategoryValue}
                             onChange={(e) => setRenameCategoryValue(e.target.value)}
                             aria-label={`Rename category ${cat}`}
-                            className="flex-1 px-2.5 py-1 text-xs border border-[#004B87] rounded focus:outline-none"
+                            className="flex-1 px-2.5 py-1 text-xs border border-[#0033A1] rounded focus:outline-none"
                           />
                           <button
                             type="button"
                             disabled={taxonomyBusy}
                             onClick={() => void handleCommitRenameCategory(cat)}
-                            className="px-2.5 py-1 text-xs font-medium text-white bg-[#004B87] rounded cursor-pointer"
+                            className="on-dark px-2.5 py-1 text-xs font-medium text-white bg-[#0033A1] rounded cursor-pointer"
                           >
                             Save
                           </button>
@@ -1026,7 +1026,7 @@ export function ClubBlogView({
                               {count} post{count === 1 ? '' : 's'}
                             </span>
                             {isCore && (
-                              <span className="text-[11px] text-[#004B87] font-medium">
+                              <span className="text-[11px] text-[#0033A1] font-medium">
                                 · Core label
                               </span>
                             )}
@@ -1041,7 +1041,7 @@ export function ClubBlogView({
                                     setRenamingCategory(cat);
                                     setRenameCategoryValue(cat);
                                   }}
-                                  className="text-[11px] font-medium text-slate-600 hover:text-[#004B87] cursor-pointer"
+                                  className="text-[11px] font-medium text-slate-600 hover:text-[#0033A1] cursor-pointer"
                                 >
                                   Rename
                                 </button>
@@ -1083,12 +1083,12 @@ export function ClubBlogView({
                   onChange={(e) => setNewTagInput(e.target.value)}
                   placeholder="Add topic tag (e.g., Spring Gala, AI Ethics)"
                   aria-label="New curated topic tag"
-                  className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                  className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                 />
                 <button
                   type="submit"
                   disabled={taxonomyBusy || !newTagInput.trim()}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                  className="on-dark inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Tag</span>
@@ -1119,13 +1119,13 @@ export function ClubBlogView({
                               value={renameTagValue}
                               onChange={(e) => setRenameTagValue(e.target.value)}
                               aria-label={`Rename tag ${tag}`}
-                              className="flex-1 px-2.5 py-1 text-xs border border-[#004B87] rounded focus:outline-none"
+                              className="flex-1 px-2.5 py-1 text-xs border border-[#0033A1] rounded focus:outline-none"
                             />
                             <button
                               type="button"
                               disabled={taxonomyBusy}
                               onClick={() => void handleCommitRenameTag(tag)}
-                              className="px-2.5 py-1 text-xs font-medium text-white bg-[#004B87] rounded cursor-pointer"
+                              className="on-dark px-2.5 py-1 text-xs font-medium text-white bg-[#0033A1] rounded cursor-pointer"
                             >
                               Save
                             </button>
@@ -1158,7 +1158,7 @@ export function ClubBlogView({
                                   setRenamingTag(tag);
                                   setRenameTagValue(tag);
                                 }}
-                                className="text-[11px] font-medium text-slate-600 hover:text-[#004B87] cursor-pointer"
+                                className="text-[11px] font-medium text-slate-600 hover:text-[#0033A1] cursor-pointer"
                               >
                                 Rename
                               </button>
@@ -1190,7 +1190,7 @@ export function ClubBlogView({
       {composerOpen && canDraft && (
         <section
           aria-label="Club blog article composer"
-          className="bg-white border border-[#004B87] rounded-lg overflow-hidden"
+          className="bg-white border border-[#0033A1] rounded-lg overflow-hidden"
         >
           <div className="px-5 py-3.5 border-b border-slate-200 bg-sky-50/50 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -1209,7 +1209,7 @@ export function ClubBlogView({
                   onClick={() => setComposerTab('write')}
                   className={`px-2.5 py-1 text-xs font-medium rounded cursor-pointer ${
                     composerTab === 'write'
-                      ? 'bg-[#004B87] text-white'
+                      ? 'bg-[#0033A1] text-white'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -1220,7 +1220,7 @@ export function ClubBlogView({
                   onClick={() => setComposerTab('preview')}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded cursor-pointer ${
                     composerTab === 'preview'
-                      ? 'bg-[#004B87] text-white'
+                      ? 'bg-[#0033A1] text-white'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -1253,7 +1253,7 @@ export function ClubBlogView({
               />
               <div className="space-y-2 max-w-3xl">
                 <div className="text-xs text-slate-500 flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-[#004B87]">{category}</span>
+                  <span className="font-semibold text-[#0033A1]">{category}</span>
                   <span aria-hidden="true">·</span>
                   <span>{visibility}</span>
                   <span aria-hidden="true">·</span>
@@ -1292,7 +1292,7 @@ export function ClubBlogView({
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g., Highlights from Our Fall AI Club Meeting"
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                   />
                 </div>
 
@@ -1305,7 +1305,7 @@ export function ClubBlogView({
                     value={subtitle}
                     onChange={(e) => setSubtitle(e.target.value)}
                     placeholder="One-sentence deck summarizing the takeaway for CUNY SPS readers"
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                   />
                 </div>
 
@@ -1315,7 +1315,7 @@ export function ClubBlogView({
                     value={category}
                     onChange={(e) => setCategory(e.target.value as BlogPostCategory)}
                     aria-label="Blog article category"
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                   >
                     {availableCategories.map((cat) => (
                       <option key={cat} value={cat}>
@@ -1332,8 +1332,8 @@ export function ClubBlogView({
                         onClick={() => setCategory(coreCat)}
                         className={`px-2 py-0.5 text-[11px] font-medium rounded border cursor-pointer transition-colors ${
                           category === coreCat
-                            ? 'bg-[#004B87] text-white border-[#004B87]'
-                            : 'bg-white text-slate-700 border-slate-300 hover:border-[#004B87]'
+                            ? 'bg-[#0033A1] text-white border-[#0033A1]'
+                            : 'bg-white text-slate-700 border-slate-300 hover:border-[#0033A1]'
                         }`}
                       >
                         {coreCat}
@@ -1352,7 +1352,7 @@ export function ClubBlogView({
                     onChange={(e) =>
                       setVisibility(e.target.value as 'Public Campus' | 'Club Members Only')
                     }
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                   >
                     <option value="Public Campus">Public Campus (Visible in Campus Directory)</option>
                     <option value="Club Members Only">Club Members Only</option>
@@ -1366,7 +1366,7 @@ export function ClubBlogView({
                   <select
                     value={linkedEventId}
                     onChange={(e) => setLinkedEventId(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                   >
                     <option value="">None</option>
                     {events.map((ev) => (
@@ -1386,7 +1386,7 @@ export function ClubBlogView({
                     value={tagsInput}
                     onChange={(e) => setTagsInput(e.target.value)}
                     placeholder="AI Ethics, Student Projects, Recap"
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                   />
                   {availableTags.length > 0 && (
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -1401,8 +1401,8 @@ export function ClubBlogView({
                             onClick={() => toggleComposerTag(tag)}
                             className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded border cursor-pointer transition-colors ${
                               isSelected
-                                ? 'bg-[#004B87] text-white border-[#004B87]'
-                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#004B87]'
+                                ? 'bg-[#0033A1] text-white border-[#0033A1]'
+                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#0033A1]'
                             }`}
                           >
                             {isSelected ? (
@@ -1424,7 +1424,7 @@ export function ClubBlogView({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-                      <ImagePlus className="w-3.5 h-3.5 text-[#004B87]" />
+                      <ImagePlus className="w-3.5 h-3.5 text-[#0033A1]" />
                       <span>Article Cover Banner (Optional)</span>
                     </div>
                     <p className="text-[11px] text-slate-500">
@@ -1444,7 +1444,7 @@ export function ClubBlogView({
                       type="button"
                       disabled={uploadingCover}
                       onClick={() => coverInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#004B87] bg-white border border-slate-300 hover:border-[#004B87] rounded-md cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0033A1] bg-white border border-slate-300 hover:border-[#0033A1] rounded-md cursor-pointer"
                     >
                       <Upload className="w-3.5 h-3.5" />
                       <span>{uploadingCover ? 'Processing...' : 'Upload Photo'}</span>
@@ -1471,7 +1471,7 @@ export function ClubBlogView({
                     onChange={(e) => setCoverImageUrl(e.target.value)}
                     placeholder="https://... or /assets/... (or upload above)"
                     aria-label="Cover image URL"
-                    className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                    className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                   />
                   <input
                     type="text"
@@ -1479,7 +1479,7 @@ export function ClubBlogView({
                     onChange={(e) => setCoverImageAlt(e.target.value)}
                     placeholder="Accessible image alt description (recommended)"
                     aria-label="Cover image alt text"
-                    className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                    className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                   />
                 </div>
               </div>
@@ -1493,7 +1493,7 @@ export function ClubBlogView({
                   value={excerpt}
                   onChange={(e) => setExcerpt(e.target.value)}
                   placeholder="A concise 1-2 sentence summary shown in the blog feed..."
-                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                 />
               </div>
 
@@ -1535,7 +1535,7 @@ export function ClubBlogView({
                   value={bodyMarkdown}
                   onChange={(e) => setBodyMarkdown(e.target.value)}
                   placeholder="Write your article here. Separate paragraphs with a blank line..."
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87] font-sans leading-relaxed"
+                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1] font-sans leading-relaxed"
                 />
               </div>
 
@@ -1546,7 +1546,7 @@ export function ClubBlogView({
                       type="checkbox"
                       checked={featured}
                       onChange={(e) => setFeatured(e.target.checked)}
-                      className="rounded border-slate-300 text-[#004B87] focus:ring-[#004B87]"
+                      className="rounded border-slate-300 text-[#0033A1] focus:ring-[#0033A1]"
                     />
                     <span>Pin as Featured Story on club blog</span>
                   </label>
@@ -1580,7 +1580,7 @@ export function ClubBlogView({
                       type="button"
                       disabled={saving}
                       onClick={() => void handleSubmitArticle('In Review')}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer"
+                      className="on-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>{saving ? 'Submitting...' : 'Submit for Review'}</span>
@@ -1590,7 +1590,7 @@ export function ClubBlogView({
                       type="button"
                       disabled={saving}
                       onClick={() => void handleSubmitArticle('Published')}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer"
+                      className="on-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>{saving ? 'Publishing...' : 'Publish to Club Blog'}</span>
@@ -1610,7 +1610,7 @@ export function ClubBlogView({
             <button
               type="button"
               onClick={() => setActivePostId(null)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#004B87] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0033A1] hover:underline cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to {club.shortCode} Blog</span>
@@ -1624,7 +1624,7 @@ export function ClubBlogView({
                   disabled={busyPostId === activePost.blogPostId}
                   onChange={(e) => void handleQuickCategoryChange(activePost, e.target.value)}
                   aria-label="Label article category"
-                  className="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#004B87]"
+                  className="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-[#0033A1]"
                 >
                   {Array.from(new Set([...availableCategories, activePost.category])).map((cat) => (
                     <option key={cat} value={cat}>
@@ -1637,7 +1637,7 @@ export function ClubBlogView({
                 <button
                   type="button"
                   onClick={() => onShareToSocialStudio(activePost)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#004B87] bg-white border border-[#004B87] hover:bg-sky-50 rounded-md whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0033A1] bg-white border border-[#0033A1] hover:bg-sky-50 rounded-md whitespace-nowrap cursor-pointer"
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   <span>Promote to Social Post</span>
@@ -1673,7 +1673,7 @@ export function ClubBlogView({
                     setCategoryFilter(activePost.category);
                     setActivePostId(null);
                   }}
-                  className="font-semibold text-[#004B87] hover:underline cursor-pointer"
+                  className="font-semibold text-[#0033A1] hover:underline cursor-pointer"
                 >
                   {activePost.category}
                 </button>
@@ -1723,7 +1723,7 @@ export function ClubBlogView({
                             setTagFilter(tag);
                             setActivePostId(null);
                           }}
-                          className="hover:text-[#004B87] hover:underline cursor-pointer"
+                          className="hover:text-[#0033A1] hover:underline cursor-pointer"
                         >
                           #{tag}
                         </button>
@@ -1736,7 +1736,7 @@ export function ClubBlogView({
 
             {activePost.linkedEventTitle && (
               <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-md flex items-center gap-2.5 text-xs text-slate-700">
-                <CalendarDays className="w-4 h-4 text-[#004B87] shrink-0" />
+                <CalendarDays className="w-4 h-4 text-[#0033A1] shrink-0" />
                 <span>
                   Related Club Event:{' '}
                   <strong className="font-semibold text-slate-900">
@@ -1809,12 +1809,12 @@ export function ClubBlogView({
                   onChange={(e) => setCommentInput(e.target.value)}
                   placeholder="Share a reflection, question, or follow-up resource with club members..."
                   aria-label="Add a comment to this club blog article"
-                  className="flex-1 px-3.5 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                  className="flex-1 px-3.5 py-2 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                 />
                 <button
                   type="submit"
                   disabled={commentBusy || !commentInput.trim()}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                  className="on-dark inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{commentBusy ? 'Posting...' : 'Post Comment'}</span>
@@ -1891,7 +1891,7 @@ export function ClubBlogView({
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search articles, categories, tags..."
                     aria-label="Search club blog articles"
-                    className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                    className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                   />
                 </div>
 
@@ -1907,7 +1907,7 @@ export function ClubBlogView({
                       setSearchQuery('');
                       setStatusFilter('ALL');
                     }}
-                    className="text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                    className="text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
                   >
                     Clear filters
                   </button>
@@ -1923,8 +1923,8 @@ export function ClubBlogView({
                 onClick={() => setCategoryFilter('ALL')}
                 className={`px-2.5 py-1 text-xs font-medium rounded-md border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   categoryFilter === 'ALL'
-                    ? 'bg-[#004B87] text-white border-[#004B87]'
-                    : 'bg-white text-slate-700 border-slate-300 hover:border-[#004B87]'
+                    ? 'bg-[#0033A1] text-white border-[#0033A1]'
+                    : 'bg-white text-slate-700 border-slate-300 hover:border-[#0033A1]'
                 }`}
               >
                 All ({posts.length})
@@ -1939,8 +1939,8 @@ export function ClubBlogView({
                     onClick={() => setCategoryFilter(cat)}
                     className={`px-2.5 py-1 text-xs font-medium rounded-md border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       categoryFilter === cat
-                        ? 'bg-[#004B87] text-white border-[#004B87]'
-                        : 'bg-white text-slate-700 border-slate-300 hover:border-[#004B87]'
+                        ? 'bg-[#0033A1] text-white border-[#0033A1]'
+                        : 'bg-white text-slate-700 border-slate-300 hover:border-[#0033A1]'
                     }`}
                   >
                     {cat} ({count})
@@ -1973,8 +1973,8 @@ export function ClubBlogView({
                       onClick={() => setTagFilter(isActive ? 'ALL' : tag)}
                       className={`px-2 py-0.5 text-[11px] font-mono font-medium rounded border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                         isActive
-                          ? 'bg-[#004B87] text-white border-[#004B87]'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#004B87]'
+                          ? 'bg-[#0033A1] text-white border-[#0033A1]'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#0033A1]'
                       }`}
                     >
                       #{tag}
@@ -2004,7 +2004,7 @@ export function ClubBlogView({
                 <button
                   type="button"
                   onClick={openNewComposer}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md cursor-pointer"
+                  className="on-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md cursor-pointer"
                 >
                   <PenSquare className="w-3.5 h-3.5" />
                   <span>Write First Blog Article</span>
@@ -2043,7 +2043,7 @@ export function ClubBlogView({
                             <button
                               type="button"
                               onClick={() => setCategoryFilter(post.category)}
-                              className="font-semibold text-[#004B87] hover:underline cursor-pointer"
+                              className="font-semibold text-[#0033A1] hover:underline cursor-pointer"
                             >
                               {post.category}
                             </button>
@@ -2065,7 +2065,7 @@ export function ClubBlogView({
                         <button
                           type="button"
                           onClick={() => setActivePostId(post.blogPostId)}
-                          className="block text-left text-base font-bold text-slate-900 hover:text-[#004B87] leading-snug cursor-pointer"
+                          className="block text-left text-base font-bold text-slate-900 hover:text-[#0033A1] leading-snug cursor-pointer"
                         >
                           {post.title}
                         </button>
@@ -2096,7 +2096,7 @@ export function ClubBlogView({
                                 <button
                                   type="button"
                                   onClick={() => setTagFilter(tag)}
-                                  className="hover:text-[#004B87] hover:underline cursor-pointer"
+                                  className="hover:text-[#0033A1] hover:underline cursor-pointer"
                                 >
                                   #{tag}
                                 </button>
@@ -2135,7 +2135,7 @@ export function ClubBlogView({
                         <button
                           type="button"
                           onClick={() => setActivePostId(post.blogPostId)}
-                          className="text-xs font-semibold text-[#004B87] hover:underline whitespace-nowrap cursor-pointer"
+                          className="text-xs font-semibold text-[#0033A1] hover:underline whitespace-nowrap cursor-pointer"
                         >
                           Read Article →
                         </button>
@@ -2154,7 +2154,7 @@ export function ClubBlogView({
                             type="button"
                             disabled={isBusy}
                             onClick={() => void handleToggleFeatured(post)}
-                            className="text-xs font-medium text-slate-600 hover:text-[#004B87] whitespace-nowrap cursor-pointer"
+                            className="text-xs font-medium text-slate-600 hover:text-[#0033A1] whitespace-nowrap cursor-pointer"
                           >
                             {post.featured ? 'Unfeature' : 'Feature'}
                           </button>
@@ -2163,7 +2163,7 @@ export function ClubBlogView({
                           <button
                             type="button"
                             onClick={() => openEditComposer(post)}
-                            className="text-xs font-medium text-slate-600 hover:text-[#004B87] whitespace-nowrap cursor-pointer"
+                            className="text-xs font-medium text-slate-600 hover:text-[#0033A1] whitespace-nowrap cursor-pointer"
                           >
                             Edit
                           </button>

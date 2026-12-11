@@ -132,7 +132,7 @@ export function RoleLoginModal({
     <div className="fixed inset-0 z-50 overflow-y-auto flex items-start sm:items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200 font-sans">
       <div className="relative w-full max-w-2xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh]">
         {/* Header */}
-        <div className="p-3.5 sm:p-5 bg-gradient-to-r from-slate-950 via-[#004B87] to-slate-900 text-white relative shrink-0">
+        <div className="p-3.5 sm:p-5 bg-gradient-to-r from-slate-950 via-[#0033A1] to-slate-900 text-white relative shrink-0">
           <button
             onClick={onClose}
             className="absolute top-3 right-3 sm:top-4 sm:right-4 p-1.5 sm:p-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
@@ -194,7 +194,7 @@ export function RoleLoginModal({
             onClick={() => setSelectedTab('demo-switcher')}
             className={`flex-1 py-3 px-2 sm:px-3 text-center border-b-2 transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               selectedTab === 'demo-switcher'
-                ? 'border-[#004B87] text-[#004B87] bg-white shadow-xs font-bold'
+                ? 'border-[#0033A1] text-[#0033A1] bg-white shadow-xs font-bold'
                 : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >

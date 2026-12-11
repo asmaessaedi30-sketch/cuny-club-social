@@ -170,7 +170,7 @@ export function ClubInboxView({
       </div>
 
       <div className="bg-slate-100 border border-slate-200 rounded-lg p-4 flex items-start gap-3 text-xs text-slate-700">
-        <Info className="w-4 h-4 text-[#004B87] shrink-0 mt-0.5" />
+        <Info className="w-4 h-4 text-[#0033A1] shrink-0 mt-0.5" />
         <div>
           <span className="font-semibold text-slate-900">Authorized Messaging Access:</span>{' '}
           Only Club Leads, Editors, and Student Life Administrators may view, assign, and reply to
@@ -215,7 +215,7 @@ export function ClubInboxView({
                     {msg.tag && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="inline-flex items-center gap-1 font-medium text-[#004B87]">
+                        <span className="inline-flex items-center gap-1 font-medium text-[#0033A1]">
                           <Tag className="w-3 h-3" />
                           <span>{msg.tag}</span>
                         </span>
@@ -326,7 +326,7 @@ export function ClubInboxView({
                       onClick={() =>
                         void handleAiDraft(msg.messageId, replyDrafts[msg.messageId])
                       }
-                      className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#004B87] bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded cursor-pointer disabled:opacity-50"
+                      className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#0033A1] bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded cursor-pointer disabled:opacity-50"
                     >
                       <Sparkles className="w-3 h-3" />
                       <span>
@@ -342,13 +342,13 @@ export function ClubInboxView({
                         setReplyDrafts({ ...replyDrafts, [msg.messageId]: e.target.value })
                       }
                       placeholder="Write or refine an official club response..."
-                      className="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                      className="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
                     />
                     <button
                       type="button"
                       disabled={busyId === msg.messageId || !(replyDrafts[msg.messageId] ?? '').trim()}
                       onClick={() => void handleReply(msg.messageId)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                      className="on-dark inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
                     >
                       <Send className="w-3 h-3" />
                       <span>Send Reply</span>

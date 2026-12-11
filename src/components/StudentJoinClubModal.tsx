@@ -178,7 +178,7 @@ export function StudentJoinClubModal({
               </div>
               <button
                 onClick={handleResetAndClose}
-                className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-sm transition-colors"
+                className="on-dark w-full py-2.5 px-4 rounded-xl bg-[#0033A1] hover:bg-[#011D49] text-white font-semibold text-xs shadow-sm transition-colors"
               >
                 Done
               </button>

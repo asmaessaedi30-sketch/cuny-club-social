@@ -361,8 +361,8 @@ export function ClubMemberDirectory({
                 onClick={() => setShowMessagingCenter((prev) => !prev)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md border whitespace-nowrap shrink-0 cursor-pointer ${
                   showMessagingCenter
-                    ? 'bg-[#004B87] text-white border-[#004B87]'
-                    : 'text-[#004B87] bg-white border-[#004B87] hover:bg-sky-50'
+                    ? 'bg-[#0033A1] text-white border-[#0033A1]'
+                    : 'text-[#0033A1] bg-white border-[#0033A1] hover:bg-sky-50'
                 }`}
               >
                 <Megaphone className="w-3.5 h-3.5" />
@@ -374,7 +374,7 @@ export function ClubMemberDirectory({
                 <button
                   type="button"
                   onClick={() => setShowHandoverPanel((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#004B87] bg-white border border-[#004B87] hover:bg-sky-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#0033A1] bg-white border border-[#0033A1] hover:bg-sky-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <ArrowRightLeft className="w-3.5 h-3.5" />
                   <span>{showHandoverPanel ? 'Hide Officer Handover' : 'Semester Officer Handover'}</span>
@@ -385,7 +385,7 @@ export function ClubMemberDirectory({
                     setError('');
                     setShowAddForm((prev) => !prev);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                  className="on-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{showAddForm ? 'Close Member Form' : 'Add / Assign Member'}</span>
@@ -399,7 +399,7 @@ export function ClubMemberDirectory({
       {/* Institutional Policy Note */}
       <div className="bg-slate-100 border border-slate-200 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-700">
         <div className="flex items-start gap-2.5">
-          <ShieldCheck className="w-4 h-4 text-[#004B87] shrink-0 mt-0.5" />
+          <ShieldCheck className="w-4 h-4 text-[#0033A1] shrink-0 mt-0.5" />
           <span>
             <span className="font-semibold text-slate-900">Role Governance (BR-006):</span>{' '}
             Club Leads and Student Life Administrators can assign club officer titles and
@@ -432,7 +432,7 @@ export function ClubMemberDirectory({
         return (
           <section
             aria-label="Pending Club Join Requests"
-            className="bg-white border border-[#004B87] rounded-lg overflow-hidden"
+            className="bg-white border border-[#0033A1] rounded-lg overflow-hidden"
           >
             <div className="px-5 py-3.5 border-b border-slate-200 bg-sky-50/50 flex items-center justify-between gap-3">
               <div>
@@ -457,7 +457,7 @@ export function ClubMemberDirectory({
                       </span>
                       <span className="font-mono text-slate-500">{jr.studentEmail}</span>
                       <span className="text-slate-300" aria-hidden="true">·</span>
-                      <span className="font-medium text-[#004B87]">
+                      <span className="font-medium text-[#0033A1]">
                         {jr.clubName} ({jr.clubShortCode})
                       </span>
                     </div>
@@ -554,7 +554,7 @@ export function ClubMemberDirectory({
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-              <UserPlus className="w-4 h-4 text-[#004B87]" />
+              <UserPlus className="w-4 h-4 text-[#0033A1]" />
               <span>Enroll or Assign Club Member</span>
             </h2>
             <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-md w-fit">
@@ -706,7 +706,7 @@ export function ClubMemberDirectory({
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer"
+              className="on-dark px-4 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer"
             >
               {submitting ? 'Saving...' : 'Assign Member to Club'}
             </button>
@@ -728,7 +728,7 @@ export function ClubMemberDirectory({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search members by name or role (e.g., President, Secretary, Club Lead)..."
               aria-label="Search club members by name or role"
-              className="w-full pl-9 pr-9 py-2 text-xs text-slate-900 placeholder:text-slate-400 bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87]/20 focus:border-[#004B87]"
+              className="w-full pl-9 pr-9 py-2 text-xs text-slate-900 placeholder:text-slate-400 bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0033A1]/20 focus:border-[#0033A1]"
             />
             {searchQuery.length > 0 && (
               <button
@@ -747,7 +747,7 @@ export function ClubMemberDirectory({
               value={clubFilter}
               onChange={(e) => setClubFilter(e.target.value)}
               aria-label="Filter by student club"
-              className="px-3 py-2 text-xs bg-white border border-slate-300 rounded-md text-slate-700 focus:outline-none focus:border-[#004B87]"
+              className="px-3 py-2 text-xs bg-white border border-slate-300 rounded-md text-slate-700 focus:outline-none focus:border-[#0033A1]"
             >
               <option value="ALL">All Authorized Clubs ({clubs.length})</option>
               {clubs.map((c) => (
@@ -761,7 +761,7 @@ export function ClubMemberDirectory({
               value={officerFilter}
               onChange={(e) => setOfficerFilter(e.target.value)}
               aria-label="Filter by officer role"
-              className="px-3 py-2 text-xs bg-white border border-slate-300 rounded-md text-slate-700 focus:outline-none focus:border-[#004B87]"
+              className="px-3 py-2 text-xs bg-white border border-slate-300 rounded-md text-slate-700 focus:outline-none focus:border-[#0033A1]"
             >
               <option value="ALL">All Officer Roles</option>
               {OFFICER_TITLES.map((title) => (
@@ -804,7 +804,7 @@ export function ClubMemberDirectory({
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#004B87] bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#0033A1] bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md whitespace-nowrap cursor-pointer"
             >
               Clear Search &amp; Filters
             </button>
@@ -819,7 +819,7 @@ export function ClubMemberDirectory({
             >
               <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <BookUser className="w-4 h-4 text-[#004B87] shrink-0" />
+                  <BookUser className="w-4 h-4 text-[#0033A1] shrink-0" />
                   <div>
                     <h2 className="text-sm font-bold text-slate-900">
                       {club.name}{' '}
@@ -846,7 +846,7 @@ export function ClubMemberDirectory({
                         });
                       }, 50);
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#004B87] bg-white border border-slate-300 hover:border-[#004B87] hover:bg-sky-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#0033A1] bg-white border border-slate-300 hover:border-[#0033A1] hover:bg-sky-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Megaphone className="w-3.5 h-3.5" />
                     <span>Message Members</span>
@@ -902,7 +902,7 @@ export function ClubMemberDirectory({
                                       officerTitle: e.target.value,
                                     })
                                   }
-                                  className="px-2.5 py-1.5 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87] disabled:opacity-50"
+                                  className="px-2.5 py-1.5 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1] disabled:opacity-50"
                                 >
                                   {titleOptions.map((title) => (
                                     <option key={title} value={title}>
@@ -927,7 +927,7 @@ export function ClubMemberDirectory({
                                       role: e.target.value as ClubMembership['role'],
                                     })
                                   }
-                                  className="px-2.5 py-1.5 text-xs text-slate-700 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87] disabled:opacity-50"
+                                  className="px-2.5 py-1.5 text-xs text-slate-700 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1] disabled:opacity-50"
                                 >
                                   {PLATFORM_ROLES.map((r) => (
                                     <option key={r} value={r}>

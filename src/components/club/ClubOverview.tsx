@@ -303,7 +303,7 @@ export function ClubOverview({
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">{club.name}</h1>
             {club.tagline && (
-              <p className="text-xs font-medium text-[#004B87]">{club.tagline}</p>
+              <p className="text-xs font-medium text-[#0033A1]">{club.tagline}</p>
             )}
             <p className="text-sm text-slate-600 max-w-2xl">{club.description}</p>
             {(club.meetingSchedule || club.contactEmail || club.websiteUrl) && (
@@ -315,7 +315,7 @@ export function ClubOverview({
                 {club.contactEmail && (
                   <a
                     href={`mailto:${club.contactEmail}`}
-                    className="text-[#004B87] hover:underline font-mono text-[11px]"
+                    className="text-[#0033A1] hover:underline font-mono text-[11px]"
                   >
                     {club.contactEmail}
                   </a>
@@ -326,7 +326,7 @@ export function ClubOverview({
                     href={club.websiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#004B87] hover:underline truncate max-w-xs"
+                    className="text-[#0033A1] hover:underline truncate max-w-xs"
                   >
                     {club.websiteUrl}
                   </a>
@@ -341,14 +341,14 @@ export function ClubOverview({
             onClick={() => onNavigate('club-blog')}
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md whitespace-nowrap cursor-pointer"
           >
-            <BookOpen className="w-3.5 h-3.5 text-[#004B87]" />
+            <BookOpen className="w-3.5 h-3.5 text-[#0033A1]" />
             <span>Club Blog</span>
           </button>
           {canEditProfile && (
             <button
               type="button"
               onClick={() => setShowProfileEditor((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#004B87] bg-white border border-[#004B87] hover:bg-sky-50 rounded-md whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#0033A1] bg-white border border-[#0033A1] hover:bg-sky-50 rounded-md whitespace-nowrap cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5" />
               <span>{showProfileEditor ? 'Close Profile Editor' : 'Edit Profile & Picture'}</span>
@@ -360,7 +360,7 @@ export function ClubOverview({
             onClick={() => void handleExportCharterRenewal('pdf')}
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md whitespace-nowrap cursor-pointer"
           >
-            <FileText className="w-3.5 h-3.5 text-[#004B87]" />
+            <FileText className="w-3.5 h-3.5 text-[#0033A1]" />
             <span>Charter Renewal PDF</span>
           </button>
           <button
@@ -376,7 +376,7 @@ export function ClubOverview({
             <button
               type="button"
               onClick={() => onNavigate('create-post')}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap cursor-pointer"
+              className="on-dark inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap cursor-pointer"
             >
               <PenSquare className="w-4 h-4" />
               <span>Create Post</span>
@@ -507,12 +507,12 @@ export function ClubOverview({
           </div>
         </section>
       </div>
-      <p className="text-xs text-slate-500">Showing up to 3 items per list. <button type="button" onClick={() => onNavigate('calendar')} className="text-[#004B87] underline">View all in Content Calendar</button>. Recorded statuses may include simulation.</p>
+      <p className="text-xs text-slate-500">Showing up to 3 items per list. <button type="button" onClick={() => onNavigate('calendar')} className="text-[#0033A1] underline">View all in Content Calendar</button>. Recorded statuses may include simulation.</p>
 
       <section aria-label="Workspace shortcuts" className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[['upcoming-events', 'Upcoming events', `${events.length} event records`], ['messaging-center', 'Messaging Center', 'Broadcasts and replies'], ['whatsapp', 'WhatsApp Group', `${whatsappGroups.length} linked groups · share links`], ['club-resources', 'Club Resources', 'Forms and submissions']].map(([tab, label, detail]) => (
           <button key={tab} type="button" onClick={() => onNavigate(tab)} className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 text-left hover:border-sky-400 focus-visible:outline-2 focus-visible:outline-sky-700">
-            <span className="block text-sm font-semibold text-[#004B87]">{label} →</span>
+            <span className="block text-sm font-semibold text-[#0033A1]">{label} →</span>
             <span className="mt-1 block text-xs text-slate-500">{detail}</span>
           </button>
         ))}
@@ -528,7 +528,7 @@ export function ClubOverview({
             <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                  <DollarSign className="w-4 h-4 text-[#004B87]" />
+                  <DollarSign className="w-4 h-4 text-[#0033A1]" />
                   <span>Semester Budget Ledger (Student Activity Fee)</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -540,7 +540,7 @@ export function ClubOverview({
                   <button
                     type="button"
                     onClick={() => setShowFundingForm((prev) => !prev)}
-                    className="px-2.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded whitespace-nowrap shrink-0 cursor-pointer"
+                    className="on-dark px-2.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     {showFundingForm ? 'Close Request Form' : 'Request Increased Funding'}
                   </button>
@@ -548,7 +548,7 @@ export function ClubOverview({
                 <button
                   type="button"
                   onClick={() => onNavigate('club-resources')}
-                  className="text-xs font-medium text-[#004B87] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                  className="text-xs font-medium text-[#0033A1] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Submit Proposal / Voucher
                 </button>
@@ -564,7 +564,7 @@ export function ClubOverview({
                   <div className="text-xs font-semibold text-slate-900">
                     Request Supplemental Student Life Funding
                   </div>
-                  <div className="text-[11px] font-mono-tabular text-[#004B87] font-semibold">
+                  <div className="text-[11px] font-mono-tabular text-[#0033A1] font-semibold">
                     ${currentCapUsd.toFixed(2)} current → ${proposedNewCapUsd.toFixed(2)} proposed
                   </div>
                 </div>
@@ -579,7 +579,7 @@ export function ClubOverview({
                       value={fundingTitle}
                       onChange={(e) => setFundingTitle(e.target.value)}
                       placeholder="e.g., Spring AI Gala & Keynote"
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded focus:outline-none focus:border-[#004B87]"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded focus:outline-none focus:border-[#0033A1]"
                     />
                   </div>
                   <div>
@@ -593,7 +593,7 @@ export function ClubOverview({
                       step="10"
                       value={fundingAmount}
                       onChange={(e) => setFundingAmount(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs font-mono-tabular bg-white border border-slate-300 rounded focus:outline-none focus:border-[#004B87]"
+                      className="w-full px-2.5 py-1.5 text-xs font-mono-tabular bg-white border border-slate-300 rounded focus:outline-none focus:border-[#0033A1]"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -605,7 +605,7 @@ export function ClubOverview({
                       value={fundingBreakdown}
                       onChange={(e) => setFundingBreakdown(e.target.value)}
                       placeholder="e.g., Catering ($150) · Workshop Supplies ($100)"
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded focus:outline-none focus:border-[#004B87]"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded focus:outline-none focus:border-[#0033A1]"
                     />
                   </div>
                   <div>
@@ -616,7 +616,7 @@ export function ClubOverview({
                       type="date"
                       value={fundingEventDate}
                       onChange={(e) => setFundingEventDate(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs font-mono-tabular bg-white border border-slate-300 rounded focus:outline-none focus:border-[#004B87]"
+                      className="w-full px-2.5 py-1.5 text-xs font-mono-tabular bg-white border border-slate-300 rounded focus:outline-none focus:border-[#0033A1]"
                     />
                   </div>
                   <div>
@@ -629,7 +629,7 @@ export function ClubOverview({
                       value={fundingAttendance}
                       onChange={(e) => setFundingAttendance(e.target.value)}
                       placeholder="e.g., 120"
-                      className="w-full px-2.5 py-1.5 text-xs font-mono-tabular bg-white border border-slate-300 rounded focus:outline-none focus:border-[#004B87]"
+                      className="w-full px-2.5 py-1.5 text-xs font-mono-tabular bg-white border border-slate-300 rounded focus:outline-none focus:border-[#0033A1]"
                     />
                   </div>
                 </div>
@@ -643,7 +643,7 @@ export function ClubOverview({
                     value={fundingReason}
                     onChange={(e) => setFundingReason(e.target.value)}
                     placeholder="Explain how this funding allocation (within the $500.00 semester cap) benefits CUNY SPS students..."
-                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded focus:outline-none focus:border-[#004B87]"
+                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded focus:outline-none focus:border-[#0033A1]"
                   />
                 </div>
                 <div className="flex items-center justify-end gap-2">
@@ -657,7 +657,7 @@ export function ClubOverview({
                   <button
                     type="submit"
                     disabled={submittingFunding}
-                    className="px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded whitespace-nowrap cursor-pointer"
+                    className="on-dark px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded whitespace-nowrap cursor-pointer"
                   >
                     {submittingFunding ? 'Submitting...' : 'Submit to Student Life'}
                   </button>
@@ -696,7 +696,7 @@ export function ClubOverview({
               </div>
               <div className="h-2 bg-slate-100 border border-slate-200 rounded overflow-hidden">
                 <div
-                  className={`h-full ${budgetUsedPct >= 85 ? 'bg-amber-600' : 'bg-[#004B87]'}`}
+                  className={`h-full ${budgetUsedPct >= 85 ? 'bg-amber-600' : 'bg-[#0033A1]'}`}
                   style={{ width: `${budgetUsedPct}%` }}
                 />
               </div>
@@ -752,7 +752,7 @@ export function ClubOverview({
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
               <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#004B87]" />
+                <ShieldCheck className="w-4 h-4 text-[#0033A1]" />
                 <span>Faculty Advisor Portal & Co-Sign Queue</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -790,7 +790,7 @@ export function ClubOverview({
                       type="button"
                       disabled={actionBusyId === sub.submissionId}
                       onClick={() => void handleAdvisorCoSignProposal(sub.submissionId)}
-                      className="px-3 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded whitespace-nowrap cursor-pointer"
+                      className="on-dark px-3 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded whitespace-nowrap cursor-pointer"
                     >
                       {actionBusyId === sub.submissionId ? 'Co-Signing...' : 'Co-Sign Proposal'}
                     </button>
@@ -817,7 +817,7 @@ export function ClubOverview({
                       type="button"
                       disabled={actionBusyId === 'transition'}
                       onClick={() => void handleAdvisorCoSignTransition()}
-                      className="px-3 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded whitespace-nowrap cursor-pointer"
+                      className="on-dark px-3 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded whitespace-nowrap cursor-pointer"
                     >
                       {actionBusyId === 'transition' ? 'Co-Signing...' : 'Co-Sign Transition'}
                     </button>
@@ -844,7 +844,7 @@ export function ClubOverview({
             <button
               type="button"
               onClick={() => onNavigate('social-accounts')}
-              className="text-xs font-medium text-[#004B87] hover:underline cursor-pointer"
+              className="text-xs font-medium text-[#0033A1] hover:underline cursor-pointer"
             >
               Manage accounts
             </button>
@@ -878,7 +878,7 @@ export function ClubOverview({
             <button
               type="button"
               onClick={() => onNavigate('analytics')}
-              className="text-xs font-medium text-[#004B87] hover:underline cursor-pointer"
+              className="text-xs font-medium text-[#0033A1] hover:underline cursor-pointer"
             >
               Full analytics
             </button>
@@ -925,7 +925,7 @@ export function ClubOverview({
           <button
             type="button"
             onClick={() => onNavigate('calendar')}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#004B87] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#0033A1] hover:underline cursor-pointer"
           >
             <span>Open Content Calendar</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -946,7 +946,7 @@ export function ClubOverview({
                   <button
                     type="button"
                     onClick={() => void handleMarkRead(n.notificationId)}
-                    className="text-xs text-[#004B87] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                    className="text-xs text-[#0033A1] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Mark read
                   </button>

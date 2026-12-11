@@ -1,21 +1,215 @@
 @import "tailwindcss";
+/* ------------------------------------------------------------------
+   CUNY 2025 brand pass (Wallis Moore, UI/UX lead) — Dec 2026
+   Source: CUNY Brand Guidelines (Jan 2025) pp. 53–64.
+   Tailwind's default palettes are remapped to CUNY colors (or tints/
+   shades mixed only from CUNY colors), so every existing class
+   (text-slate-700, bg-emerald-50, …) lands on-brand without touching
+   each component. Text pairs were checked against WCAG 2.1 AA.
+   ------------------------------------------------------------------ */
+@theme {
+  --color-cuny-blue: #0033A1;
+  --color-cuny-taxi: #FFB71B;
+  --color-cuny-indigo: #011D49;
+  --color-cuny-sky: #A3C9FF;
+  --color-cuny-azure: #1F5CFF;
+  --color-cuny-deep-cyan: #00AFEF;
+  --color-cuny-cream: #FFFCD5;
+  --color-cuny-pearl: #F7F4EB;
+  --color-cuny-smoke: #F0F1F1;
+  --color-cuny-dove: #D8D7D6;
+  --color-cuny-pewter: #76777A;
+  --color-cuny-charcoal: #383838;
+  --color-cuny-umber: #896B25;
+  --color-cuny-mint: #B5EBD8;
+  --color-cuny-sea-green: #005C5A;
+  --color-cuny-salmon: #FFCBCA;
+  --color-cuny-cranberry: #A80400;
+
+  /* Neutrals: Smoke / Dove / Pewter / Charcoal / Indigo */
+  --color-slate-50: color-mix(in srgb, #F0F1F1 55%, white);
+  --color-slate-100: #F0F1F1;
+  --color-slate-200: color-mix(in srgb, #D8D7D6 70%, white);
+  --color-slate-300: #D8D7D6;
+  --color-slate-400: color-mix(in srgb, #76777A 80%, #383838); /* Pewter darkened with Charcoal: passes AA as text */
+  --color-slate-500: color-mix(in srgb, #383838 55%, #76777A);
+  --color-slate-600: color-mix(in srgb, #383838 80%, #76777A);
+  --color-slate-700: #383838;
+  --color-slate-800: #383838;
+  --color-slate-900: #011D49;
+  --color-slate-950: #011D49;
+
+  /* Blues: Sky / Azure / CUNY Blue / Indigo */
+  --color-indigo-50: color-mix(in srgb, #A3C9FF 18%, white);
+  --color-indigo-100: color-mix(in srgb, #A3C9FF 40%, white);
+  --color-indigo-200: #A3C9FF;
+  --color-indigo-300: #A3C9FF;
+  --color-indigo-400: #1F5CFF;
+  --color-indigo-500: #1F5CFF;
+  --color-indigo-600: #0033A1;
+  --color-indigo-700: color-mix(in srgb, #0033A1 65%, #011D49);
+  --color-indigo-800: #011D49;
+  --color-indigo-900: #011D49;
+  --color-indigo-950: #011D49;
+  --color-blue-50: color-mix(in srgb, #A3C9FF 18%, white);
+  --color-blue-100: color-mix(in srgb, #A3C9FF 40%, white);
+  --color-blue-200: #A3C9FF;
+  --color-blue-300: #A3C9FF;
+  --color-blue-400: #1F5CFF;
+  --color-blue-500: #1F5CFF;
+  --color-blue-600: #0033A1;
+  --color-blue-700: color-mix(in srgb, #0033A1 65%, #011D49);
+  --color-blue-800: #011D49;
+  --color-blue-900: #011D49;
+  --color-sky-50: color-mix(in srgb, #A3C9FF 18%, white);
+  --color-sky-100: color-mix(in srgb, #A3C9FF 40%, white);
+  --color-sky-200: #A3C9FF;
+  --color-sky-300: #A3C9FF;
+  --color-sky-400: #00AFEF;
+  --color-sky-500: #00AFEF;
+  --color-sky-600: #1F5CFF;
+  --color-sky-700: #0033A1;
+  --color-sky-800: #011D49;
+  --color-sky-900: #011D49;
+  --color-cyan-50: color-mix(in srgb, #A3C9FF 18%, white);
+  --color-cyan-100: color-mix(in srgb, #A3C9FF 40%, white);
+  --color-cyan-500: #00AFEF;
+  --color-cyan-600: #1F5CFF;
+  --color-cyan-700: #0033A1;
+
+  /* Success: Mint / Liberty / Sea Green */
+  --color-emerald-50: color-mix(in srgb, #B5EBD8 30%, white);
+  --color-emerald-100: color-mix(in srgb, #B5EBD8 60%, white);
+  --color-emerald-200: #B5EBD8;
+  --color-emerald-300: #45C2B1;
+  --color-emerald-400: #45C2B1;
+  --color-emerald-500: #005C5A;
+  --color-emerald-600: #005C5A;
+  --color-emerald-700: #005C5A;
+  --color-emerald-800: #005C5A;
+  --color-emerald-900: #011D49;
+  --color-green-50: color-mix(in srgb, #B5EBD8 30%, white);
+  --color-green-100: color-mix(in srgb, #B5EBD8 60%, white);
+  --color-green-200: #B5EBD8;
+  --color-green-500: #005C5A;
+  --color-green-600: #005C5A;
+  --color-green-700: #005C5A;
+  --color-green-800: #005C5A;
+  --color-teal-50: color-mix(in srgb, #B5EBD8 30%, white);
+  --color-teal-100: color-mix(in srgb, #B5EBD8 60%, white);
+  --color-teal-500: #005C5A;
+  --color-teal-600: #005C5A;
+  --color-teal-700: #005C5A;
+
+  /* Warning / highlight: Cream / Taxi / Umber / Indigo */
+  --color-amber-50: #FFFCD5;
+  --color-amber-100: color-mix(in srgb, #FFB71B 22%, white);
+  --color-amber-200: color-mix(in srgb, #FFB71B 45%, white);
+  --color-amber-300: color-mix(in srgb, #FFB71B 70%, white);
+  --color-amber-400: #FFB71B;
+  --color-amber-500: #FFB71B;
+  --color-amber-600: #896B25;
+  --color-amber-700: #896B25;
+  --color-amber-800: #011D49;
+  --color-amber-900: #011D49;
+  --color-amber-950: #011D49;
+  --color-yellow-50: #FFFCD5;
+  --color-yellow-100: color-mix(in srgb, #FFB71B 22%, white);
+  --color-yellow-400: #FFB71B;
+  --color-yellow-500: #FFB71B;
+  --color-yellow-700: #896B25;
+  --color-yellow-800: #011D49;
+  --color-orange-50: #FFFCD5;
+  --color-orange-500: #FFB71B;
+  --color-orange-600: #896B25;
+  --color-orange-700: #896B25;
+
+  /* Error: Salmon / Coral / Strawberry / Cranberry */
+  --color-red-50: color-mix(in srgb, #FFCBCA 35%, white);
+  --color-red-100: color-mix(in srgb, #FFCBCA 65%, white);
+  --color-red-200: #FFCBCA;
+  --color-red-300: #FF7370;
+  --color-red-400: #FF7370;
+  --color-red-500: #EA0045;
+  --color-red-600: #A80400;
+  --color-red-700: #A80400;
+  --color-red-800: #A80400;
+  --color-red-900: #A80400;
+  --color-rose-50: color-mix(in srgb, #FFCBCA 35%, white);
+  --color-rose-100: color-mix(in srgb, #FFCBCA 65%, white);
+  --color-rose-200: #FFCBCA;
+  --color-rose-300: #FF7370;
+  --color-rose-500: #EA0045;
+  --color-rose-600: #A80400;
+  --color-rose-700: #A80400;
+  --color-rose-800: #A80400;
+
+  /* Purples / pinks: Thistle / Lilac / Grape, Blush / Bubble Gum */
+  --color-purple-50: color-mix(in srgb, #DEC2EB 30%, white);
+  --color-purple-100: color-mix(in srgb, #DEC2EB 60%, white);
+  --color-purple-200: #DEC2EB;
+  --color-purple-500: #9A3CB0;
+  --color-purple-600: #9A3CB0;
+  --color-purple-700: #510C76;
+  --color-purple-800: #510C76;
+  --color-violet-50: color-mix(in srgb, #DEC2EB 30%, white);
+  --color-violet-100: color-mix(in srgb, #DEC2EB 60%, white);
+  --color-violet-600: #9A3CB0;
+  --color-violet-700: #510C76;
+  --color-fuchsia-600: #9A3CB0;
+  --color-pink-50: #FFDCEE;
+  --color-pink-100: #FFDCEE;
+  --color-pink-200: #FF9CCD;
+  --color-pink-500: #9A3CB0;
+  --color-pink-600: #9A3CB0;
+  --color-pink-700: #510C76;
+}
+
+/* Inside CUNY Blue / Indigo panels (.on-dark), greys turn light so text keeps AA
+   contrast. Surface shades (700–950) change only for children, so the panel itself
+   keeps its own color. */
+.on-dark,
+.on-dark * {
+  --color-slate-100: #FFFFFF;
+  --color-slate-200: #F0F1F1;
+  --color-slate-300: #F0F1F1;
+  --color-slate-400: #D8D7D6;
+  --color-slate-500: #D8D7D6;
+  --color-slate-600: #A3C9FF;
+  --color-blue-300: #A3C9FF;
+  --color-blue-400: #A3C9FF;
+  --color-indigo-300: #A3C9FF;
+  --color-indigo-400: #A3C9FF;
+  --color-sky-300: #A3C9FF;
+  --color-sky-400: #A3C9FF;
+  --color-emerald-300: #B5EBD8;
+  --color-emerald-400: #B5EBD8;
+  --color-red-300: #FFCBCA;
+  --color-red-400: #FFCBCA;
+  --color-rose-300: #FFCBCA;
+}
+.on-dark * {
+  --color-slate-700: rgb(255 255 255 / 0.28);
+  --color-slate-800: rgb(255 255 255 / 0.16);
+}
+
 
 @layer base {
   :root {
-    --font-brand: 'Libre Franklin', 'Archivo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-display: 'Libre Franklin', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-sans: 'Libre Franklin', 'Public Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    --brand-ink: #0b0b0f;
-    --brand-paper: #f4f4f2;
-    --brand-signal: #c4f500;
-    --brand-accent: #c4f500;
+    --font-brand: 'Libre Franklin', system-ui, -apple-system, Arial, sans-serif;
+    --font-display: 'Libre Franklin', system-ui, -apple-system, Arial, sans-serif;
+    --font-sans: 'Libre Franklin', system-ui, -apple-system, Arial, sans-serif;
+    --font-mono: 'Libre Franklin', system-ui, -apple-system, Arial, sans-serif; /* CUNY: Libre Franklin for all web text; numbers use tabular figures */
+    --brand-ink: #011D49;
+    --brand-paper: #F0F1F1;
+    --brand-signal: #FFB71B;
+    --brand-accent: #0033A1;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #FFFFFF;
+    color: #383838;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -50,8 +244,27 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Keep keyboard focus visible aligned with brand signal. */
+/* Keyboard focus: CUNY Blue ring (Taxi on white fails 3:1); white ring on blue panels. */
 :where(button, a, input, textarea, select):focus-visible {
-  outline: 2px solid #c4f500;
+  outline: 2px solid #0033A1;
   outline-offset: 3px;
+}
+
+.on-dark :where(button, a, input, textarea, select):focus-visible {
+  outline-color: #FFB71B;
+}
+
+/* Tailwind's font-mono maps to Libre Franklin with tabular figures (no code fonts in the UI). */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Taxi is too light for text or icons on white (1.7:1). Where the old amber/yellow
+   400–500 text classes sit on light surfaces they render as Umber (5:1); on CUNY
+   Blue / Indigo panels they stay Taxi. */
+:where(.text-amber-400, .text-amber-500, .text-yellow-400, .text-yellow-500) {
+  color: #896B25;
+}
+.on-dark :where(.text-amber-400, .text-amber-500, .text-yellow-400, .text-yellow-500) {
+  color: #FFB71B;
 }

@@ -113,7 +113,7 @@ export function ClubRequestsView({
           className="bg-white border border-slate-200 rounded-lg p-5 space-y-4"
         >
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-            <FilePlus2 className="w-4 h-4 text-[#004B87]" />
+            <FilePlus2 className="w-4 h-4 text-[#0033A1]" />
             <h2 className="text-sm font-semibold text-slate-900">
               Submit Official Account Governance Request
             </h2>
@@ -231,7 +231,7 @@ export function ClubRequestsView({
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-2 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md cursor-pointer"
+              className="on-dark px-4 py-2 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md cursor-pointer"
             >
               {busy ? 'Submitting...' : 'Submit Governance Request'}
             </button>

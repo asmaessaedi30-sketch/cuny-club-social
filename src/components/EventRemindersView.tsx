@@ -283,7 +283,7 @@ export function EventRemindersView({ onRefreshParent }: EventRemindersViewProps)
       <section className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Mail className="w-4 h-4 text-[#004B87] shrink-0" />
+            <Mail className="w-4 h-4 text-[#0033A1] shrink-0" />
             <h1 className="text-base font-bold text-slate-900">
               24-Hour Event Email Reminder System
             </h1>
@@ -333,7 +333,7 @@ export function EventRemindersView({ onRefreshParent }: EventRemindersViewProps)
               type="button"
               disabled={runningSweep}
               onClick={() => void handleRunSweep()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+              className="on-dark inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${runningSweep ? 'animate-spin' : ''}`} />
               <span>{runningSweep ? 'Checking 24h Window...' : 'Run 24h Reminder Sweep'}</span>
@@ -359,7 +359,7 @@ export function EventRemindersView({ onRefreshParent }: EventRemindersViewProps)
         <div className="px-5 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50/70">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <Server className="w-4 h-4 text-[#004B87] shrink-0" />
+              <Server className="w-4 h-4 text-[#0033A1] shrink-0" />
               <h2 className="text-sm font-semibold text-slate-900">
                 Institutional SMTP &amp; Delivery Webhook Transport
               </h2>
@@ -394,7 +394,7 @@ export function EventRemindersView({ onRefreshParent }: EventRemindersViewProps)
             onClick={() => setShowSmtpPanel((prev) => !prev)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Webhook className="w-3.5 h-3.5 text-[#004B87]" />
+            <Webhook className="w-3.5 h-3.5 text-[#0033A1]" />
             <span>
               {showSmtpPanel
                 ? 'Hide SMTP & Webhook Panel'
@@ -438,7 +438,7 @@ export function EventRemindersView({ onRefreshParent }: EventRemindersViewProps)
                           type="checkbox"
                           checked={smtpSecure}
                           onChange={(e) => setSmtpSecure(e.target.checked)}
-                          className="accent-[#004B87]"
+                          className="accent-[#0033A1]"
                         />
                         <span>Implicit TLS (465)</span>
                       </label>
@@ -532,7 +532,7 @@ export function EventRemindersView({ onRefreshParent }: EventRemindersViewProps)
                     type="button"
                     disabled={testingSmtp}
                     onClick={() => void handleTestSmtp()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-[#004B87] bg-white border border-[#004B87] hover:bg-sky-50 disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-[#0033A1] bg-white border border-[#0033A1] hover:bg-sky-50 disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>{testingSmtp ? 'Verifying...' : 'Verify & Send Test Email'}</span>
@@ -540,7 +540,7 @@ export function EventRemindersView({ onRefreshParent }: EventRemindersViewProps)
                   <button
                     type="submit"
                     disabled={savingSmtp}
-                    className="px-4 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                    className="on-dark px-4 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
                   >
                     {savingSmtp ? 'Saving...' : 'Save SMTP Settings'}
                   </button>
@@ -552,7 +552,7 @@ export function EventRemindersView({ onRefreshParent }: EventRemindersViewProps)
             <div className="border border-slate-200 rounded-md overflow-hidden">
               <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-800">
                 <span className="inline-flex items-center gap-1.5">
-                  <Activity className="w-3.5 h-3.5 text-[#004B87]" />
+                  <Activity className="w-3.5 h-3.5 text-[#0033A1]" />
                   <span>Recent Email Delivery Webhook Callbacks</span>
                 </span>
                 <span className="font-mono-tabular text-slate-500">
@@ -634,7 +634,7 @@ export function EventRemindersView({ onRefreshParent }: EventRemindersViewProps)
                     <td className="py-3 px-4">
                       <div className="font-semibold text-slate-900">{slot.eventTitle}</div>
                       <div className="text-[11px] text-slate-500 mt-0.5">
-                        <span className="font-mono font-semibold text-[#004B87]">
+                        <span className="font-mono font-semibold text-[#0033A1]">
                           {slot.clubShortCode}
                         </span>
                         <span className="mx-1.5" aria-hidden="true">
@@ -662,7 +662,7 @@ export function EventRemindersView({ onRefreshParent }: EventRemindersViewProps)
                           <span>{slot.dispatchedCount > 0 ? 'Reminder records created' : 'Window reached · no records'}</span>
                         </span>
                       ) : slot.status === 'Scheduled (24h Prior)' ? (
-                        <span className="inline-flex items-center gap-1.5 font-medium text-[#004B87]">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-[#0033A1]">
                           <Clock className="w-3.5 h-3.5 shrink-0" />
                           <span>Scheduled (24h Prior)</span>
                         </span>
@@ -677,7 +677,7 @@ export function EventRemindersView({ onRefreshParent }: EventRemindersViewProps)
                             type="button"
                             disabled={sendingEventId === slot.eventId}
                             onClick={() => void handleSendManualReminder(slot)}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-[#004B87] hover:underline disabled:opacity-50 whitespace-nowrap cursor-pointer"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#0033A1] hover:underline disabled:opacity-50 whitespace-nowrap cursor-pointer"
                           >
                             <Send className="w-3 h-3" />
                             <span>
@@ -718,7 +718,7 @@ export function EventRemindersView({ onRefreshParent }: EventRemindersViewProps)
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search recipient or event..."
                 aria-label="Search dispatched email reminders"
-                className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+                className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
               />
             </div>
 
@@ -762,7 +762,7 @@ export function EventRemindersView({ onRefreshParent }: EventRemindersViewProps)
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                        <span className="font-mono font-semibold text-[#004B87]">
+                        <span className="font-mono font-semibold text-[#0033A1]">
                           {rec.clubShortCode}
                         </span>
                         <span aria-hidden="true">·</span>

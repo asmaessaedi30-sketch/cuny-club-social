@@ -549,7 +549,7 @@ export function ClubLeaderWorkspaceModal({
                 <select
                   value={effectiveClubId}
                   onChange={(e) => setActiveClubId(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-xl bg-indigo-950/90 text-white border border-indigo-400/40 text-xs font-semibold focus:ring-2 focus:ring-indigo-400 focus:outline-none cursor-pointer max-w-[190px]"
+                  className="on-dark px-2.5 py-1.5 rounded-xl bg-indigo-950/90 text-white border border-indigo-400/40 text-xs font-semibold focus:ring-2 focus:ring-indigo-400 focus:outline-none cursor-pointer max-w-[190px]"
                   aria-label="Switch between your authorized clubs"
                 >
                   {authorizedClubs.map((cId) => {
@@ -1079,10 +1079,10 @@ export function ClubLeaderWorkspaceModal({
               {/* TAB 3: Budget Requests (Officers & Admins only) */}
               {isLeader && activeTab === 'budget' && (
                 <div className="space-y-4">
-                  <div className="grid grid-cols-3 gap-3 p-3.5 rounded-xl bg-slate-900 text-white text-xs">
+                  <div className="on-dark grid grid-cols-3 gap-3 p-3.5 rounded-xl bg-slate-900 text-white text-xs">
                     <div>
                       <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Semester Budget Cap</span>
-                      <span className="text-lg font-black text-[#C4F500]">${clubGov.budgetCap.toFixed(2)}</span>
+                      <span className="text-lg font-black text-[#FFB71B]">${clubGov.budgetCap.toFixed(2)}</span>
                     </div>
                     <div>
                       <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Spent / Approved</span>
@@ -1540,7 +1540,7 @@ export function ClubLeaderWorkspaceModal({
                         </button>
                         <button
                           type="submit"
-                          className="px-4 py-1.5 rounded-lg bg-[#0B0B0F] hover:bg-slate-800 text-[#C4F500] text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                          className="on-dark px-4 py-1.5 rounded-lg bg-[#0033A1] hover:bg-[#011D49] text-[#FFB71B] text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                         >
                           <CalendarCheck className="w-3.5 h-3.5" />
                           <span>{editingEventId ? 'Save Changes' : 'Publish Event'}</span>
@@ -1783,7 +1783,7 @@ export function ClubLeaderWorkspaceModal({
                         </span>
                       )}
                       {websiteInput.trim() && (
-                        <span className="px-2.5 py-1 rounded-lg bg-[#0B0B0F] text-white text-xs font-bold flex items-center gap-1">
+                        <span className="on-dark px-2.5 py-1 rounded-lg bg-[#0033A1] text-white text-xs font-bold flex items-center gap-1">
                           <Globe className="w-3 h-3" /> Website
                         </span>
                       )}

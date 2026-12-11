@@ -608,7 +608,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
       {/* Institutional Note & Leader PDF Packet Actions */}
       <div className="bg-slate-100 border border-slate-200 rounded-lg p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs text-slate-700">
         <div className="flex items-start gap-3">
-          <ShieldCheck className="w-4 h-4 text-[#004B87] shrink-0 mt-0.5" />
+          <ShieldCheck className="w-4 h-4 text-[#0033A1] shrink-0 mt-0.5" />
           <div>
             <span className="font-semibold text-slate-900">Official Template Governance:</span>{' '}
             All branding lockups, event proposal packets, and reimbursement vouchers are maintained by
@@ -628,7 +628,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
               }
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 pdfBuilderMode === 'proposal'
-                  ? 'bg-[#004B87] text-white border-[#004B87]'
+                  ? 'bg-[#0033A1] text-white border-[#0033A1]'
                   : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'
               }`}
             >
@@ -642,7 +642,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
               }
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 pdfBuilderMode === 'reimbursement'
-                  ? 'bg-[#004B87] text-white border-[#004B87]'
+                  ? 'bg-[#0033A1] text-white border-[#0033A1]'
                   : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'
               }`}
             >
@@ -662,7 +662,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
             className="bg-white border border-slate-200 rounded-lg p-4 grid grid-cols-2 lg:grid-cols-5 gap-3 items-center"
           >
             <div className="flex items-center gap-2">
-              <Wallet className="w-4 h-4 text-[#004B87] shrink-0" />
+              <Wallet className="w-4 h-4 text-[#0033A1] shrink-0" />
               <div>
                 <div className="text-xs font-semibold text-slate-900">
                   {b.clubShortCode} Activity Fee Ledger
@@ -684,7 +684,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
             </div>
             <div>
               <div className="text-[11px] text-slate-500">Reimbursed</div>
-              <div className="text-sm font-bold font-mono-tabular text-[#004B87]">
+              <div className="text-sm font-bold font-mono-tabular text-[#0033A1]">
                 ${b.reimbursedUsd.toFixed(2)}
               </div>
             </div>
@@ -703,7 +703,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
         <form
           onSubmit={handleExportCustomProposalPdf}
           aria-label="Event Proposal PDF Export Form"
-          className="bg-white border border-[#004B87] rounded-lg p-5 space-y-4"
+          className="bg-white border border-[#0033A1] rounded-lg p-5 space-y-4"
         >
           <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-3">
             <div>
@@ -876,7 +876,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                   Co-Sponsored Event Partner Clubs (Splits Budget Allocation Evenly)
                 </div>
                 {propCoSponsorIds.length > 0 && (
-                  <span className="text-[11px] font-mono-tabular text-[#004B87]">
+                  <span className="text-[11px] font-mono-tabular text-[#0033A1]">
                     {buildEvenBudgetSplits(propCoSponsorIds)
                       ?.map((s) => `${s.clubShortCode} ${s.sharePct}%`)
                       .join(' · ')}
@@ -901,7 +901,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                               : prev.filter((id) => id !== partner.clubId)
                           )
                         }
-                        className="accent-[#004B87]"
+                        className="accent-[#0033A1]"
                       />
                       <span>
                         {partner.name} ({partner.shortCode})
@@ -920,7 +920,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                   type="checkbox"
                   checked={propAltText}
                   onChange={(e) => setPropAltText(e.target.checked)}
-                  className="accent-[#004B87]"
+                  className="accent-[#0033A1]"
                 />
                 <span>Promotional flyer alt-text &amp; CamelCase hashtags prepared</span>
               </label>
@@ -929,7 +929,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                   type="checkbox"
                   checked={propOffCampusVenue}
                   onChange={(e) => setPropOffCampusVenue(e.target.checked)}
-                  className="accent-[#004B87]"
+                  className="accent-[#0033A1]"
                 />
                 <span>Off-Campus Venue (Requires Faculty Advisor Co-Sign)</span>
               </label>
@@ -947,14 +947,14 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                 type="button"
                 disabled={submittingWorkflow}
                 onClick={() => void handleSubmitProposalToStudentLife()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-[#004B87] bg-white border border-[#004B87] hover:bg-sky-50 disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-[#0033A1] bg-white border border-[#0033A1] hover:bg-sky-50 disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{submittingWorkflow ? 'Submitting...' : 'Submit to Office of Student Life'}</span>
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap cursor-pointer"
+                className="on-dark inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap cursor-pointer"
               >
                 <FileDown className="w-3.5 h-3.5" />
                 <span>Generate Event Proposal PDF</span>
@@ -968,7 +968,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
         <form
           onSubmit={handleExportCustomReimbursementPdf}
           aria-label="Financial Reimbursement PDF Export Form"
-          className="bg-white border border-[#004B87] rounded-lg p-5 space-y-4"
+          className="bg-white border border-[#0033A1] rounded-lg p-5 space-y-4"
         >
           <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-3">
             <div>
@@ -1095,7 +1095,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                     },
                   ])
                 }
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#004B87] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#0033A1] hover:underline cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Receipt Line</span>
@@ -1190,7 +1190,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                   Co-Sponsored Voucher Split Across Collaborating Clubs
                 </div>
                 {reimbCoSponsorIds.length > 0 && (
-                  <span className="text-[11px] font-mono-tabular text-[#004B87]">
+                  <span className="text-[11px] font-mono-tabular text-[#0033A1]">
                     {buildEvenBudgetSplits(reimbCoSponsorIds)
                       ?.map((s) => `${s.clubShortCode} ${s.sharePct}%`)
                       .join(' · ')}
@@ -1215,7 +1215,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                               : prev.filter((id) => id !== partner.clubId)
                           )
                         }
-                        className="accent-[#004B87]"
+                        className="accent-[#0033A1]"
                       />
                       <span>
                         {partner.name} ({partner.shortCode})
@@ -1230,7 +1230,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200">
             <div className="text-xs font-mono-tabular text-slate-700">
               Total Claimed Reimbursement:{' '}
-              <strong className="text-sm text-[#004B87]">
+              <strong className="text-sm text-[#0033A1]">
                 ${reimbursementTotal.toFixed(2)}
               </strong>
             </div>
@@ -1247,14 +1247,14 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                 type="button"
                 disabled={submittingWorkflow}
                 onClick={() => void handleSubmitReimbursementToStudentLife()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-[#004B87] bg-white border border-[#004B87] hover:bg-sky-50 disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-[#0033A1] bg-white border border-[#0033A1] hover:bg-sky-50 disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{submittingWorkflow ? 'Submitting...' : 'Submit to Office of Student Life'}</span>
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap cursor-pointer"
+                className="on-dark inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap cursor-pointer"
               >
                 <FileDown className="w-3.5 h-3.5" />
                 <span>Generate Reimbursement PDF</span>
@@ -1291,7 +1291,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search templates or forms..."
             aria-label="Search club resources"
-            className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#004B87]"
+            className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0033A1]"
           />
         </div>
       </div>
@@ -1311,11 +1311,11 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
       {previewData && (
         <section
           aria-label="Resource Preview"
-          className="bg-white border border-[#004B87] rounded-lg overflow-hidden"
+          className="bg-white border border-[#0033A1] rounded-lg overflow-hidden"
         >
           <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-[#004B87]">
+              <div className="text-xs font-semibold text-[#0033A1]">
                 Preview · {previewData.resource.category}
               </div>
               <h2 className="text-sm font-bold text-slate-900 truncate">
@@ -1333,14 +1333,14 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                     }
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 rounded-md whitespace-nowrap cursor-pointer"
                   >
-                    <FileDown className="w-3.5 h-3.5 text-[#004B87]" />
+                    <FileDown className="w-3.5 h-3.5 text-[#0033A1]" />
                     <span>Export PDF</span>
                   </button>
                 )}
               <button
                 type="button"
                 onClick={() => void handleDownload(previewData.resource)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] rounded-md whitespace-nowrap cursor-pointer"
+                className="on-dark inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded-md whitespace-nowrap cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download File</span>
@@ -1408,7 +1408,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
               >
                 <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Icon className="w-4 h-4 text-[#004B87]" />
+                    <Icon className="w-4 h-4 text-[#0033A1]" />
                     <h2 className="text-sm font-bold text-slate-900">{category}</h2>
                   </div>
                   <span className="text-xs font-mono-tabular text-slate-500">
@@ -1433,7 +1433,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                           <a
                             href={HUB_MARK_SVG_URL}
                             download="club-social-hub-mark.svg"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-white border border-slate-300 hover:border-[#004B87] rounded whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-white border border-slate-300 hover:border-[#0033A1] rounded whitespace-nowrap"
                           >
                             <Download className="w-3 h-3" />
                             <span>Mark SVG</span>
@@ -1441,7 +1441,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                           <a
                             href={HUB_LOCKUP_DARK_SVG_URL}
                             download="club-social-hub-lockup-dark.svg"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-white border border-slate-300 hover:border-[#004B87] rounded whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-white border border-slate-300 hover:border-[#0033A1] rounded whitespace-nowrap"
                           >
                             <Download className="w-3 h-3" />
                             <span>Dark SVG</span>
@@ -1449,7 +1449,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                           <a
                             href={HUB_LOCKUP_LIGHT_SVG_URL}
                             download="club-social-hub-lockup-light.svg"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-white border border-slate-300 hover:border-[#004B87] rounded whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-white border border-slate-300 hover:border-[#0033A1] rounded whitespace-nowrap"
                           >
                             <Download className="w-3 h-3" />
                             <span>Light SVG</span>
@@ -1457,7 +1457,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                           <a
                             href={HUB_LOGO_SHEET_URL}
                             download="club-social-hub-logo-sheet.jpg"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-white bg-[#0B0B0F] hover:bg-slate-800 rounded whitespace-nowrap"
+                            className="on-dark inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-white bg-[#0033A1] hover:bg-[#011D49] rounded whitespace-nowrap"
                           >
                             <Download className="w-3 h-3" />
                             <span>Full Logo Sheet (JPG)</span>
@@ -1467,9 +1467,9 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
 
                       <div className="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
                         {/* Primary Dark Ink Specimen */}
-                        <div className="lg:col-span-5 bg-[#0B0B0F] rounded-md p-4 flex flex-col justify-between gap-4">
+                        <div className="on-dark lg:col-span-5 bg-[#0033A1] rounded-md p-4 flex flex-col justify-between gap-4">
                           <div className="text-[10px] font-mono text-slate-400">
-                            01 · PRIMARY ON INK #0B0B0F (OPEN C)
+                            01 · PRIMARY ON INK #011D49 (OPEN C)
                           </div>
                           <HubLogoLockup theme="dark" size="lg" />
                           <div className="flex items-center gap-3 pt-1">
@@ -1482,9 +1482,9 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                         </div>
 
                         {/* Inverse Paper Specimen */}
-                        <div className="lg:col-span-4 bg-[#F4F4F2] border border-slate-200 rounded-md p-4 flex flex-col justify-between gap-4">
+                        <div className="lg:col-span-4 bg-[#F0F1F1] border border-slate-200 rounded-md p-4 flex flex-col justify-between gap-4">
                           <div className="text-[10px] font-mono text-slate-500">
-                            02 · INVERSE ON PAPER #F4F4F2
+                            02 · INVERSE ON PAPER #F0F1F1
                           </div>
                           <HubLogoLockup theme="light" size="lg" />
                           <div className="flex items-center gap-3 pt-1">
@@ -1537,7 +1537,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                         <a
                           href={STUDENT_LIFE_LOGO_URL}
                           download="cuny-sps-student-life-logo.png"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#004B87] bg-white border border-slate-300 hover:border-[#004B87] rounded-md whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0033A1] bg-white border border-slate-300 hover:border-[#0033A1] rounded-md whitespace-nowrap shrink-0"
                         >
                           <Download className="w-3.5 h-3.5" />
                           <span>PNG</span>
@@ -1564,7 +1564,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                         <a
                           href={AI_CLUB_LOGO_URL}
                           download="cuny-sps-ai-club-emblem.jpg"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#004B87] bg-white border border-slate-300 hover:border-[#004B87] rounded-md whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0033A1] bg-white border border-slate-300 hover:border-[#0033A1] rounded-md whitespace-nowrap shrink-0"
                         >
                           <Download className="w-3.5 h-3.5" />
                           <span>JPG</span>
@@ -1591,7 +1591,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                         <a
                           href={MSA_CLUB_LOGO_URL}
                           download="cuny-sps-msa-emblem.png"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#004B87] bg-white border border-slate-300 hover:border-[#004B87] rounded-md whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0033A1] bg-white border border-slate-300 hover:border-[#0033A1] rounded-md whitespace-nowrap shrink-0"
                         >
                           <Download className="w-3.5 h-3.5" />
                           <span>PNG</span>
@@ -1612,7 +1612,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                         className="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/70"
                       >
                         <div className="flex items-start gap-3.5 min-w-0">
-                          <div className="p-2 border border-slate-200 rounded-md bg-slate-50 text-[#004B87] shrink-0 mt-0.5">
+                          <div className="p-2 border border-slate-200 rounded-md bg-slate-50 text-[#0033A1] shrink-0 mt-0.5">
                             <FormatIcon className="w-4 h-4" />
                           </div>
                           <div className="min-w-0 space-y-1">
@@ -1630,7 +1630,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                               <span aria-hidden="true">·</span>
                               <span className="font-mono-tabular">Updated {item.updatedAt}</span>
                               <span aria-hidden="true">·</span>
-                              <span className="text-[#004B87]">{item.audienceNote}</span>
+                              <span className="text-[#0033A1]">{item.audienceNote}</span>
                             </div>
                           </div>
                         </div>
@@ -1650,7 +1650,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                               type="button"
                               disabled={isExportingPdf}
                               onClick={() => void handleExportTemplatePdf(item)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#004B87] bg-white border border-[#004B87] hover:bg-sky-50 disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0033A1] bg-white border border-[#0033A1] hover:bg-sky-50 disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
                             >
                               <FileDown className="w-3.5 h-3.5" />
                               <span>{isExportingPdf ? 'Exporting PDF...' : 'Export PDF'}</span>
@@ -1661,7 +1661,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                             type="button"
                             disabled={isDownloading}
                             onClick={() => void handleDownload(item)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                            className="on-dark inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
                           >
                             <Download className="w-3.5 h-3.5" />
                             <span>{isDownloading ? 'Downloading...' : 'Download'}</span>
@@ -1684,7 +1684,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
       >
         <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ClipboardCheck className="w-4 h-4 text-[#004B87]" />
+            <ClipboardCheck className="w-4 h-4 text-[#0033A1]" />
             <div>
               <h2 className="text-sm font-bold text-slate-900">
                 Office of Student Life Submissions &amp; Review Tracking
@@ -1718,7 +1718,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                        <span className="font-mono font-semibold text-[#004B87]">
+                        <span className="font-mono font-semibold text-[#0033A1]">
                           {sub.clubShortCode}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -1754,7 +1754,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                       <h3 className="text-sm font-semibold text-slate-900">{sub.title}</h3>
                       <p className="text-xs text-slate-600">{sub.summary}</p>
                       {sub.budgetSplits && sub.budgetSplits.length > 0 && (
-                        <div className="text-[11px] font-mono-tabular text-[#004B87]">
+                        <div className="text-[11px] font-mono-tabular text-[#0033A1]">
                           Co-Sponsored Budget Split:{' '}
                           {sub.budgetSplits.map((s) => `${s.clubShortCode} (${s.sharePct}%)`).join(' · ')}
                         </div>
@@ -1785,7 +1785,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                           type="button"
                           disabled={coSigningId === sub.submissionId}
                           onClick={() => void handleAdvisorCoSign(sub)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#004B87] bg-white border border-[#004B87] hover:bg-sky-50 disabled:opacity-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0033A1] bg-white border border-[#0033A1] hover:bg-sky-50 disabled:opacity-50 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           <ShieldCheck className="w-3.5 h-3.5" />
                           <span>
@@ -1840,7 +1840,7 @@ export function ClubResourcesView({ clubs = [], activeClubId }: ClubResourcesVie
                         type="button"
                         disabled={isSaving}
                         onClick={() => void handleAdminReviewSubmission(sub.submissionId)}
-                        className="px-3 py-1 text-xs font-medium text-white bg-[#004B87] hover:bg-[#003865] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+                        className="on-dark px-3 py-1 text-xs font-medium text-white bg-[#0033A1] hover:bg-[#011D49] disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
                       >
                         {isSaving ? 'Saving...' : 'Update Review'}
                       </button>

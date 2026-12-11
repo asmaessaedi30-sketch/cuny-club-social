@@ -192,7 +192,7 @@ export function CunyEmailOtpModal({
     >
       <div className="relative w-full max-w-xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh]">
         {/* Top Header */}
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-slate-950 via-[#004B87] to-slate-900 text-white relative shrink-0">
+        <div className="p-4 sm:p-5 bg-gradient-to-r from-slate-950 via-[#0033A1] to-slate-900 text-white relative shrink-0">
           <button
             type="button"
             onClick={onClose}
@@ -229,11 +229,11 @@ export function CunyEmailOtpModal({
             onClick={() => setActiveTab('email_otp')}
             className={`shrink-0 py-2.5 px-3 border-b-2 transition-all flex items-center gap-1.5 rounded-t-lg cursor-pointer ${
               activeTab === 'email_otp'
-                ? 'border-[#004B87] text-[#004B87] bg-white font-bold shadow-2xs'
+                ? 'border-[#0033A1] text-[#0033A1] bg-white font-bold shadow-2xs'
                 : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Mail className="w-3.5 h-3.5 text-[#004B87]" />
+            <Mail className="w-3.5 h-3.5 text-[#0033A1]" />
             <span>CUNY Email Verification</span>
           </button>
 
@@ -278,7 +278,7 @@ export function CunyEmailOtpModal({
                           if (e.key === 'Enter') handleRequestOtp(email);
                         }}
                         placeholder="e.g. first.last##@login.cuny.edu"
-                        className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#004B87] font-medium"
+                        className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0033A1] font-medium"
                       />
                     </div>
                   </div>
@@ -294,7 +294,7 @@ export function CunyEmailOtpModal({
                     type="button"
                     disabled={isSubmitting || !email.trim()}
                     onClick={() => handleRequestOtp(email)}
-                    className="w-full py-2.5 px-4 rounded-xl bg-[#004B87] hover:bg-[#003865] text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="on-dark w-full py-2.5 px-4 rounded-xl bg-[#0033A1] hover:bg-[#011D49] text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     <span>{isSubmitting ? 'Sending Code...' : 'Send 6-Digit Verification Code →'}</span>
                   </button>
@@ -315,7 +315,7 @@ export function CunyEmailOtpModal({
                         setStep('email_input');
                         setErrorMessage(null);
                       }}
-                      className="text-xs text-[#004B87] font-semibold hover:underline cursor-pointer"
+                      className="text-xs text-[#0033A1] font-semibold hover:underline cursor-pointer"
                     >
                       Change Email
                     </button>
@@ -323,7 +323,7 @@ export function CunyEmailOtpModal({
 
                   <div className="p-3.5 rounded-xl bg-blue-50/90 border border-blue-200 text-blue-950 space-y-1.5 text-xs">
                     <div className="flex items-center gap-1.5 font-bold text-blue-950">
-                      <Mail className="w-4 h-4 text-[#004B87] shrink-0" />
+                      <Mail className="w-4 h-4 text-[#0033A1] shrink-0" />
                       <span>Check your CUNY SPS inbox</span>
                     </div>
                     <p className="text-[11px] leading-relaxed text-slate-700">
@@ -353,7 +353,7 @@ export function CunyEmailOtpModal({
                           setErrorMessage(null);
                         }}
                         placeholder="• • • • • •"
-                        className="w-full max-w-[240px] mx-auto block text-center font-mono text-2xl tracking-[0.4em] py-2 px-3 bg-slate-50 border-2 border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-[#004B87] font-extrabold"
+                        className="w-full max-w-[240px] mx-auto block text-center font-mono text-2xl tracking-[0.4em] py-2 px-3 bg-slate-50 border-2 border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:border-[#0033A1] font-extrabold"
                       />
                     </div>
 
@@ -370,7 +370,7 @@ export function CunyEmailOtpModal({
                         disabled={countdown > 0 || isSubmitting}
                         onClick={() => handleRequestOtp(email)}
                         className={`flex items-center gap-1 font-semibold ${
-                          countdown > 0 ? 'text-slate-400 cursor-not-allowed' : 'text-[#004B87] hover:underline cursor-pointer'
+                          countdown > 0 ? 'text-slate-400 cursor-not-allowed' : 'text-[#0033A1] hover:underline cursor-pointer'
                         }`}
                       >
                         <RotateCcw className="w-3 h-3" />
