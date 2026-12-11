@@ -620,7 +620,7 @@ export function StudentDiscoveryApp({
                 width="36"
                 height="36"
               />
-              <div className="min-w-0">
+              <div className={`min-w-0 ${currentUser ? 'hidden sm:block' : ''}`}>
                 <div className="flex items-center gap-1">
                   <span className="font-extrabold text-slate-900 text-xs sm:text-sm tracking-tight whitespace-nowrap">
                     Club Social Hub
@@ -820,7 +820,7 @@ export function StudentDiscoveryApp({
             </div>
 
             {/* Official Student Networks: Always visible on desktop & tablet, neat and prominent */}
-            <div className="flex items-center gap-1.5 pl-2 border-l border-slate-200 shrink-0">
+            <div className={`${currentUser ? 'hidden sm:flex' : 'flex'} items-center gap-1.5 pl-2 border-l border-slate-200 shrink-0`}>
               <a
                 href="https://www.linkedin.com/school/cuny-school-of-professional-studies/"
                 target="_blank"
@@ -922,7 +922,7 @@ export function StudentDiscoveryApp({
                       <button
                         type="button"
                         onClick={() => navigateTo('clubs')}
-                        className="w-full sm:w-auto px-7 py-3.5 min-h-[48px] bg-[#FFB71B] hover:bg-[#FFB71B]/85 text-slate-950 font-extrabold text-base rounded-xl shadow-lg shadow-[#FFB71B]/25 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2 group border border-[#d4ff1a]"
+                        className="w-full sm:w-auto px-7 py-3.5 min-h-[48px] bg-[#FFB71B] hover:bg-[#FFB71B]/85 text-slate-950 font-extrabold text-base rounded-xl shadow-lg shadow-[#FFB71B]/25 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2 group border border-[#011D49]/15"
                       >
                         <span>Explore clubs</span>
                         <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -2386,7 +2386,7 @@ export function StudentDiscoveryApp({
                       rel="noopener noreferrer"
                       className="on-dark inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0033A1] hover:bg-[#011D49] text-[#FFB71B] text-xs sm:text-sm font-bold rounded-xl border border-[#0033A1] shadow-md hover:shadow-lg transition-all cursor-pointer shrink-0"
                     >
-                      <Calendar className="w-4 h-4 text-[#FFB81C]" />
+                      <Calendar className="w-4 h-4 text-[#FFB71B]" />
                       <span>Open Student Life Calendar</span>
                       <ExternalLink className="w-3.5 h-3.5 opacity-80" />
                     </a>
@@ -3075,7 +3075,7 @@ export function StudentDiscoveryApp({
           </main>
 
           {/* Student Discovery Footer */}
-          <footer className="bg-white border-t border-slate-200 mt-16 py-8 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
+          <footer className="bg-white border-t border-slate-200 mt-16 pt-8 pb-24 md:pb-8 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
             <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <img src="./club-social-hub-mark.svg" alt="Club Social Hub logo" className="w-5 h-5 rounded-md" width="20" height="20" />
@@ -3084,7 +3084,7 @@ export function StudentDiscoveryApp({
                 <span>CUNY SPS Office of Student Life &amp; AI Club Project</span>
               </div>
 
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
                 <a
                   href="https://www.linkedin.com/school/cuny-school-of-professional-studies/"
                   target="_blank"
@@ -3579,7 +3579,7 @@ export function StudentDiscoveryApp({
           role="dialog"
           aria-modal="true"
           aria-labelledby="add-event-dialog-title"
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 bg-[#011D49]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
         >
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 my-8 space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -3749,7 +3749,7 @@ export function StudentDiscoveryApp({
 
       {/* Floating Toast Notification */}
       {calendarToast && (
-        <div className="on-dark fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#0033A1] text-white px-5 py-3 rounded-2xl shadow-2xl border border-[#FFB71B]/40 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4">
+        <div className="on-dark fixed bottom-20 sm:bottom-6 left-4 right-4 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-50 bg-[#0033A1] text-white px-5 py-3 rounded-2xl shadow-2xl border border-[#FFB71B]/40 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4">
           <CheckCircle2 className="w-5 h-5 text-[#FFB71B] shrink-0" />
           <span className="text-xs sm:text-sm font-semibold">{calendarToast}</span>
           <button
