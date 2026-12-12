@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   Calendar as CalendarIcon,
   ChevronLeft,
@@ -37,6 +37,7 @@ export function DedicatedCalendarView({
   currentCampusDate,
   onSelectClub,
 }: DedicatedCalendarViewProps) {
+  const dayDetailsRef = useRef<HTMLDivElement>(null);
   // Navigation state (Month / Year)
   const [viewDate, setViewDate] = useState(() => {
     const today = new Date(currentCampusDate + 'T12:00:00');
@@ -223,7 +224,7 @@ export function DedicatedCalendarView({
         </div>
 
         <div className="text-slate-500 font-medium">
-          Showing <strong>{filteredEvents.length}</strong> events across {monthName}
+          Showing <strong>{filteredEvents.length}</strong> events total
         </div>
       </div>
 
@@ -262,7 +263,14 @@ export function DedicatedCalendarView({
               return (
                 <div
                   key={cell.dateString}
-                  onClick={() => setSelectedDateString(cell.dateString)}
+                  onClick={() => {
+                    setSelectedDateString(cell.dateString);
+                    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                      requestAnimationFrame(() => {
+                        dayDetailsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      });
+                    }
+                  }}
                   className={`min-h-[72px] sm:min-h-[96px] rounded-xl p-1.5 sm:p-2 border transition-all cursor-pointer flex flex-col justify-between ${
                     isSelected
                       ? 'border-blue-600 bg-blue-50/70 shadow-sm ring-2 ring-blue-500/20'
@@ -317,7 +325,7 @@ export function DedicatedCalendarView({
         </div>
 
         {/* Selected Day Agenda Drawer (Right Col) */}
-        <div className="lg:col-span-4 p-4 sm:p-6 bg-slate-50/60 flex flex-col">
+        <div ref={dayDetailsRef} className="lg:col-span-4 p-4 sm:p-6 bg-slate-50/60 flex flex-col">
           <div className="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Day Details</span>

@@ -332,6 +332,10 @@ export function StudentDiscoveryApp({
           setSelectedClubId(cid);
           setCurrentTab('club-profile');
           window.scrollTo({ top: 0, behavior: 'auto' });
+        } else {
+          setSelectedClubId(null);
+          setCurrentTab('club-profile');
+          window.scrollTo({ top: 0, behavior: 'auto' });
         }
       } else if (hash === 'clubs') {
         setCurrentTab('clubs');
@@ -756,12 +760,12 @@ export function StudentDiscoveryApp({
                       ecosystemStore.logout();
                       window.location.hash = '';
                     }}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-slate-600 hover:text-red-600 hover:bg-red-50 text-xs font-semibold transition-colors cursor-pointer shrink-0"
                     title="Exit demo session"
                     aria-label="Exit demo session"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    <span className="sr-only">Exit</span>
+                    <span className="hidden sm:inline">Exit</span>
                   </button>
                 </div>
               ) : (
@@ -808,12 +812,12 @@ export function StudentDiscoveryApp({
                       ecosystemStore.logout();
                       window.location.hash = '';
                     }}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-slate-600 hover:text-red-600 hover:bg-red-50 text-xs font-semibold transition-colors cursor-pointer shrink-0"
                     title="Exit demo session"
                     aria-label="Exit demo session"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    <span className="sr-only">Exit</span>
+                    <span className="hidden sm:inline">Exit</span>
                   </button>
                 </div>
               )}
@@ -830,7 +834,7 @@ export function StudentDiscoveryApp({
                 aria-label="CUNY SPS Student LinkedIn"
               >
                 <LinkedInIcon className="w-3.5 h-3.5 fill-white shrink-0" />
-                <span className="hidden md:inline">Student LinkedIn</span>
+                <span className="hidden xl:inline">Student LinkedIn</span>
               </a>
               <a
                 href="https://www.facebook.com/cunysps/"
@@ -841,7 +845,7 @@ export function StudentDiscoveryApp({
                 aria-label="CUNY SPS Facebook"
               >
                 <FacebookIcon className="w-3.5 h-3.5 fill-white shrink-0" />
-                <span className="hidden md:inline">SPS Facebook</span>
+                <span className="hidden xl:inline">SPS Facebook</span>
               </a>
             </div>
           </div>
@@ -1727,6 +1731,25 @@ export function StudentDiscoveryApp({
             {/* ========================================================================= */}
             {/* SCREEN 3: CLUB PROFILE                                                    */}
             {/* ========================================================================= */}
+            {currentTab === 'club-profile' && !selectedClub && (
+              <div className="max-w-xl mx-auto px-4 sm:px-6 py-16 text-center space-y-4">
+                <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm space-y-4">
+                  <h2 className="text-xl font-extrabold text-slate-900">Club not found</h2>
+                  <p className="text-sm text-slate-600">
+                    The club link you opened doesn&apos;t match any active CUNY SPS student organization.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('clubs')}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0033A1] hover:bg-[#011D49] text-white text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Back to all clubs</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
             {currentTab === 'club-profile' && selectedClub && (
               <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
                 {/* Back Navigation Bar */}
@@ -1961,7 +1984,7 @@ export function StudentDiscoveryApp({
                           <div>
                             <div className="flex items-center justify-between text-xs font-mono text-slate-900 font-bold mb-1.5">
                               <span className="font-bold">{ev.date}</span>
-                              <span>{ev.time} EST</span>
+                              <span>{ev.time} {getCampusTimeZoneLabel(ev.date)}</span>
                             </div>
                             <h4 className="font-bold text-slate-900 text-sm">{ev.title}</h4>
                             <p className="text-xs text-slate-600 mt-1 line-clamp-2">{ev.description}</p>

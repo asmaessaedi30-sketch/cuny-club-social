@@ -41,7 +41,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Ban,
-  Upload
+  Upload,
+  LogOut
 } from 'lucide-react';
 import {
   ecosystemStore,
@@ -745,6 +746,19 @@ export function AdminPortalView({
             >
               <ArrowLeft className="w-4 h-4 text-blue-400" />
               <span>Switch to Student Discovery View</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                ecosystemStore.logout();
+                window.location.hash = '';
+                onExitToStudentView();
+              }}
+              className="on-dark px-3.5 py-2 rounded-xl bg-red-600/90 hover:bg-red-500 text-white text-xs font-semibold border border-red-400/40 flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+              title="Sign out of Admin Portal"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Sign Out</span>
             </button>
           </div>
         </div>

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { ClubDiscoveryItem, CLUBS_DATA } from '../data/clubDiscoveryData';
 import { ecosystemStore, EcosystemUser } from '../data/ecosystemStore';
+import { isValidCunyEmail } from '../lib/cunyAuth';
 
 interface StudentJoinClubModalProps {
   isOpen: boolean;
@@ -93,8 +94,8 @@ export function StudentJoinClubModal({
       setErrorNotice('Please enter your full name.');
       return;
     }
-    if (!resolvedEmail || !resolvedEmail.includes('@')) {
-      setErrorNotice('Please provide a valid institutional CUNY email.');
+    if (!resolvedEmail || !isValidCunyEmail(resolvedEmail)) {
+      setErrorNotice('Use your CUNY email (@login.cuny.edu or @spsmail.cuny.edu).');
       return;
     }
     if (!major.trim()) {

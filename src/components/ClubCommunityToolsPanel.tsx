@@ -526,7 +526,11 @@ export function ClubCommunityToolsPanel({
 
     const handleCreateThread = (e: React.FormEvent) => {
       e.preventDefault();
-      if (!threadTitle.trim() || !threadMessage.trim()) return;
+      setForumError(null);
+      if (!threadTitle.trim() || !threadMessage.trim()) {
+        setForumError('Add a title and message to post.');
+        return;
+      }
       ecosystemStore.createForumThread({
         clubId: club.clubId,
         title: threadTitle.trim(),
@@ -544,7 +548,10 @@ export function ClubCommunityToolsPanel({
     const handlePostReply = (threadId: string) => {
       setForumError(null);
       const msg = (forumReplyDrafts[threadId] || '').trim();
-      if (!msg) return;
+      if (!msg) {
+        setForumError('Write a reply first.');
+        return;
+      }
       const res = ecosystemStore.addForumReply(threadId, {
         authorName: currentUser.name,
         authorEmail: currentUser.email,
