@@ -882,42 +882,9 @@ const STORAGE_KEYS = {
   CLUB_PROFILES: 'cuny_hub_club_profiles_v1',
 };
 
-const INITIAL_ANNOUNCEMENTS: PlatformAnnouncement[] = [
-  {
-    id: 'ann-initial-1',
-    title: 'Spring Event & SAF Budget Request Deadlines',
-    message: 'All campus event space requests and Student Activity Fee funding increase proposals must be submitted at least 14 days prior to the event date.',
-    deadline: '2026-12-18',
-    priority: 'Important',
-    pinned: true,
-    postedBy: 'Office of Student Life',
-    createdAt: '2026-11-28T10:00:00.000Z',
-  },
-];
+const INITIAL_ANNOUNCEMENTS: PlatformAnnouncement[] = [];
 
-const INITIAL_FORUM_THREADS: ForumThread[] = [
-  {
-    id: 'thread-ai-1',
-    clubId: 'club-ai',
-    title: 'Workshop Topic Vote: What should we build in December?',
-    topic: 'Event Ideas',
-    message: 'Drop suggestions for hands-on AI demos or portfolio build sessions before finals week!',
-    authorName: 'Abdul Rahman',
-    authorEmail: 'abdul.rahman45@login.cuny.edu',
-    pinned: true,
-    locked: false,
-    replies: [
-      {
-        id: 'rep-ai-1',
-        authorName: 'Mehreen Gillani',
-        authorEmail: 'mehreen.gillani42@login.cuny.edu',
-        message: 'A resume-ready RAG portfolio mini-project would be super helpful for IS & Data Science students.',
-        createdAt: '2026-11-29T14:20:00.000Z',
-      },
-    ],
-    createdAt: '2026-11-28T16:00:00.000Z',
-  },
-];
+const INITIAL_FORUM_THREADS: ForumThread[] = [];
 
 const INITIAL_BLOG_POSTS: BlogPost[] = [];
 
@@ -1029,7 +996,13 @@ class EcosystemStore {
     if (typeof window === 'undefined') return;
     try {
       const savedUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
-      if (savedUser) this.currentUser = JSON.parse(savedUser);
+      if (savedUser) {
+        this.currentUser = JSON.parse(savedUser);
+        if (this.currentUser?.departmentOrMajor === 'Information Systems, B.S.') {
+          this.currentUser = { ...this.currentUser, departmentOrMajor: '' };
+          localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(this.currentUser));
+        }
+      }
 
       const savedMembers = localStorage.getItem(STORAGE_KEYS.MEMBERS);
       if (savedMembers) {
@@ -1126,8 +1099,18 @@ class EcosystemStore {
       );
       this.clubProfileOverrides = loadJson(STORAGE_KEYS.CLUB_PROFILES, {});
       this.applyClubProfilesToCatalog();
-      this.spaceRequests = loadJson(STORAGE_KEYS.SPACE_REQUESTS, []);
-      this.announcements = loadJson(STORAGE_KEYS.ANNOUNCEMENTS, INITIAL_ANNOUNCEMENTS);
+      const loadedSpaces = loadJson<SpaceBookingRequest[]>(STORAGE_KEYS.SPACE_REQUESTS, []);
+      this.spaceRequests = Array.isArray(loadedSpaces)
+        ? loadedSpaces.filter(
+            (s) => !(s.eventTitle === 'AI workshop' && s.date === '2026-12-02')
+          )
+        : [];
+      const loadedAnnouncements = loadJson<PlatformAnnouncement[]>(STORAGE_KEYS.ANNOUNCEMENTS, INITIAL_ANNOUNCEMENTS);
+      this.announcements = Array.isArray(loadedAnnouncements)
+        ? loadedAnnouncements.filter(
+            (a) => a.id !== 'ann-initial-1' && a.title !== 'Spring Event & SAF Budget Request Deadlines'
+          )
+        : INITIAL_ANNOUNCEMENTS;
       this.questions = loadJson(STORAGE_KEYS.QUESTIONS, []);
       const loadedBlogs = loadJson(STORAGE_KEYS.BLOG_POSTS, INITIAL_BLOG_POSTS);
       this.blogPosts = Array.isArray(loadedBlogs)
@@ -1135,7 +1118,15 @@ class EcosystemStore {
             (p) => p.id !== 'blog-ai-1' && p.title !== 'Welcome to the AI Club Build Semester'
           )
         : INITIAL_BLOG_POSTS;
-      this.forumThreads = loadJson(STORAGE_KEYS.FORUM_THREADS, INITIAL_FORUM_THREADS);
+      const loadedThreads = loadJson<ForumThread[]>(STORAGE_KEYS.FORUM_THREADS, INITIAL_FORUM_THREADS);
+      this.forumThreads = Array.isArray(loadedThreads)
+        ? loadedThreads.filter(
+            (t) =>
+              t.id !== 'thread-ai-1' &&
+              t.title !== 'Workshop Topic Vote: What should we build in December?' &&
+              !(t.title === 'AI workshop' && t.authorName === 'Club Executive Leader')
+          )
+        : INITIAL_FORUM_THREADS;
       this.clubResources = loadJson(STORAGE_KEYS.CLUB_RESOURCES, []);
       this.eventRsvps = loadJson(STORAGE_KEYS.EVENT_RSVPS, []);
       this.broadcasts = loadJson(STORAGE_KEYS.BROADCASTS, []);

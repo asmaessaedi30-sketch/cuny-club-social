@@ -232,13 +232,6 @@ export function RoleLoginModal({
           {/* TAB 1: Enter Demo Preview (Role Switcher) */}
           {selectedTab === 'demo-switcher' && (
             <div className="space-y-4">
-              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5">
-                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <div className="leading-relaxed">
-                  <strong>Pilot Testing Mode:</strong> Real CUNY Login redirection is disabled until domain registration by CUNY IT. Select any role below to preview the workspace and permissions safely.
-                </div>
-              </div>
-
               <div className="grid grid-cols-1 gap-3">
                 {DEMO_ROLES.map((demo) => {
                   const isCurrent = currentUser?.roleLayer === demo.role;

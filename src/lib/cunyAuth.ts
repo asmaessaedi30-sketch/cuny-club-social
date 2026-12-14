@@ -148,7 +148,7 @@ export const DEMO_ROLES: DemoRoleOption[] = [
       email: 'student.member@login.cuny.edu',
       roleLayer: 'MEMBER',
       title: 'Authenticated CUNY Student Member',
-      departmentOrMajor: 'Information Systems, B.S.',
+      departmentOrMajor: '',
       associatedClubId: 'club-ai',
       associatedClubName: 'Artificial Intelligence Club',
       avatarInitials: 'SM',
