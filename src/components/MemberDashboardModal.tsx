@@ -109,7 +109,7 @@ export function MemberDashboardModal({
   const clubEvents = activeClub
     ? ecosystemStore
         .getClubEvents(activeClub.clubId)
-        .filter((ev) => isEventUpcoming(ev, campusDate()))
+        .filter((ev) => isEventUpcoming(ev, campusDate(), Date.now()))
         .sort((a, b) => a.date.localeCompare(b.date))
     : [];
   const clubBroadcasts = activeClub ? ecosystemStore.getBroadcasts(activeClub.clubId) : [];

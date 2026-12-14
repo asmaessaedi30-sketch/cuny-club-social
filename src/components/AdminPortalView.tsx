@@ -691,7 +691,7 @@ export function AdminPortalView({
   const todayCampusDate = campusDate();
   const totalUpcomingEvents = ecosystemStore
     .getAllEvents()
-    .filter((ev) => isEventUpcoming(ev, todayCampusDate)).length;
+    .filter((ev) => isEventUpcoming(ev, todayCampusDate, Date.now())).length;
   const selectedManageClubObj = CLUBS_DATA.find((c) => c.clubId === selectedManageClubId) || CLUBS_DATA[0];
 
   if (!isAuthorizedAdmin || !adminUser) {

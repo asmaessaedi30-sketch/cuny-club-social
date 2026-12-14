@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
   isEventUpcoming,
   getEventDateBadge,
+  parseEventTimeTo24h,
   buildFullCalendarIcs,
   getOutlookCalendarUrl,
   getGoogleCalendarUrl,
@@ -11,6 +12,7 @@ import {
   validateAndNormalizeEventInput
 } from '../src/utils/schoolCalendarSync.ts';
 import type { DiscoveryEvent } from '../src/data/clubDiscoveryData.ts';
+import { campusTimeMs } from '../src/utils/calendarDates.ts';
 
 const mockEvent: DiscoveryEvent = {
   eventId: 'evt-test-ai-meeting',
@@ -168,4 +170,15 @@ test('Location display formatting avoids "Virtual (Zoom (Virtual))" and form val
     clubName: 'Artificial Intelligence Club',
   });
   assert.equal(badUrl.ok, false);
+});
+
+test('Same-day time rollover: events expire 1 hour after start time in New York time', () => {
+  const ev: DiscoveryEvent = { ...mockEvent, date: '2026-12-13', time: '6:00 PM' };
+  assert.equal(isEventUpcoming(ev, '2026-12-13', campusTimeMs('2026-12-13', '18:30')), true);
+  assert.equal(isEventUpcoming(ev, '2026-12-13', campusTimeMs('2026-12-13', '19:01')), false);
+  assert.equal(isEventUpcoming(ev, '2026-12-13'), true);
+
+  assert.equal(parseEventTimeTo24h('7:00 PM'), '19:00');
+  assert.equal(parseEventTimeTo24h('12:15 AM'), '00:15');
+  assert.equal(parseEventTimeTo24h('12:00 PM'), '12:00');
 });

@@ -200,22 +200,48 @@ export function getGoogleCalendarUrl(ev: DiscoveryEvent): string {
 }
 
 /**
- * Determines whether an event has passed 11:59 PM in New York time.
- * If ev.date < currentCampusDate, the event is strictly in the past.
+ * Parses an event time string (e.g. "7:00 PM", "12:30 AM", "18:00") into zero-padded 24-hour "HH:MM".
  */
-export function isEventUpcoming(ev: DiscoveryEvent, currentCampusDate: string): boolean {
-  return ev.date >= currentCampusDate;
+export function parseEventTimeTo24h(time: string): string | null {
+  const parts = parseClockParts(time);
+  if (!parts) return null;
+  return `${String(parts.hh).padStart(2, '0')}:${String(parts.mm).padStart(2, '0')}`;
+}
+
+export const DEFAULT_EVENT_DURATION_MS = 60 * 60 * 1000;
+
+/**
+ * Determines whether an event is still upcoming: rolls off 1 hour after start time, New York time.
+ * If nowMs is omitted, falls back to date-only comparison (rolls off after 11:59 PM).
+ */
+export function isEventUpcoming(ev: DiscoveryEvent, currentCampusDate: string, nowMs?: number): boolean {
+  if (ev.date < currentCampusDate) return false;
+  if (ev.date > currentCampusDate) return true;
+  if (nowMs === undefined) return true; // date-only mode (keeps existing tests valid)
+  const hhmm = parseEventTimeTo24h(ev.time || '');
+  if (!hhmm) return true;
+  const start = campusTimeMs(ev.date, hhmm);
+  if (Number.isNaN(start)) return true;
+  return nowMs < start + DEFAULT_EVENT_DURATION_MS;
 }
 
 /**
  * Returns dynamic status badges for events.
  */
-export function getEventDateBadge(ev: DiscoveryEvent, currentCampusDate: string): {
+export function getEventDateBadge(ev: DiscoveryEvent, currentCampusDate: string, nowMs?: number): {
   label: string;
   badgeStyle: string;
   isUpcoming: boolean;
 } {
   const tomorrowStr = shiftCalendarDate(currentCampusDate, 1, 'day');
+
+  if (ev.date === currentCampusDate && nowMs !== undefined && !isEventUpcoming(ev, currentCampusDate, nowMs)) {
+    return {
+      label: 'Passed',
+      badgeStyle: 'bg-slate-200 text-slate-600',
+      isUpcoming: false,
+    };
+  }
 
   if (ev.date === currentCampusDate) {
     return {
@@ -239,7 +265,7 @@ export function getEventDateBadge(ev: DiscoveryEvent, currentCampusDate: string)
     };
   }
   return {
-    label: 'Passed (11:59 PM)',
+    label: 'Passed',
     badgeStyle: 'bg-slate-200 text-slate-600',
     isUpcoming: false,
   };

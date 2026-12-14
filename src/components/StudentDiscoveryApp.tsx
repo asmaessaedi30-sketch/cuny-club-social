@@ -52,6 +52,7 @@ import {
   downloadAllEventsIcs,
   isEventUpcoming,
   getEventDateBadge,
+  parseEventTimeTo24h,
   loadCustomEvents,
   saveCustomEvent,
   getAllowedRsvpModes,
@@ -130,7 +131,7 @@ export function StudentDiscoveryApp({
 }: StudentDiscoveryAppProps) {
   // Navigation: 'home' | 'clubs' | 'events' | 'club-profile' | 'resources'
   const [currentTab, setCurrentTab] = useState<'home' | 'clubs' | 'events' | 'club-profile' | 'resources'>(initialTab);
-  const [selectedClubId, setSelectedClubId] = useState<string>('club-ai');
+  const [selectedClubId, setSelectedClubId] = useState<string | null>('club-ai');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Ecosystem & Calendar View Modals / Toggles
@@ -200,6 +201,7 @@ export function StudentDiscoveryApp({
 
   // Live Campus Date & 11:59 PM Daily Rollover State
   const [currentCampusDate, setCurrentCampusDate] = useState<string>(() => campusDate());
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [eventsFilter, setEventsFilter] = useState<'upcoming' | 'past' | 'all'>('upcoming');
   const [customEvents, setCustomEvents] = useState<DiscoveryEvent[]>(() => loadCustomEvents());
   const [calendarSyncStatus, setCalendarSyncStatus] = useState<'idle' | 'syncing' | 'synced'>('idle');
@@ -292,10 +294,11 @@ export function StudentDiscoveryApp({
     const checkRollover = () => {
       const today = campusDate();
       setCurrentCampusDate((prev) => (prev !== today ? today : prev));
+      setNowMs(Date.now());
     };
 
-    // Check every 10 seconds to catch the exact moment 11:59:59 PM turns into 12:00:00 AM
-    const interval = setInterval(checkRollover, 10000);
+    // Check every 30 seconds to catch event end times and midnight rollover
+    const interval = setInterval(checkRollover, 30000);
 
     // Also check on tab focus / wake
     const handleVisibility = () => {
@@ -401,6 +404,8 @@ export function StudentDiscoveryApp({
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
+  const clubNotFound = !selectedClubId || !CLUBS_DATA.some((c) => c.clubId === selectedClubId);
+
   const selectedClub = useMemo(() => {
     return CLUBS_DATA.find((c) => c.clubId === selectedClubId) || CLUBS_DATA[0];
   }, [selectedClubId]);
@@ -434,19 +439,23 @@ export function StudentDiscoveryApp({
     });
   }, [customEvents]);
 
-  // Upcoming events: strictly on or after currentCampusDate (passed 11:59 PM are rolled off)
+  // Upcoming events: strictly upcoming (rolls off 1 hour after start time, New York time)
   const upcomingEvents = useMemo(() => {
     return allEvents
-      .filter((ev) => isEventUpcoming(ev, currentCampusDate))
-      .sort((a, b) => a.date.localeCompare(b.date));
-  }, [allEvents, currentCampusDate]);
+      .filter((ev) => isEventUpcoming(ev, currentCampusDate, nowMs))
+      .sort((a, b) => {
+        const dateCmp = a.date.localeCompare(b.date);
+        if (dateCmp !== 0) return dateCmp;
+        return (parseEventTimeTo24h(a.time) || '').localeCompare(parseEventTimeTo24h(b.time) || '');
+      });
+  }, [allEvents, currentCampusDate, nowMs]);
 
-  // Past events: strictly before currentCampusDate
+  // Past events: strictly ended events
   const pastEvents = useMemo(() => {
     return allEvents
-      .filter((ev) => !isEventUpcoming(ev, currentCampusDate))
+      .filter((ev) => !isEventUpcoming(ev, currentCampusDate, nowMs))
       .sort((a, b) => b.date.localeCompare(a.date));
-  }, [allEvents, currentCampusDate]);
+  }, [allEvents, currentCampusDate, nowMs]);
 
   // Filtered events based on active tab ('upcoming' | 'past' | 'all') and search
   const filteredEvents = useMemo(() => {
@@ -471,9 +480,9 @@ export function StudentDiscoveryApp({
 
   const clubEvents = useMemo(() => {
     return allEvents
-      .filter((ev) => ev.clubId === selectedClub.clubId && isEventUpcoming(ev, currentCampusDate))
+      .filter((ev) => ev.clubId === selectedClub.clubId && isEventUpcoming(ev, currentCampusDate, nowMs))
       .sort((a, b) => a.date.localeCompare(b.date));
-  }, [allEvents, selectedClub.clubId, currentCampusDate]);
+  }, [allEvents, selectedClub.clubId, currentCampusDate, nowMs]);
 
   const featuredClubs = useMemo(() => {
     return CLUBS_DATA.filter((c) => c.isFeatured);
@@ -1731,7 +1740,7 @@ export function StudentDiscoveryApp({
             {/* ========================================================================= */}
             {/* SCREEN 3: CLUB PROFILE                                                    */}
             {/* ========================================================================= */}
-            {currentTab === 'club-profile' && !selectedClub && (
+            {currentTab === 'club-profile' && clubNotFound && (
               <div className="max-w-xl mx-auto px-4 sm:px-6 py-16 text-center space-y-4">
                 <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm space-y-4">
                   <h2 className="text-xl font-extrabold text-slate-900">Club not found</h2>
@@ -1750,7 +1759,7 @@ export function StudentDiscoveryApp({
               </div>
             )}
 
-            {currentTab === 'club-profile' && selectedClub && (
+            {currentTab === 'club-profile' && !clubNotFound && selectedClub && (
               <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
                 {/* Back Navigation Bar */}
                 <div className="flex items-center justify-between gap-4">
@@ -2597,7 +2606,7 @@ export function StudentDiscoveryApp({
                   {filteredEvents.length > 0 ? (
                     filteredEvents.map((ev, idx) => {
                       const isHero = idx === 0 && !eventSearch.trim() && eventsFilter === 'upcoming';
-                      const dateBadge = getEventDateBadge(ev, currentCampusDate);
+                      const dateBadge = getEventDateBadge(ev, currentCampusDate, nowMs);
 
                       if (isHero) {
                         return (
